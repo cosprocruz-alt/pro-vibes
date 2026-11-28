@@ -108,8 +108,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>PRO VIBES</title>
 <!-- FIREBASE SDK - WebSocket realtime (replaces polling / EventSource) -->
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <!-- PRO VIBES - ONE FILE FRONTEND PREVIEW - WORKING APP -->
 <!-- Inside, every file is still separate. Each CSS is its own STYLE block, each JS is its own SCRIPT block. Nothing is mixed. -->
@@ -16221,12 +16221,22 @@ var acts = document.createElement('div');
 <script id="pv-firebase-config">
 /* FIREBASE ALREADY CONNECTED - Use your prochat2026 config wey already dey for file, no PASTE again, no DEMO */
 var PV_FIREBASE_CONFIG = (typeof firebaseConfig !== 'undefined' ? firebaseConfig : null);
-try{
-  if(PV_FIREBASE_CONFIG && PV_FIREBASE_CONFIG.apiKey && typeof firebase!=='undefined'){
-    if(!firebase.apps || firebase.apps.length===0){
-      firebase.initializeApp(PV_FIREBASE_CONFIG);
+function pvTryInitFirebase(){
+  try{
+    if(PV_FIREBASE_CONFIG && PV_FIREBASE_CONFIG.apiKey && typeof firebase!=='undefined' && firebase.initializeApp){
+      if(!firebase.apps || firebase.apps.length===0){
+        firebase.initializeApp(PV_FIREBASE_CONFIG);
+      }
+      return !!(firebase.apps && firebase.apps.length>0);
     }
-  }
+  }catch(e){ return false; }
+  return false;
+}
+try{ pvTryInitFirebase(); }catch(e){}
+try{
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ var n=0; var t=setInterval(function(){ if(pvTryInitFirebase() || ++n>20){ clearInterval(t); } }, 300); }); }
+  else { var n2=0; var t2=setInterval(function(){ if(pvTryInitFirebase() || ++n2>20){ clearInterval(t2); } }, 300); }
+  window.addEventListener('load', function(){ pvTryInitFirebase(); });
 }catch(e){}
 </script>
 <script id="pv-step2-phone-otp">
@@ -16317,6 +16327,7 @@ try{
         firebase.initializeApp(firebaseConfig);
       }
     }catch(e){}
+    try{ if(typeof pvTryInitFirebase==='function') pvTryInitFirebase(); }catch(e){}
     try{ pvUseFirebase = (typeof firebase!=='undefined' && firebase.apps && firebase.apps.length>0); }catch(e){ pvUseFirebase=false; }
     if(pvUseFirebase){
       try{
@@ -16327,13 +16338,13 @@ try{
           pvFirebaseConfirm=confirm;
           if(demo) demo.textContent='SMS sent to '+pvOtpPhone+'. Check your phone.';
         }).catch(function(err){
-          if(demo) demo.textContent='Could not send code. Please check your Firebase setup.';
+          if(demo) demo.textContent='Firebase error: ' + (err && (err.code||'') ? (err.code + ' - ' + (err.message||'')) : 'Could not send code.');
         });
       }catch(e){
-        if(demo) demo.textContent='Firebase is not configured. Please add your Firebase config.';
+        if(demo) demo.textContent='Firebase error: ' + (e && e.message ? e.message : 'Recaptcha / Auth failed. Check domain + Phone enabled.');
       }
     } else {
-      if(demo) demo.textContent='Firebase is not configured. Please add your Firebase config.';
+      if(demo) demo.textContent='Firebase still not loaded. Check internet / gstatic blocked, then reload. Config found: ' + (typeof firebaseConfig!=='undefined' ? 'YES' : 'NO') + ', Firebase loaded: ' + (typeof firebase!=='undefined' ? 'YES' : 'NO');
     }
     var err=document.getElementById('pv-otp-error');
     if(err){ err.textContent=''; err.style.display='none'; }
