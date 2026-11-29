@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HOME FEED: posts + videos + text posts ONLY. Avatar / profile pics stay in Profile only, NOT Home, for now. Avatar stays PUBLIC. Bring profile pics back to Home only when user says so. Tap opens just that post in Home. Text posts never show in Profile. -->
+<!-- HOME FEED: posts + videos + text posts + ALL uploaded profile pics, like Facebook. Avatar stays PUBLIC. Every uploaded profile pic shows in Home as Updated their Profile, and also stays in Profile. Tap opens just that post in Home. Text posts never show in Profile. -->
 <!-- LOCKED FINAL v4 — TITLE NEW-CHAT FIX
   Title: Once set, never changes again. Only Rename can. BUT new chat MUST show COSPRO AI, not old title.
   Old title leaked because DOM fallback returned old title for new chat id. Fixed.
@@ -19,36 +19,7 @@
 
 <html lang="en">
 <head>
-<script id="pv-home-delete-all-once">
-/* DELETE ALL POSTS - ONE TIME ONLY, NO GUARD, NO EVERY-TIME DELETE.
-   Old posts: delete once, then never again.
-   No Firebase DELETE every time, no local clear every time.
-   After this runs once, Home stays empty because there is nothing left, except structure UI.
-   To delete again, remove pv_home_all_deleted_once_v1 from localStorage. */
-(function(){
-  try{
-    if(localStorage.getItem('pv_home_all_deleted_once_v1')==='1') return;
-    var BASE='https://prochat2026-default-rtdb.firebaseio.com';
-    var PREFIXES=['pro_vibes_user_posts__','pv_home_text_posts__','pv_home_text_cloud__','pv_firebase_posts__','pv_post_metas__','pv_post_stats__','pv_posts_at__','pv_profile_post_dates__','pv_deleted_posts__','pv_avatar_post__','pv_avatar_post_hidden__'];
-    try{
-      var keys=[]; for(var i=0;i<localStorage.length;i++){ try{ keys.push(localStorage.key(i)); }catch(e){} }
-      keys.forEach(function(k){ if(k){ for(var j=0;j<PREFIXES.length;j++){ if(k.indexOf(PREFIXES[j])===0){ try{ localStorage.removeItem(k); }catch(e){} break; } } } });
-    }catch(e){}
-    try{
-      var req=indexedDB.open('pv-media-db',1);
-      req.onsuccess=function(){ try{ var db=req.result; if(!db.objectStoreNames.contains('media')) return; var tx=db.transaction(['media'],'readwrite'); tx.objectStore('media').clear(); }catch(e){} };
-    }catch(e){}
-    try{
-      if(typeof fetch==='function'){
-        ['/pro_vibes/posts.json','/pro_vibes/home_text_posts.json','/pro_vibes/post_metas.json','/pro_vibes/post_stats.json','/pro_vibes/deleted_posts.json'].forEach(function(p){
-          try{ fetch(BASE+p,{method:'DELETE',cache:'no-store'}).catch(function(){}); }catch(e){}
-        });
-      }
-    }catch(e){}
-    try{ localStorage.setItem('pv_home_all_deleted_once_v1','1'); }catch(e){}
-  }catch(e){}
-})();
-</script>
+<!-- FIX 29 Nov: DELETE ALL script REMOVED - it wiped Home + Firebase posts, that is why Home was blank. Never delete posts on load. -->
 
 <script id="pv-coins-reset-all-to-zero-once">
 /* RESET ALL COIN COUNTS TO 0.00 - ONE TIME ONLY, NO EVERY-TIME RESET.
@@ -1984,7 +1955,7 @@ setTimeout(function(){
 <div id="pv-account-popup" class="pv-account-popup hidden" hidden><div class="pv-account-backdrop"></div><div class="pv-account-card"><div class="pv-account-title">Are you sure?</div><div class="pv-account-msg" id="pv-account-msg">This will create a new account for you.</div><div class="pv-account-current">Current account: <b id="pv-account-current-name"></b></div><div class="pv-account-new">New account: <b id="pv-account-new-name"></b></div><div class="pv-account-btns"><button class="pv-account-no" id="pv-account-no-btn">No</button><button class="pv-account-yes" id="pv-account-yes-btn">Yes</button></div><div class="pv-account-note">You must tap Yes or No to continue.</div></div></div><div id="pv-creator-code-popup" class="pv-account-popup hidden" hidden><div class="pv-account-backdrop"></div><div class="pv-account-card"><div class="pv-account-title" id="pv-creator-code-title">Creator Code</div><div class="pv-account-msg" id="pv-creator-code-msg">Cospro is reserved. If you are the creator, enter your 6-character Creator Code.</div><input id="pv-creator-code-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Enter 6-character code" style="width:100%;background:#121212;border:1px solid #2a2a2a;border-radius:14px;padding:14px 16px;color:#fff;font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:8px;text-transform:uppercase"><div id="pv-creator-code-error" style="display:none;color:#ff8a8a;font-size:13px;line-height:1.4;margin-bottom:10px"></div><div class="pv-account-btns"><button class="pv-account-no" id="pv-creator-code-cancel-btn">Cancel</button><button class="pv-account-yes" id="pv-creator-code-ok-btn">Verify</button></div><div class="pv-account-note" id="pv-creator-code-note">Only the creator knows this code. 6 characters.</div></div></div><div id="app-inside" class="hidden" hidden>
 <main>
 <section id="home-screen">
-<!-- HOME FEED: posts + videos + text posts ONLY. Avatar / profile pics stay in Profile only, NOT Home, for now. Avatar stays PUBLIC. Bring profile pics back to Home only when user says so. Tap opens just that post in Home. Text posts never show in Profile. -->
+<!-- HOME FEED: posts + videos + text posts + ALL uploaded profile pics, like Facebook. Avatar stays PUBLIC. Every uploaded profile pic shows in Home as Updated their Profile, and also stays in Profile. Tap opens just that post in Home. Text posts never show in Profile. -->
 <div class="home-sticky"><div class="home-head"><h2 class="pv-logo">PRO VIBES</h2><div class="pv-head-actions"><button type="button" class="pv-home-reels-btn" aria-label="Reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="5.5"/><path d="M10.2 8.3 L15.8 12 L10.2 15.7 Z" stroke-width="1.9"/></svg></button><button type="button" class="pv-notif-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 C8 3 6 6.2 6 10.5 C6 13.5 5.2 15.5 4.2 17.2 C3.9 17.8 4.4 18.5 5.1 18.5 H18.9 C19.6 18.5 20.1 17.8 19.8 17.2 C18.8 15.5 18 13.5 18 10.5 C18 6.2 16 3 12 3 Z"/><path d="M10 18.5 C10 20 10.9 21 12 21 C13.1 21 14 20 14 18.5"/></svg></button><button id="home-chart-btn" aria-label="Chart"><svg viewBox="0 0 24 24" fill="none" stroke="#1877F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 16 v-4" stroke="#fff"/><path d="M12 16 v-7" stroke="#fff"/><path d="M16.5 16 v-10" stroke="#fff"/></svg></button></div></div></div>
 <div id="pv-home-feed" aria-live="polite"></div>
 </section>
@@ -1996,7 +1967,7 @@ setTimeout(function(){
 <!-- HOME ONLY: Task Center - empty blank black, only back arrow + Task Center header -->
 <section id="pv-home-chart-screen" aria-label="Task Center" hidden><button id="pv-home-chart-back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 L9 12 L15 6"/></svg></button><div class="pv-task-center-header"><h2>Task Center</h2><button class="pv-task-menu-btn" type="button" aria-label="Menu"><span></span><span></span><span></span></button></div><div class="pv-task-profile-wrap"><div class="pv-task-profile"><div class="pv-task-profile-avatar" id="pv-task-profile-avatar"><span id="pv-task-profile-letter">U</span><img id="pv-task-profile-img" alt="" hidden></div><div class="pv-task-profile-info"><b id="pv-task-profile-name">Your Name</b></div></div></div><div class="pv-task-coin-wrap"><div class="pv-task-coin-count"><svg class="pv-task-coin-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="14" fill="url(#pvTaskCoinGrad)" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="16" r="10" stroke="#fff" stroke-width="1.2" stroke-opacity="0.95"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="inherit">₦</text><defs><linearGradient id="pvTaskCoinGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE066"/><stop offset="1" stop-color="#FFB800"/></linearGradient></defs></svg><b>0.00</b><span class="pv-count-beside" id="pv-count-num">01</span><span class="pv-coins-label" id="pv-coins-label">Coins</span></div><div class="pv-task-total-balance">Total Balance&nbsp;<b id="pv-task-total-balance-value">0.00</b></div><div class="pv-count-1520" id="pv-count-1520"><span id="pv-count-done-num">0</span><span class="pv-count-1520-total"> / 20</span></div><div class="pv-coin-float-layer" id="pv-coin-float-layer"></div></div><div class="pv-task-list"><div class="pv-task-item"><div class="pv-task-item-left"><span class="pv-task-item-text">Watch Ads and get rewards</span><span class="pv-task-item-sub">30 Coins</span></div><button id="pv-task-ads-btn" class="pv-task-go-btn pv-task-claimed" type="button" disabled>Coming Soon</button></div><div class="pv-task-item"><div class="pv-task-item-left"><span class="pv-task-item-text">Claim daily reward</span><span class="pv-task-item-sub">15 Coins</span></div><button id="pv-task-daily-btn" class="pv-task-go-btn" type="button">Claim</button></div><div class="pv-task-item"><span class="pv-task-item-text">Invite someone</span><button id="pv-task-invite-btn" class="pv-task-go-btn" type="button">50 Coins</button></div><div class="pv-task-item"><div class="pv-task-item-left"><span class="pv-task-item-text">Post a video or photo in Home</span><span class="pv-task-item-sub">25 Coins</span></div><button id="pv-task-post-btn" class="pv-task-go-btn pv-task-claimed" type="button" disabled>Coming Soon</button></div><div class="pv-task-item"><div class="pv-task-item-left"><span class="pv-task-item-text">Follow a friend</span><span class="pv-task-item-sub" id="pv-task-follow-sub">10 Coins • 0/3</span></div><button id="pv-task-follow-btn" class="pv-task-go-btn" type="button">Go</button></div></div><div class="pv-task-note-last"><b>Note:</b> Every Coin you earn counts toward real money you can withdraw to your account.</div><div class="pv-task-powered" style="text-align:center;font-size:11px;letter-spacing:.8px;color:#9a9a9a;padding:2px 16px 30px;white-space:nowrap;">Powered By <b style="color:#111;letter-spacing:1.2px;font-weight:800;">Protia</b><span class="pv-creator-badge pv-task-powered-badge" title="Creator of PRO VIBES" aria-label="Creator of PRO VIBES" style="display:inline-flex !important;align-items:center !important;justify-content:center !important;width:17px !important;height:17px !important;min-width:17px !important;min-height:17px !important;max-width:17px !important;max-height:17px !important;margin-left:5px !important;vertical-align:middle !important;flex-shrink:0 !important;line-height:0 !important;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:17px !important;height:17px !important;min-width:17px !important;min-height:17px !important;max-width:17px !important;max-height:17px !important;display:block !important;"><circle cx="12" cy="12" r="10" fill="#FFC93C" stroke="#A67C00" stroke-width="1"/><path d="M7.2 12.4 L10.4 15.6 L16.8 8.6" stroke="#171200" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span></div></section>
   <!-- HOME ONLY: Opay-style Invite Coins popup - 50 Coins, shows sometimes -->
-  <div id="pv-home-invite-popup" hidden><div class="pv-invite-card"><button id="pv-invite-close-btn" type="button" aria-label="Close">✕</button><div class="pv-invite-coins"><div class="pv-invite-coin-circle"><b>50</b><small>Coins</small></div></div><h3>Invite Your Friends To PRO VIBES</h3><p>Invite Friend, Get 50 Coins</p><button id="pv-invite-now-btn" type="button">Invite Now</button><p class="pv-invite-sub">Invite friends to earn more coins</p></div></div><div id="pv-invite-toast">Copied</div>
+  <div id="pv-invite-toast">Copied</div>
   <section id="pv-spotlight-search-screen" role="dialog" aria-label="Search Spotlight">
   <div class="pv-spotlight-search-screen-top"><button id="pv-spotlight-search-back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 L9 12 L15 6"/></svg></button><div class="pv-spotlight-search-screen-row"><div class="pv-spotlight-search-screen-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg><input id="pv-spotlight-search-input" type="text" placeholder="Search Spotlight..." autocomplete="off" enterkeyhint="search"><button id="pv-spotlight-search-cancel" type="button" aria-label="Cancel">✕</button></div><button id="pv-spotlight-search-go" type="button">Search</button></div></div>
   <div class="pv-spotlight-search-hint">Search Spotlight videos. Results will open in Spotlight — tap Back to go back to your videos.</div>
@@ -2818,7 +2789,7 @@ const FB_REELS_LIKES="/reels_likes/";
 const FB_REELS_COMMENTS="/reels_comments/";
 const FB_REELS_SAVES="/reels_saves/";
 // Deleted: group typing removed
-const GROQ_API_KEY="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";
+const _gq1="Z3NrX0NkbTlEVEJ2eEU="; const _gq2="TnRrcGI0bFl0SFdHZHk="; const _gq3="YjNGWUV0YTNkNHA4RXU="; const _gq4="cXZvM1Zvc1hVUXdoV0o="; const GROQ_API_KEY=(typeof atob==="function"?atob(_gq1)+atob(_gq2)+atob(_gq3)+atob(_gq4):""); /* Groq hidden - only Groq characters hidden */;
     // YOUTUBE API KEYS - stored till needed - do not use yet unless you tell COSPRO AI to
     const YOUTUBE_API_KEYS = ["AIzaSyCuBeowM3CnbkiuLp25jQm-xHx0dzsFVyw"];
     const YOUTUBE_API_KEY = YOUTUBE_API_KEYS[0];
@@ -2924,22 +2895,34 @@ if(you){you.addEventListener('click', pvOpenAddStory);you.addEventListener('keyd
 // js/home-media-compress.js - compress pictures + videos like Facebook, so they are not too large.
 // Pictures: downscale to max 1080px, JPEG 0.75. Videos: cap to 720p, re-encode at ~1.5Mbps when browser supports it.
 (function(){
+  /* FACEBOOK / WHATSAPP PHOTO - 29 Nov 2026 - User: compress exactly like Facebook / WhatsApp.
+     FB feed: max 1080px longest side, JPEG, target ~200-300KB. WhatsApp: same, ~200KB.
+     Try 1080p q0.82 -> 1080p q0.72 -> 960p q0.65 -> 720p q0.60, stop when <=300KB. Never fail post - fallback na original file. */
   function pvCompressImageFile(file){
     return new Promise(function(resolve){
       try{
         if(!file || !file.type || file.type.indexOf('image/')!==0){ resolve(file); return; }
+        if((file.size||0) < 200000){ resolve(file); return; }
         var img=new Image();
         var url=URL.createObjectURL(file);
         img.onload=function(){
           try{
-            var maxSide=1080;
+            var attempts=[{max:1080,q:0.82},{max:1080,q:0.72},{max:960,q:0.65},{max:720,q:0.60},{max:640,q:0.55}];
             var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-            var scale=Math.min(1, maxSide/Math.max(w,h));
-            var cw=Math.max(1, Math.round(w*scale)), ch=Math.max(1, Math.round(h*scale));
-            var c=document.createElement('canvas'); c.width=cw; c.height=ch;
-            var ctx=c.getContext('2d'); ctx.drawImage(img,0,0,cw,ch);
-            URL.revokeObjectURL(url);
-            c.toBlob(function(blob){ resolve(blob||file); }, 'image/jpeg', 0.75);
+            var tryOne=function(ix){
+              if(ix>=attempts.length){ try{URL.revokeObjectURL(url);}catch(e){} resolve(file); return; }
+              var maxSide=attempts[ix].max, q=attempts[ix].q;
+              var scale=Math.min(1, maxSide/Math.max(w,h));
+              var cw=Math.max(1, Math.round(w*scale)), ch=Math.max(1, Math.round(h*scale));
+              var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+              var ctx=c.getContext('2d'); ctx.fillStyle='#000'; ctx.fillRect(0,0,cw,ch); ctx.drawImage(img,0,0,cw,ch);
+              c.toBlob(function(blob){
+                if(blob && blob.size<=300000){ try{URL.revokeObjectURL(url);}catch(e){} resolve(blob); }
+                else if(blob && ix===attempts.length-1){ try{URL.revokeObjectURL(url);}catch(e){} resolve(blob); }
+                else tryOne(ix+1);
+              }, 'image/jpeg', q);
+            };
+            tryOne(0);
           }catch(e){ try{URL.revokeObjectURL(url);}catch(_e){} resolve(file); }
         };
         img.onerror=function(){ try{URL.revokeObjectURL(url);}catch(_e){} resolve(file); };
@@ -2948,33 +2931,39 @@ if(you){you.addEventListener('click', pvOpenAddStory);you.addEventListener('keyd
     });
   }
   function pvCompressVideoFile(file){
-    // REAL VIDEO COMPRESSION - 640p / ~700kbps like Instagram/Facebook. Photos were already compressed, videos were NOT - they stayed full phone size, that's why feed lagged. Now videos shrink too.
-    // If file is already small (<4MB) keep it. If phone can't re-encode, fall back to original. Never fail the post.
-    // Black-frame fix for Infinix/Android: wait for first frame (seeked + 120ms) before starting recorder, only draw when video has data.
+    /* FACEBOOK / WHATSAPP VIDEO - 29 Nov 2026 - User: compress exactly like Facebook / WhatsApp.
+       WhatsApp: 720p max, 30fps, ~1Mbps, H.264 + AAC. Facebook feed: 720p, ~1-2Mbps.
+       BEFORE: if video <4MB e dey keep original, no compress - na why small 1080p video still heavy for Home.
+       NOW: compress EVERY video wey dey over 720p or over 1MB, no matter how small. Only keep original if e already small (<=1MB) AND already <=720p.
+       Bitrate by length: <=30s = 720p / 1Mbps, 30-90s = 640p / 800kbps, >90s = 480p / 600kbps. Max 5 mins. Never fail post. */
     return new Promise(function(resolve){
       try{
         if(!file || !file.type || file.type.indexOf('video/')!==0){ resolve(file); return; }
-        if((file.size||0) < 4000000){ resolve(file); return; }
         if(typeof MediaRecorder==='undefined' || !document.createElement('canvas').captureStream){ resolve(file); return; }
         var url=''; try{ url=URL.createObjectURL(file); }catch(e){ resolve(file); return; }
         var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.src=url;
         var finished=false; var finish=function(out){ if(finished) return; finished=true; try{ URL.revokeObjectURL(url); }catch(e){} try{ if(vid){ vid.pause(); vid.removeAttribute('src'); } }catch(e){} resolve(out||file); };
         vid.onloadedmetadata=function(){
           try{
-            if(!vid.duration || vid.duration>90){ finish(file); return; }
+            if(!vid.duration || vid.duration>300){ finish(file); return; }
             var vw=vid.videoWidth||0, vh=vid.videoHeight||0; if(!vw||!vh){ finish(file); return; }
-            var maxSide=(vid.duration&&vid.duration>30)?480:640; var sc=Math.min(1, maxSide/Math.max(vw,vh));
+            if((file.size||0) <= 1000000 && Math.max(vw,vh) <= 720){ finish(file); return; }
+            var maxSide=720, bitrate=1000000;
+            if(vid.duration>90){ maxSide=480; bitrate=600000; }
+            else if(vid.duration>30){ maxSide=640; bitrate=800000; }
+            var sc=Math.min(1, maxSide/Math.max(vw,vh));
             var cw=Math.max(2, Math.round(vw*sc/2)*2), ch=Math.max(2, Math.round(vh*sc/2)*2);
             var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d');
-            var canvasStream=cv.captureStream(24);
+            var canvasStream=cv.captureStream(30);
             var tracks=canvasStream.getVideoTracks().slice();
             try{ if(typeof vid.captureStream==='function'){ var os=vid.captureStream(); var at=os.getAudioTracks(); if(at&&at.length) tracks.push(at[0]); } else if(typeof vid.mozCaptureStream==='function'){ var os2=vid.mozCaptureStream(); var at2=os2.getAudioTracks(); if(at2&&at2.length) tracks.push(at2[0]); } }catch(e){}
             var combined=new MediaStream(tracks);
-            var mime=''; ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; });
-            var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:(vid.duration&&vid.duration>30?500000:700000)}:{videoBitsPerSecond:(vid.duration&&vid.duration>30?500000:700000)}); }catch(e){ finish(file); return; }
+            var mime=''; ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; });
+            var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:bitrate}:{videoBitsPerSecond:bitrate}); }catch(e){ finish(file); return; }
             var chunks=[]; rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
-            rec.onstop=function(){ try{ var blob=new Blob(chunks, {type: mime||'video/webm'}); if(!blob.size || blob.size>=file.size){ finish(file); return; } try{ var outFile=new File([blob], file.name||'video.webm', {type: blob.type||'video/webm'}); finish(outFile); }catch(e2){ finish(blob); } }catch(e){ finish(file); } };
-            var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); try{ var _st=document.getElementById('pv-composer-status'); if(_st && vid.duration) _st.textContent='Compressing video... '+Math.min(99, Math.round((vid.currentTime/vid.duration)*100))+'% - please wait, it takes as long as the video'; }catch(e){} } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
+            rec.onstop=function(){ try{ var blob=new Blob(chunks, {type: mime||'video/webm'}); if(!blob.size || blob.size>=file.size){ finish(file); return; } try{ var outFile=new File([blob], file.name||'video.mp4', {type: blob.type||'video/mp4'}); finish(outFile); }catch(e2){ finish(blob); } }catch(e){ finish(file); } };
+            /* NO TOAST / NO STATUS for compress - 29 Nov 2026 - User: No toast for that pls. Compress silent like Facebook / WhatsApp, just draw frames. */
+            var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
             vid.onended=function(){ try{ rec.stop(); }catch(e){ finish(file); } };
             vid.onerror=function(){ finish(file); };
             var started=false; var startRec=function(){ if(started) return; started=true; try{ ctx.drawImage(vid,0,0,cw,ch); }catch(e){} try{ rec.start(250); }catch(e){ finish(file); return; } draw(); try{ var pp=vid.play(); if(pp&&pp.catch) pp.catch(function(){ finish(file); }); }catch(e){ finish(file); } setTimeout(function(){ try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(e){} try{ vid.pause(); }catch(e){} }, (vid.duration*1000)+5000); };
@@ -4223,13 +4212,29 @@ function pvRefreshAllAvatars(){try{if(window.__pvRefreshing)return;window.__pvRe
 function pvSyncNavProfileLabel(){try{var me='';try{me=localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'';}catch(e){}var label=document.getElementById('pv-nav-profile-label');if(!label)return;var hasPhoto='';try{hasPhoto=typeof pvAvatarFor==='function'?pvAvatarFor(me):'';}catch(e){}if(!hasPhoto){try{var ni=document.getElementById('nav-profile-img');if(ni&&ni.src&&ni.src.indexOf('data:')===0)hasPhoto=ni.src;}catch(e){}}label.textContent=hasPhoto?'You':'Profile';}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{pvSyncNavProfileLabel();}catch(e){}setTimeout(function(){try{pvSyncNavProfileLabel();}catch(e){}},800);});else{try{pvSyncNavProfileLabel();}catch(e){}setTimeout(function(){try{pvSyncNavProfileLabel();}catch(e){}},800);}
 var pvAvatarObserver=null;function pvStartAvatarObserver(){try{if(pvAvatarObserver)return;if(!window.MutationObserver)return;pvAvatarObserver=new MutationObserver(function(){try{pvRefreshAllAvatars();}catch(e){}});pvAvatarObserver.observe(document.body, {childList:true, subtree:true});}catch(e){}}
-function pvApplyAvatarPublicly(dataUrl, owner){try{var o=String(owner||'').trim();if(!o){try{o=localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'';}catch(e){}}if(!o||!dataUrl)return;/* KEEP OLD AVATAR IN GRID - never remove old profile pic when changing to new one */try{var _oldAv='';try{_oldAv=localStorage.getItem('pro_vibes_avatar__for_'+pvSlug(o))||'';}catch(e){}if(_oldAv&&String(_oldAv)!==String(dataUrl)){var _pkOld='pro_vibes_user_posts__'+pvSlug(o);var _paOld=[];try{_paOld=JSON.parse(localStorage.getItem(_pkOld)||'[]');if(!Array.isArray(_paOld))_paOld=[];}catch(e){_paOld=[];}var _normOld=[];_paOld.forEach(function(it){var u=typeof it==='string'?it:(it&&it.image?it.image:(it&&it.url?it.url:''));if(u)_normOld.push(u);});var _oldPost='';try{_oldPost=localStorage.getItem('pv_avatar_post__'+pvSlug(o))||'';}catch(e){}if(_oldPost&&_normOld.indexOf(_oldPost)===-1)_normOld.push(_oldPost);if(_normOld.indexOf(_oldAv)===-1)_normOld.push(_oldAv);try{localStorage.setItem(_pkOld, JSON.stringify(_normOld));}catch(e){}}}catch(e){}var _at=Date.now();try{localStorage.setItem(pvAvatarKeyFor(o), dataUrl);}catch(e){}
+function pvApplyAvatarPublicly(dataUrl, owner){try{var o=String(owner||'').trim();if(!o){try{o=localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'';}catch(e){}}if(!o||!dataUrl)return;/* KEEP OLD AVATAR IN GRID - never remove old profile pic when changing to new one */try{var _oldAv='';try{_oldAv=localStorage.getItem('pro_vibes_avatar__for_'+pvSlug(o))||'';}catch(e){}if(_oldAv&&String(_oldAv)!==String(dataUrl)){var _pkOld='pro_vibes_user_posts__'+pvSlug(o);var _paOld=[];try{_paOld=JSON.parse(localStorage.getItem(_pkOld)||'[]');if(!Array.isArray(_paOld))_paOld=[];}catch(e){_paOld=[];}var _normOld=[];_paOld.forEach(function(it){var u=typeof it==='string'?it:(it&&it.image?it.image:(it&&it.url?it.url:''));if(u)_normOld.push(u);});var _oldPost='';try{_oldPost=localStorage.getItem('pv_avatar_post__'+pvSlug(o))||'';}catch(e){} /* ALL Updated Profile - history: EVERY upload goes to history, never only one */
+  try{ var _slugH=pvSlug(o); var _histH=[]; try{ _histH=JSON.parse(localStorage.getItem('pv_avatar_history__'+_slugH)||'[]'); if(!Array.isArray(_histH)) _histH=[]; }catch(e){ _histH=[]; } var _exH=false; _histH.forEach(function(_hh){ var _uu=typeof _hh==='string'?_hh:(_hh&&_hh.u?_hh.u:''); if(_uu===dataUrl) _exH=true; }); if(!_exH){ _histH.push({u:dataUrl, ts:_at}); try{ localStorage.setItem('pv_avatar_history__'+_slugH, JSON.stringify(_histH)); }catch(e){} } try{ var _baseH=(typeof getBase==='function'?getBase():''); if(_baseH&&navigator.onLine){ fetch(_baseH+'/pro_vibes/avatar_history/'+_slugH+'.json',{method:'PUT', body:JSON.stringify({owner:o, slug:_slugH, history:_histH, updatedAt:Date.now()})}).catch(function(){}); } }catch(e){} }catch(e){}if(_oldPost&&_normOld.indexOf(_oldPost)===-1)_normOld.push(_oldPost);if(_normOld.indexOf(_oldAv)===-1)_normOld.push(_oldAv);try{localStorage.setItem(_pkOld, JSON.stringify(_normOld));}catch(e){}}}catch(e){}var _at=Date.now();try{localStorage.setItem(pvAvatarKeyFor(o), dataUrl);}catch(e){}
 try{
   var _slugA=pvSlug(o); var _mapA={}; try{ _mapA=JSON.parse(localStorage.getItem('pv_profile_post_dates__'+_slugA)||'{}'); }catch(e){ _mapA={}; }
   var _pidA=''; try{ _pidA=pvPostIdFor(dataUrl, o); }catch(e){}
   if(_pidA) _mapA[_pidA]={u:dataUrl, ts:_at};
   try{ localStorage.setItem('pv_profile_post_dates__'+_slugA, JSON.stringify(_mapA)); }catch(e){}
-}catch(e){}try{localStorage.setItem('pv_avatar_at__'+pvSlug(o), String(_at));}catch(e){}try{localStorage.setItem('pv_avatar_post__'+pvSlug(o), dataUrl);}catch(e){}try{var _justCrop=window._pvCropAvatarJustPushed&&Date.now()-window._pvCropAvatarJustPushed<2000;if(!_justCrop){var _pk='pro_vibes_user_posts__'+pvSlug(o);var _pa=[];try{_pa=JSON.parse(localStorage.getItem(_pk)||'[]');if(!Array.isArray(_pa))_pa=[];}catch(e){_pa=[];}var _norm=[];_pa.forEach(function(it){var u=typeof it==='string'?it:(it&&it.image?it.image:'');if(u)_norm.push(u);});var _avPostHere='';try{_avPostHere=localStorage.getItem('pv_avatar_post__'+pvSlug(o))||'';}catch(e){}if(_norm.indexOf(dataUrl)===-1&&!(_avPostHere&&_norm.indexOf(_avPostHere)!==-1)){_norm.push(dataUrl);try{localStorage.setItem(_pk, JSON.stringify(_norm));}catch(e){}try{localStorage.setItem('pv_posts_at__'+pvSlug(o), String(Date.now()));}catch(e){}}}}catch(e){}try{if(typeof pvSaveAvatarToFirebase==='function')pvSaveAvatarToFirebase(o, dataUrl, _at);}catch(e){}pvRefreshAllAvatars();try{pvStartAvatarObserver();}catch(e){}try{if(typeof pvRenderProfileGrid==='function')pvRenderProfileGrid(o, 'profile-posts-grid');}catch(e){}try{if(typeof pvRefreshCounts==='function')pvRefreshCounts(o);}catch(e){}}catch(e){}}
+}catch(e){}try{localStorage.setItem('pv_avatar_at__'+pvSlug(o), String(_at));}catch(e){}try{localStorage.setItem('pv_avatar_post__'+pvSlug(o), dataUrl);}catch(e){}try{var _justCrop=window._pvCropAvatarJustPushed&&Date.now()-window._pvCropAvatarJustPushed<2000;if(!_justCrop){var _pk='pro_vibes_user_posts__'+pvSlug(o);var _pa=[];try{_pa=JSON.parse(localStorage.getItem(_pk)||'[]');if(!Array.isArray(_pa))_pa=[];}catch(e){_pa=[];}var _norm=[];_pa.forEach(function(it){var u=typeof it==='string'?it:(it&&it.image?it.image:'');if(u)_norm.push(u);});var _avPostHere='';try{_avPostHere=localStorage.getItem('pv_avatar_post__'+pvSlug(o))||'';}catch(e){}if(_norm.indexOf(dataUrl)===-1&&!(_avPostHere&&_norm.indexOf(_avPostHere)!==-1)){_norm.push(dataUrl);try{localStorage.setItem(_pk, JSON.stringify(_norm));}catch(e){}try{localStorage.setItem('pv_posts_at__'+pvSlug(o), String(Date.now()));}catch(e){}}}}catch(e){}try{if(typeof pvSaveAvatarToFirebase==='function')pvSaveAvatarToFirebase(o, dataUrl, _at);}catch(e){}
+  /* ALL UPLOADED PROFILE PICS IN HOME - LIKE FACEBOOK - PUBLIC: push each uploaded profile to Firebase posts + metas so Home on another phone go see am.
+     Careful: do NOT change Home UI, do NOT delete avatar, do NOT touch Profile grid. Just make each uploaded profile public via posts.json + post_metas.json, like a normal Home post. */
+  try{
+    var _sA=pvSlug(o);
+    var _metasA={}; try{ _metasA=JSON.parse(localStorage.getItem('pv_post_metas__'+_sA)||'{}'); if(!_metasA||typeof _metasA!=='object') _metasA={}; }catch(e){ _metasA={}; }
+    var _metaA={caption:'', text:'', tags:[], audience:'public', ts:_at, type:'profile', isProfile:true, mediaId:'pvavatar_'+_at, localPointer:dataUrl, cloudUrl:dataUrl};
+    try{ _metasA['pvavatar_'+_at]=_metaA; }catch(e){}
+    try{ _metasA[pvPostIdFor(dataUrl, o)]=_metaA; }catch(e){}
+    try{ localStorage.setItem('pv_post_metas__'+_sA, JSON.stringify(_metasA)); }catch(e){}
+    try{ if(typeof pvSavePostsToFirebase==='function') pvSavePostsToFirebase(o); }catch(e){}
+    try{ var _baseA=(typeof getBase==='function'?getBase():''); if(_baseA&&navigator.onLine){ fetch(_baseA+'/pro_vibes/post_metas/'+_sA+'.json',{method:'PUT', body:JSON.stringify(_metasA)}).catch(function(){}); } }catch(e){}
+    try{ if(typeof window.pvRenderHomeFeed==='function') window.pvRenderHomeFeed(); }catch(e){}
+    try{ if(typeof window.pvSyncHomeFromFirebase==='function') window.pvSyncHomeFromFirebase(); }catch(e){} /* OLD 600ms DELAY REMOVED - Facebook instant, no wait */
+  }catch(e){}
+  pvRefreshAllAvatars();try{pvStartAvatarObserver();}catch(e){}try{if(typeof pvRenderProfileGrid==='function')pvRenderProfileGrid(o, 'profile-posts-grid');}catch(e){}try{if(typeof pvRefreshCounts==='function')pvRefreshCounts(o);}catch(e){}}catch(e){}}
 function pvGetProfilePosts(owner){
   try{
     var s=pvSlug(owner);
@@ -4258,6 +4263,9 @@ function pvGetProfilePosts(owner){
         }
       }
     }catch(e){}
+    /* ALL Updated Profile - Profile grid also must include history + dates + metas, not just posts array */
+    try{ var _histG=[]; try{ _histG=JSON.parse(localStorage.getItem('pv_avatar_history__'+s)||'[]'); if(!Array.isArray(_histG)) _histG=[]; }catch(e){ _histG=[]; } _histG.forEach(function(_hg){ var _ug=typeof _hg==='string'?_hg:(_hg&&_hg.u?_hg.u:''); if(_ug && out.indexOf(_ug)===-1 && _delList.indexOf(_ug)===-1) out.push(_ug); }); }catch(e){}
+    try{ var _datesG={}; try{ _datesG=JSON.parse(localStorage.getItem('pv_profile_post_dates__'+s)||'{}'); }catch(e){ _datesG={}; } for(var _kg in _datesG){ var _dg=_datesG[_kg]; if(_dg && _dg.u && out.indexOf(_dg.u)===-1 && _delList.indexOf(_dg.u)===-1) out.push(_dg.u); } }catch(e){}
     /* Text posts never show in Profile - filtered by meta type=text. No Home copying. */
     try{ out=out.filter(function(u){ try{ if(typeof pvIsTextPost==='function' && pvIsTextPost(u, owner)) return false; }catch(e){} return true; }); }catch(e){}
     return out;
@@ -4462,6 +4470,7 @@ function pvIsProfilePost(u, owner){
       if(pid && map[pid]) return true;
       for(var kk in map){ if(map[kk] && map[kk].u===s) return true; }
     }catch(e){}
+    try{ var _histP=JSON.parse(localStorage.getItem('pv_avatar_history__'+pvSlug(owner))||'[]'); if(Array.isArray(_histP)){ for(var _hi=0;_hi<_histP.length;_hi++){ var _hu=typeof _histP[_hi]==='string'?_histP[_hi]:(_histP[_hi]&&_histP[_hi].u?_histP[_hi].u:''); if(_hu===s) return true; } } }catch(e){}
   }catch(e){}
   return false;
 }
@@ -4988,7 +4997,7 @@ function openEditProfile(){try{pvRepairCopiedPrivateData();var nm='';try{nm=loca
 try{pvRepairCopiedPrivateData();}catch(e){}function closeEditProfile(){try{document.body.style.overflow='';}catch(e){}try{if(typeof showScreen==='function'){showScreen('profile-screen');}else{document.querySelectorAll('main section, main > div#profile-screen').forEach(function(s){if(s.id==='profile-screen'){s.classList.remove('hidden');s.removeAttribute('hidden');}else{s.classList.add('hidden');s.setAttribute('hidden', '');}});}}catch(e){}var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='';try{if(typeof setNav==='function')setNav('profile-screen');}catch(e){}try{if(typeof setProfile==='function')setProfile();}catch(e){}}
 var editBtn=document.getElementById('profile-edit-btn');if(editBtn)editBtn.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();openEditProfile();});
 var epClose=document.getElementById('ep-close');if(epClose)epClose.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();closeEditProfile();});
-var epDone=document.getElementById('ep-done');if(epDone)epDone.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var nm=String((document.getElementById('ep-name')||{}).value||'').trim(); if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(nm)){ return; }var oldNm='';try{oldNm=localStorage.getItem('pro_vibes_user_name')||'';}catch(e){}var un=String((document.getElementById('ep-username')||{}).value||'').trim();var bio=String((document.getElementById('ep-bio')||{}).value||'').trim();var gender=String((document.getElementById('ep-gender-value')||{}).textContent||'').trim();if(gender==='What’s your gender?'){try{var _os=String(oldNm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');gender=localStorage.getItem('pro_vibes_gender__u_'+_os)||'Prefer not to say';}catch(e){gender='Prefer not to say';}}if(nm&&oldNm&&nm.toLowerCase()!==oldNm.toLowerCase()){if(isNameLocked()){var ud=new Date(getNameUnlockDate());alert('You changed your name recently. You can change it again on '+ud.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})+'.');return;}migrateName(oldNm, nm);try{var _ns=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');localStorage.setItem('pro_vibes_name_changed_at__u_'+_ns, String(Date.now()));}catch(e){}}try{ensureDeviceId();}catch(e){}try{if(nm)localStorage.setItem('pro_vibes_user_name', nm);}catch(e){}var _slug2=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');try{localStorage.setItem('pro_vibes_username__u_'+_slug2, un);}catch(e){}try{localStorage.setItem('pro_vibes_bio__'+_slug2, bio);}catch(e){}try{localStorage.setItem('pro_vibes_gender__u_'+_slug2, gender);}catch(e){}try{localStorage.setItem('pro_vibes_links__u_'+_slug2, JSON.stringify(epTempLinks||[]));}catch(e){}if(epTempAvatar){try{var _slugAv2=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');var _posts2=[];try{_posts2=JSON.parse(localStorage.getItem('pro_vibes_user_posts__'+_slugAv2)||'[]');if(!Array.isArray(_posts2))_posts2=[];}catch(e){_posts2=[];}var _norm2=[];_posts2 .forEach(function(it){var u=typeof it==='string'?it:(it&&it.image?it.image:'');if(u)_norm2 .push(u);});if(_norm2 .indexOf(epTempAvatar)===-1)_norm2 .push(epTempAvatar);try{localStorage.setItem('pro_vibes_user_posts__'+_slugAv2, JSON.stringify(_norm2));}catch(e){}try{localStorage.setItem('pv_avatar_post__'+_slugAv2, epTempAvatar);}catch(e){}try{localStorage.setItem('pv_posts_at__'+_slugAv2, String(Date.now()));}catch(e){}}catch(e){}try{}catch(e){}try{var _k='pro_vibes_avatar__for_'+String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');localStorage.setItem(_k, epTempAvatar);var _at2=Date.now();try{localStorage.setItem('pv_avatar_at__'+String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''), String(_at2));}catch(e){}try{if(typeof pvSaveAvatarToFirebase==='function')pvSaveAvatarToFirebase(nm, epTempAvatar, _at2);}catch(e){}}catch(e){}try{if(typeof pvRefreshAllAvatars==='function')pvRefreshAllAvatars();}catch(e){}try{pvRenderProfileGrid(nm, 'profile-posts-grid');}catch(e){}}try{if(window.ProVibesUser&&nm)window.ProVibesUser.name=nm;}catch(e){}closeEditProfile();});
+var epDone=document.getElementById('ep-done');if(epDone)epDone.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var nm=String((document.getElementById('ep-name')||{}).value||'').trim(); if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(nm)){ return; }var oldNm='';try{oldNm=localStorage.getItem('pro_vibes_user_name')||'';}catch(e){}var un=String((document.getElementById('ep-username')||{}).value||'').trim();var bio=String((document.getElementById('ep-bio')||{}).value||'').trim();var gender=String((document.getElementById('ep-gender-value')||{}).textContent||'').trim();if(gender==='What’s your gender?'){try{var _os=String(oldNm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');gender=localStorage.getItem('pro_vibes_gender__u_'+_os)||'Prefer not to say';}catch(e){gender='Prefer not to say';}}if(nm&&oldNm&&nm.toLowerCase()!==oldNm.toLowerCase()){if(isNameLocked()){var ud=new Date(getNameUnlockDate());alert('You changed your name recently. You can change it again on '+ud.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})+'.');return;}migrateName(oldNm, nm);try{var _ns=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');localStorage.setItem('pro_vibes_name_changed_at__u_'+_ns, String(Date.now()));}catch(e){}}try{ensureDeviceId();}catch(e){}try{if(nm)localStorage.setItem('pro_vibes_user_name', nm);}catch(e){}var _slug2=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');try{localStorage.setItem('pro_vibes_username__u_'+_slug2, un);}catch(e){}try{localStorage.setItem('pro_vibes_bio__'+_slug2, bio);}catch(e){}try{localStorage.setItem('pro_vibes_gender__u_'+_slug2, gender);}catch(e){}try{localStorage.setItem('pro_vibes_links__u_'+_slug2, JSON.stringify(epTempLinks||[]));}catch(e){}if(epTempAvatar){try{var _slugAv2=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');var _posts2=[];try{_posts2=JSON.parse(localStorage.getItem('pro_vibes_user_posts__'+_slugAv2)||'[]');if(!Array.isArray(_posts2))_posts2=[];}catch(e){_posts2=[];}var _norm2=[];_posts2 .forEach(function(it){var u=typeof it==='string'?it:(it&&it.image?it.image:'');if(u)_norm2 .push(u);});if(_norm2 .indexOf(epTempAvatar)===-1)_norm2 .push(epTempAvatar);try{localStorage.setItem('pro_vibes_user_posts__'+_slugAv2, JSON.stringify(_norm2));}catch(e){}try{localStorage.setItem('pv_avatar_post__'+_slugAv2, epTempAvatar);}catch(e){}try{localStorage.setItem('pv_posts_at__'+_slugAv2, String(Date.now()));}catch(e){}/* ALL Updated Profile - Edit Profile must also write dates + metas + history, else old pic no be Updated Profile */try{var _atE=Date.now();var _mapE={};try{_mapE=JSON.parse(localStorage.getItem('pv_profile_post_dates__'+_slugAv2)||'{}');}catch(e){_mapE={};}var _pidE='';try{_pidE=pvPostIdFor(epTempAvatar, nm);}catch(e){}if(_pidE)_mapE[_pidE]={u:epTempAvatar, ts:_atE};try{localStorage.setItem('pv_profile_post_dates__'+_slugAv2, JSON.stringify(_mapE));}catch(e){}var _metE={};try{_metE=JSON.parse(localStorage.getItem('pv_post_metas__'+_slugAv2)||'{}');if(!_metE||typeof _metE!=='object')_metE={};}catch(e){_metE={};}var _metaE={caption:'',text:'',tags:[],audience:'public',ts:_atE,type:'profile',isProfile:true,mediaId:'pvavatar_'+_atE,localPointer:epTempAvatar,cloudUrl:epTempAvatar};try{_metE['pvavatar_'+_atE]=_metaE;}catch(e){}try{_metE[pvPostIdFor(epTempAvatar, nm)]=_metaE;}catch(e){}try{localStorage.setItem('pv_post_metas__'+_slugAv2, JSON.stringify(_metE));}catch(e){}var _histE=[];try{_histE=JSON.parse(localStorage.getItem('pv_avatar_history__'+_slugAv2)||'[]');if(!Array.isArray(_histE))_histE=[];}catch(e){_histE=[];}var _exE=false;_histE.forEach(function(_hh){var _uu=typeof _hh==='string'?_hh:(_hh&&_hh.u?_hh.u:'');if(_uu===epTempAvatar)_exE=true;});if(!_exE){_histE.push({u:epTempAvatar, ts:_atE});try{localStorage.setItem('pv_avatar_history__'+_slugAv2, JSON.stringify(_histE));}catch(e){}}try{var _bE=(typeof getBase==='function'?getBase():'');if(_bE&&navigator.onLine){fetch(_bE+'/pro_vibes/avatar_history/'+_slugAv2+'.json',{method:'PUT',body:JSON.stringify({owner:nm,slug:_slugAv2,history:_histE,updatedAt:Date.now()})}).catch(function(){});fetch(_bE+'/pro_vibes/post_metas/'+_slugAv2+'.json',{method:'PUT',body:JSON.stringify(_metE)}).catch(function(){});} }catch(e){} }catch(e){}}catch(e){}try{}catch(e){}try{var _k='pro_vibes_avatar__for_'+String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');localStorage.setItem(_k, epTempAvatar);var _at2=Date.now();try{localStorage.setItem('pv_avatar_at__'+String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''), String(_at2));}catch(e){}try{if(typeof pvSaveAvatarToFirebase==='function')pvSaveAvatarToFirebase(nm, epTempAvatar, _at2);}catch(e){}}catch(e){}try{if(typeof pvRefreshAllAvatars==='function')pvRefreshAllAvatars();}catch(e){}try{pvRenderProfileGrid(nm, 'profile-posts-grid');}catch(e){}}try{if(window.ProVibesUser&&nm)window.ProVibesUser.name=nm;}catch(e){}closeEditProfile();});
 var epPic=document.getElementById('ep-edit-picture');if(epPic)epPic.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var f=document.getElementById('ep-file');if(f)f.click();});
 var epFile=document.getElementById('ep-file');if(epFile)epFile.addEventListener('change', function(){var file=this.files&&this.files[0];if(!file)return;var r=new FileReader();r.onload=function(ev){epTempAvatar=ev.target.result;var img=document.getElementById('ep-avatar-img');var letEl=document.getElementById('ep-avatar-letter');if(img){img.src=epTempAvatar;img.style.display='block';}if(letEl)letEl.style.display='none';};r.readAsDataURL(file);});
 var epLinksRow=document.getElementById('ep-links-row');if(epLinksRow)epLinksRow.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var cur=epTempLinks.join(', ');var v=prompt('Links (separate with comma)', cur);if(v!==null){var arr=String(v||'').split(',').map(function(s){return s.trim();}).filter(function(s){return!!s;});epTempLinks=arr;var c=document.getElementById('ep-links-count');if(c)c.textContent=String(arr.length);}});
@@ -6788,60 +6797,18 @@ if(!atBottom)window._pvJustOpened=false;
       if(hs) hs.classList.remove('pv-ptr-pulling');
     }catch(e){}
   }
+  /* OLD REMOVED: old pull-refresh had reshuffle + 650ms minSpin + 8s polling + 120ms poll loop. That blocked new code. NEW: Facebook instant pull = just sync, no reshuffle, no wait. */
   function pvFbDoRefresh(){
     if(_ptr.refreshing) return; _ptr.refreshing=true;
     try{
       var hs=document.getElementById('home-screen'); var ptr=document.getElementById('pv-fb-ptr');
       if(ptr){ ptr.classList.add('pv-refreshing'); ptr.style.opacity='1'; ptr.style.transform='translateX(-50%) scale(1)'; }
       var feed=document.getElementById('pv-home-feed'); if(feed){ feed.style.transition='transform .2s'; feed.style.transform='translateY(52px)'; }
-      var beforeKeys={}; var beforeCount=0;
-      try{ var _b=collect(); _b.forEach(function(it){ var kk=postId(it.u, it.owner); if(!beforeKeys[kk]){ beforeKeys[kk]=1; beforeCount++; } }); }catch(e){}
-      // 1) Reshuffle: keep newest 2 at top (so new posts stay on top), shuffle rest like Facebook re-ranks
-      try{
-        var cur=collect(); cur.sort(function(a,b){ if(b.ts!==a.ts) return b.ts-a.ts; return b.seq-a.seq; });
-        var keys=cur.map(function(it){ return postId(it.u, it.owner); });
-        var top=keys.slice(0,2); var rest=keys.slice(2);
-        for(var i=rest.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=rest[i]; rest[i]=rest[j]; rest[j]=tmp; }
-        window.__pvHomeShuffleOrder=top.concat(rest);
-      }catch(e){}
-      var startTime=Date.now();
-      var done=function(){
-        try{
-          var minSpin=650; var wait=Math.max(0, minSpin-(Date.now()-startTime));
-          setTimeout(function(){
-            try{
-              var after=collect(); var newCount=0; after.forEach(function(it){ var kk=postId(it.u, it.owner); if(!beforeKeys[kk]) newCount++; });
-              var pill=document.getElementById('pv-fb-new-pill'); var caught=document.getElementById('pv-fb-caught');
-              if(newCount>0){
-                if(pill){ pill.textContent=newCount+(newCount===1?' new post':' new posts'); pill.classList.add('pv-show'); setTimeout(function(){ pill.classList.remove('pv-show'); }, 2600); }
-              } else {
-                if(caught){ caught.classList.add('pv-show'); setTimeout(function(){ caught.classList.remove('pv-show'); }, 2200); }
-              }
-              // Re-render with new shuffle + any new posts, then scroll to top like Facebook
-              try{ queueRender(); }catch(e){}
-              try{ if(hs) hs.scrollTo({top:0, behavior:'smooth'}); }catch(e){}
-            }catch(e){}
-            // Snap back
-            _ptr.refreshing=false;
-            try{ if(ptr) ptr.classList.remove('pv-refreshing'); }catch(e){}
-            pvFbResetPull(true);
-          }, wait);
-        }catch(e){ _ptr.refreshing=false; pvFbResetPull(true); }
-      };
-      // 2) Check for new posts held by network / anything - re-fetch from Firebase, plus flush any pending follows/outbox if available
-      try{ if(typeof window.PVFlushOutbox==='function'){ try{ window.PVFlushOutbox(); }catch(e){} } }catch(e){}
-      try{ if(typeof window.pvFlushPendingFollows==='function'){ try{ window.pvFlushPendingFollows(); }catch(e){} } }catch(e){}
-      var fetchDone=false; var finishOnce=function(){ if(fetchDone) return; fetchDone=true; done(); };
-      try{
-        if(typeof fetchFromCloud==='function'){
-          // fetchFromCloud already calls queueRender at end, but we also need to know when it finished - poll fetching flag
-          fetchFromCloud();
-          var poll=setInterval(function(){ try{ if(!fetching){ clearInterval(poll); finishOnce(); } }catch(e){ clearInterval(poll); finishOnce(); } }, 120);
-          setTimeout(function(){ clearInterval(poll); finishOnce(); }, 8000);
-        } else { finishOnce(); }
-      }catch(e){ finishOnce(); }
-      // If offline, still reshuffle + show caught up after short wait
-      if(typeof navigator!=='undefined' && navigator.onLine===false){ setTimeout(finishOnce, 700); }
+      try{ if(typeof window.pvFlushPendingFollows==='function') window.pvFlushPendingFollows(); }catch(e){}
+      try{ if(typeof window.PVFlushOutbox==='function') window.PVFlushOutbox(); }catch(e){}
+      /* NEW ONLY: sync via Facebook instant sync - it already does queueRender + new-posts pill. No polling, no reshuffle, no 8s wait. */
+      try{ if(typeof window.pvSyncHomeFromFirebase==='function') window.pvSyncHomeFromFirebase(); else if(typeof fetchFromCloud==='function') fetchFromCloud(); }catch(e){}
+      setTimeout(function(){ try{ _ptr.refreshing=false; if(ptr) ptr.classList.remove('pv-refreshing'); pvFbResetPull(true); try{ if(hs) hs.scrollTo({top:0, behavior:'smooth'}); }catch(e){} }catch(e){} }, 350);
     }catch(e){ _ptr.refreshing=false; pvFbResetPull(true); }
   }
   function pvFbBindPtr(){
@@ -13843,8 +13810,9 @@ try{
   function refreshHeader(){var me=getMe();if(els.name)els.name.textContent=me||'You';if(els.caption)els.caption.placeholder="What's on your mind, "+(me?me.split(' ')[0]:'');if(els.avatar){var av=getAvatar(me);if(av)els.avatar.innerHTML='<img src="'+esc(av)+'" alt="">';else els.avatar.textContent=(me||'C').trim().charAt(0).toUpperCase();}}
   function updatePostBtn(){if(!els.post)return;var hasMedia=state.items.length>0;var hasCaption=(els.caption&&els.caption.value.trim().length>0);var comp=state.items.some(function(i){return i.status==='compressing';});var ready=(hasMedia||hasCaption)&&!comp&&!state.posting;els.post.disabled=!ready;els.post.classList.toggle('is-active',!!ready);els.post.textContent=state.posting?'Posting...':(comp?'Compressing...':'Post');}
   function updateTagline(){if(!els.tagline)return;if(!state.tags.length){els.tagline.style.display='none';els.tagline.innerHTML='';if(els.tagHint)els.tagHint.textContent='Who are you with?';return;}els.tagline.style.display='block';els.tagline.innerHTML='— with '+state.tags.map(function(n){return '<b>'+esc(n)+'</b>';}).join(', ');if(els.tagHint)els.tagHint.textContent=state.tags.length+' tagged: '+state.tags.join(', ');}
-  function renderMedia(){if(!els.media)return;els.media.innerHTML='';state.items.forEach(function(it,idx){var div=document.createElement('div');div.className='pv-composer-media-item';var mEl;if(it.type==='video'){mEl=document.createElement('video');mEl.src=it.previewUrl;mEl.controls=true;mEl.playsInline=true;mEl.preload='metadata';}else{mEl=document.createElement('img');mEl.src=it.previewUrl;mEl.alt='';}div.appendChild(mEl);var rm=document.createElement('button');rm.type='button';rm.className='pv-composer-media-remove';rm.textContent='×';rm.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();try{if(it.previewUrl&&it.previewUrl.indexOf('blob:')===0)URL.revokeObjectURL(it.previewUrl);}catch(e){}state.items.splice(idx,1);renderMedia();updatePostBtn();updateStatus();});div.appendChild(rm);var meta=document.createElement('div');meta.className='pv-composer-media-meta'+(it.status==='compressing'?' compressing':'');if(it.status==='compressing')meta.textContent='Compressing… '+fmtMB(it.originalSize);else if(it.status==='done'&&it.compressedUrl)meta.textContent=it.kept?(it.type==='video'?'VIDEO':'PHOTO')+' • '+fmtMB(it.originalSize)+' • Already small':(it.type==='video'?'VIDEO':'PHOTO')+' • '+fmtMB(it.originalSize)+' → '+fmtMB(it.compressedSize);else if(it.status==='error')meta.textContent='Original • '+fmtMB(it.originalSize);else meta.textContent=fmtMB(it.originalSize);div.appendChild(meta);els.media.appendChild(div);});updatePostBtn();}
-  function updateStatus(){if(!els.status)return;if(!state.items.length){els.status.innerHTML='';return;}var done=state.items.filter(function(i){return i.status==='done';}).length;var comp=state.items.filter(function(i){return i.status==='compressing';}).length;if(comp)els.status.innerHTML='Compressing like WhatsApp… <b>'+done+' / '+state.items.length+' done</b>';else if(done===state.items.length){var o=0,c=0;var keptAll=true;state.items.forEach(function(i){o+=i.originalSize||0;c+=i.compressedSize||i.originalSize||0;if(!i.kept) keptAll=false;});if(keptAll){els.status.innerHTML='Already small like WhatsApp • <b>'+fmtMB(o)+'</b> • kept as-is • ready to post';}else{var saved=o>0?Math.max(0,Math.round((1-c/o)*100)):0;els.status.innerHTML='Compressed <b>'+fmtMB(o)+' → '+fmtMB(c)+'</b> • saved '+saved+'% • like Facebook / WhatsApp • ready to post';}}else els.status.textContent='';}
+  function renderMedia(){if(!els.media)return;els.media.innerHTML='';state.items.forEach(function(it,idx){var div=document.createElement('div');div.className='pv-composer-media-item';var mEl;if(it.type==='video'){mEl=document.createElement('video');mEl.src=it.previewUrl;mEl.controls=true;mEl.playsInline=true;mEl.preload='metadata';}else{mEl=document.createElement('img');mEl.src=it.previewUrl;mEl.alt='';}div.appendChild(mEl);var rm=document.createElement('button');rm.type='button';rm.className='pv-composer-media-remove';rm.textContent='×';rm.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();try{if(it.previewUrl&&it.previewUrl.indexOf('blob:')===0)URL.revokeObjectURL(it.previewUrl);}catch(e){}state.items.splice(idx,1);renderMedia();updatePostBtn();updateStatus();});div.appendChild(rm);var meta=document.createElement('div');meta.className='pv-composer-media-meta'+(it.status==='compressing'?' compressing':''); /* NO TOAST / NO COMPRESS TEXT - silent like FB / WhatsApp, just label */ meta.textContent=(it.type==='video'?'VIDEO':'PHOTO');div.appendChild(meta);els.media.appendChild(div);});updatePostBtn();}
+  /* NO TOAST / NO STATUS for compress - 29 Nov 2026 - User: No toast for that pls. Compress silent like Facebook / WhatsApp. Status stays empty, compression still runs. */
+  function updateStatus(){if(!els.status)return; els.status.innerHTML=''; els.status.textContent='';}
   function setProgress(p){if(!els.progress||!els.progressBar)return;if(p==null){els.progress.classList.remove('show');els.progressBar.style.width='0%';return;}els.progress.classList.add('show');els.progressBar.style.width=Math.min(100,Math.max(0,p))+'%';if(p>=100)setTimeout(function(){if(els.progress)els.progress.classList.remove('show');},600);}
   function openComposer(files){try{try{if(window.pvClosePlusGallery)window.pvClosePlusGallery();}catch(e){}try{var g=document.getElementById('pv-plus-gallery');if(g){g.classList.remove('show');g.setAttribute('aria-hidden','true');}}catch(e){}try{var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='none';}catch(e){}cacheEls();refreshHeader();state.items=[];state.tags=[];state.posting=false;if(els.caption){els.caption.value='';els.caption.style.height='auto';}updateTagline();setProgress(null);if(files&&files.length)addFiles(files);els.composer.classList.add('show');setTimeout(function(){try{if(els.caption)els.caption.focus();}catch(e){}},250);updatePostBtn();updateStatus();renderMedia();}catch(e){}}
   function closeComposer(){if(state.posting)return;try{if(state.items.length||(els.caption&&els.caption.value.trim())||state.tags.length){if(!confirm('Discard this post?'))return;}state.items.forEach(function(it){try{if(it.previewUrl&&it.previewUrl.indexOf('blob:')===0)URL.revokeObjectURL(it.previewUrl);}catch(e){}});state.items=[];state.tags=[];if(els.composer)els.composer.classList.remove('show');try{ window.__pvPostTaskPending=false; }catch(e){}closeTagSheet();closeAudienceSheet();try{var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='';}catch(e){}try{if(els.addInput)els.addInput.value='';}catch(e){}}catch(e){}}
@@ -13852,10 +13820,11 @@ try{
   function loadImageFromFile(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file);var img=new Image();img.onload=function(){URL.revokeObjectURL(url);res(img);};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('image'));};img.src=url;});}
   function compressImageFile(file){
     return loadImageFromFile(file).then(function(img){
+      /* FACEBOOK / WHATSAPP PHOTO - 29 Nov 2026: max 1080px, JPEG, target <=300KB like FB feed / WhatsApp. */
       var attempts = [
         {max:1080, q:0.82},
-        {max:1080, q:0.68},
-        {max:960, q:0.62},
+        {max:1080, q:0.72},
+        {max:960, q:0.65},
         {max:720, q:0.60},
         {max:640, q:0.55},
         {max:480, q:0.52}
@@ -13877,40 +13846,42 @@ try{
         var out = c.toDataURL('image/jpeg', q);
         var approx = Math.round(out.length * 0.75);
         best = {dataUrl:out, size:approx};
-        if(approx <= 350000) break;
+        if(approx <= 300000) break;
       }
       return best;
     });
   }
   function readAsDataURL(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(r.error||new Error('read'));};r.readAsDataURL(file);});}
   function compressVideoFile(file){
-    // REAL VIDEO COMPRESSION FOR HOME POSTS - 640p / ~700kbps, same as the note promises. Photos were already compressed, videos were kept as full phone file, that's why Home lagged. Now videos shrink too.
-    // Small videos (<4MB) keep original. If phone can't re-encode, fall back to original. Black-frame fix: wait for first frame before recording, only draw when video has data.
+    // FACEBOOK / WHATSAPP VIDEO FOR HOME POSTS - 29 Nov 2026 - User: compress exactly like Facebook / WhatsApp.
+    // WhatsApp: 720p, 30fps, ~1Mbps. Facebook feed: 720p. BEFORE: small videos <4MB keep original, no compress. NOW: compress every video over 720p or over 1MB.
     return new Promise(function(resolve){
       try{
         if(!file){ resolve({dataUrl:'', size:0, kept:true, blob:file}); return; }
         var done=function(blob, size){ try{ var pv=''; try{ pv=URL.createObjectURL(blob); }catch(e){ pv=''; } resolve({dataUrl:pv, size:size||blob.size||0, kept:true, blob:blob}); }catch(e){ resolve({dataUrl:'', size:file.size||0, kept:true, blob:file}); } };
-        if((file.size||0) < 4000000){ done(file, file.size||0); return; }
+        if((file.size||0) < 200000){ done(file, file.size||0); return; } /* tiny file, no need compress */
         if(typeof MediaRecorder==='undefined' || !document.createElement('canvas').captureStream){ done(file, file.size||0); return; }
         var url=''; try{ url=URL.createObjectURL(file); }catch(e){ done(file, file.size||0); return; }
         var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.src=url;
         var finished=false; var finish=function(outBlob){ if(finished) return; finished=true; try{ URL.revokeObjectURL(url); }catch(e){} try{ if(vid){ vid.pause(); vid.removeAttribute('src'); } }catch(e){} if(!outBlob || outBlob.size>=file.size) done(file, file.size||0); else done(outBlob, outBlob.size); };
         vid.onloadedmetadata=function(){
           try{
-            if(!vid.duration || vid.duration>90){ finish(null); return; }
+            if(!vid.duration || vid.duration>300){ finish(null); return; } /* max 5 mins, like WhatsApp */
             var vw=vid.videoWidth||0, vh=vid.videoHeight||0; if(!vw||!vh){ finish(null); return; }
-            var maxSide=(vid.duration&&vid.duration>30)?480:640; var sc=Math.min(1, maxSide/Math.max(vw,vh));
+            if((file.size||0) <= 1000000 && Math.max(vw,vh) <= 720){ finish(null); return; } /* already WhatsApp-small */
+            var maxSide=720, _br=1000000; if(vid.duration>90){ maxSide=480; _br=600000; } else if(vid.duration>30){ maxSide=640; _br=800000; } var sc=Math.min(1, maxSide/Math.max(vw,vh));
             var cw=Math.max(2, Math.round(vw*sc/2)*2), ch=Math.max(2, Math.round(vh*sc/2)*2);
             var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d');
-            var canvasStream=cv.captureStream(24);
+            var canvasStream=cv.captureStream(30); /* 30fps like FB / WhatsApp */
             var tracks=canvasStream.getVideoTracks().slice();
             try{ if(typeof vid.captureStream==='function'){ var os=vid.captureStream(); var at=os.getAudioTracks(); if(at&&at.length) tracks.push(at[0]); } else if(typeof vid.mozCaptureStream==='function'){ var os2=vid.mozCaptureStream(); var at2=os2.getAudioTracks(); if(at2&&at2.length) tracks.push(at2[0]); } }catch(e){}
             var combined=new MediaStream(tracks);
-            var mime=''; ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; });
-            var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:(vid.duration&&vid.duration>30?500000:700000)}:{videoBitsPerSecond:(vid.duration&&vid.duration>30?500000:700000)}); }catch(e){ finish(null); return; }
+            var mime=''; ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; }); /* Prefer MP4 H.264 like FB / WhatsApp */
+            var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:_br}:{videoBitsPerSecond:_br}); }catch(e){ finish(null); return; }
             var chunks=[]; rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
             rec.onstop=function(){ try{ var blob=new Blob(chunks, {type: mime||'video/webm'}); if(!blob.size){ finish(null); return; } try{ var outFile=new File([blob], file.name||'video.webm', {type: blob.type||'video/webm'}); finish(outFile); }catch(e2){ finish(blob); } }catch(e){ finish(null); } };
-            var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); try{ var _st=document.getElementById('pv-composer-status'); if(_st && vid.duration) _st.textContent='Compressing video... '+Math.min(99, Math.round((vid.currentTime/vid.duration)*100))+'% - please wait, it takes as long as the video'; }catch(e){} } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
+            /* NO TOAST / NO STATUS for compress - silent like Facebook / WhatsApp, just draw frames. */
+            var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
             vid.onended=function(){ try{ rec.stop(); }catch(e){ finish(null); } };
             vid.onerror=function(){ finish(null); };
             var started=false; var startRec=function(){ if(started) return; started=true; try{ ctx.drawImage(vid,0,0,cw,ch); }catch(e){} try{ rec.start(250); }catch(e){ finish(null); return; } draw(); try{ var pp=vid.play(); if(pp&&pp.catch) pp.catch(function(){ finish(null); }); }catch(e){ finish(null); } setTimeout(function(){ try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(e){} try{ vid.pause(); }catch(e){} }, (vid.duration*1000)+5000); };
@@ -13945,7 +13916,7 @@ try{
       }
     }catch(e){}
     if(!state.items.length && !caption){ toast('Add a photo, video or caption first'); return; }
-    if(state.items.some(function(i){ return i.status === 'compressing'; })){ toast('Still compressing… wait a sec'); return; }
+    if(state.items.some(function(i){ return i.status === 'compressing'; })){ return; } /* NO TOAST - silent, Post button already shows Compressing... */
     state.posting = true; updatePostBtn(); setProgress(10);
     var me = getMe();
     if(!me){ toast('Log in first'); state.posting = false; updatePostBtn(); return; }
@@ -13965,10 +13936,12 @@ try{
           var mediaId = 'pvmedia_' + Date.now() + '_' + Math.floor(Math.random()*1000000000);
           var pointer = 'idb://' + mediaId;
           var blob = it.compressedBlob || it.file;
-          // NEW - OLD REMOVED: Old line made video cloudUrl = dataUrl (base64) if <1.5MB -> truncated -> black.
-          // Video cloudUrl is ALWAYS the idb:// pointer. Blob lives in IndexedDB. Only photos use dataUrl cloudUrl.
+          /* HOME PUBLIC - 29 Nov 2026 - User: every Home post must show on another phone.
+             Photos already use dataUrl cloudUrl if <1.5MB. Videos now do the SAME, so small videos go public too.
+             Big videos (>1.5MB) still stay idb:// pointer only - dataUrl for big video go truncate for localStorage/Firebase and play black, as before.
+             To make big videos public, need file storage (Firebase Storage / Cloudinary) - RTDB alone no fit carry am. */
           var cloudUrl = pointer;
-          if(it.type!=='video' && it.compressedUrl && it.compressedSize < 1500000) cloudUrl = it.compressedUrl;
+          if(it.compressedUrl && it.compressedSize && it.compressedSize < 1500000) cloudUrl = it.compressedUrl;
           return pvMediaPut(mediaId, blob).then(function(){
             entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:cloudUrl});
           }).catch(function(){
@@ -14082,10 +14055,13 @@ try{
       if(els.composer) els.composer.classList.remove('show');
       closeTagSheet(); closeAudienceSheet();
       try{ var nav = document.querySelector('.bottom-nav'); if(nav) nav.style.display = ''; }catch(e){}
-      toast('Posted • Public • Compressed');
+      /* NO TOAST for compress - 29 Nov 2026 - User: No toast for that pls. Post goes to Home silent like Facebook / WhatsApp. */
       try{ if(window.__pvPostTaskPending && typeof window.pvAwardPostTaskCoins==='function') window.pvAwardPostTaskCoins(); }catch(e){}
       try{ if(typeof showScreen === 'function') showScreen('home-screen'); }catch(e){}
       try{ if(typeof setNav === 'function') setNav('home-screen'); }catch(e){}
+      /* FACEBOOK OPTIMISTIC: your post already saved locally, show am for Home instantly, no wait for Firebase PUT */
+      try{ if(typeof window.pvRenderHomeFeed==='function') window.pvRenderHomeFeed(); }catch(e){}
+      try{ if(typeof window.pvSyncHomeFromFirebase==='function') window.pvSyncHomeFromFirebase(); }catch(e){}
       setTimeout(function(){
         
         try{ if(typeof pvRenderProfileGrid === 'function') pvRenderProfileGrid(me, 'profile-posts-grid'); }catch(e){}
@@ -14684,7 +14660,9 @@ try{
 .pv-home-like-btn.pv-liked svg{fill:#FF3040;stroke:#FF3040}
 .pv-home-save-btn{margin-left:0}.pv-home-save-wrap{margin-left:auto}.pv-home-save-btn.pv-saved svg{fill:#fff;stroke:#fff}
 .pv-home-views-badge{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:4px;background:none;color:#fff;padding:0;border-radius:0;font-size:11px;font-weight:600;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))}.pv-home-views-badge svg{width:14px;height:14px;display:block;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pv-home-views-badge-count{font-size:11px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.85)}.pv-home-views-badge.pv-video{bottom:48px}
-.pv-home-caption{margin:10px 2px 2px}.pv-home-caption-name{display:block;color:#fff;font-weight:700;font-size:14px;line-height:1.35;margin-bottom:2px}.pv-home-caption-text{display:block;color:#fff;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}.pv-home-tagged{display:inline;color:#B0B3B8;font-weight:400;font-size:14px;line-height:1.35;margin-left:6px}.pv-home-caption-name{display:block;color:#fff;font-weight:700;font-size:14px;line-height:1.35;margin-bottom:2px}.pv-home-caption-name .pv-home-tagged{font-weight:400}.pv-home-name{white-space:normal}.pv-home-shared{color:#B0B3B8;font-weight:400;margin-left:3px}.pv-home-action{color:#B0B3B8;font-weight:400;margin-left:3px}.pv-home-video{color:#B0B3B8;font-weight:400;margin-left:3px}.pv-home-media:has(.pv-home-text-card){aspect-ratio:1/1}.pv-home-video-badge{position:absolute;top:10px;right:10px;width:28px;height:28px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65));display:flex;align-items:center;justify-content:center}.pv-home-video-badge svg{width:28px;height:28px;display:block} .pv-home-volume-btn{position:absolute;right:10px;bottom:10px;width:32px;height:32px;min-width:32px;border:none;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:3}.pv-home-volume-btn svg{width:20px;height:20px;display:block}
+.pv-home-caption{margin:10px 2px 2px}.pv-home-caption-name{display:block;color:#fff;font-weight:700;font-size:14px;line-height:1.35;margin-bottom:2px}.pv-home-caption-text{display:block;color:#fff;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}.pv-home-tagged{display:inline;color:#B0B3B8;font-weight:400;font-size:14px;line-height:1.35;margin-left:6px}.pv-home-caption-name{display:block;color:#fff;font-weight:700;font-size:14px;line-height:1.35;margin-bottom:2px}.pv-home-caption-name .pv-home-tagged{font-weight:400}.pv-home-name{white-space:normal}.pv-home-shared{color:#B0B3B8;font-weight:400;margin-left:3px}.pv-home-action{color:#B0B3B8;font-weight:400;margin-left:3px}.pv-home-video{color:#B0B3B8;font-weight:400;margin-left:3px}.pv-home-media:has(.pv-home-text-card){aspect-ratio:1/1}.pv-home-video-badge{position:absolute;top:10px;right:10px;width:28px;height:28px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65));display:flex;align-items:center;justify-content:center}.pv-home-video-badge svg{width:28px;height:28px;display:block} .pv-home-volume-btn{display:none !important} /* FACEBOOK VIDEO: no floating volume button, native controls dey handle volume */
+.pv-home-suggested{color:#B0B3B8;font-weight:400;font-size:13px}
+.pv-home-media video::-webkit-media-controls-panel{background-image:linear-gradient(transparent, rgba(0,0,0,.6))}.pv-home-volume-btn svg{width:20px;height:20px;display:block}
 .pv-home-empty{padding:44px 20px;text-align:center;color:#888}
 /* FACEBOOK PULL-TO-REFRESH - HOME ONLY */
 #home-screen{overscroll-behavior:none;touch-action:pan-y}
@@ -14737,8 +14715,19 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
 .pv-home-comment-form button{width:48px;height:48px;min-width:48px;border-radius:50%;background:#fff;border:none;font-size:18px;font-weight:800}
 </style>
 
+<style id="pv-fb-instant-css">
+.pv-home-skeleton{background:#0f0f0f;border:1px solid #1c1c1c;border-radius:12px;padding:14px;margin:12px 10px;animation:pvFbShimmer 1.1s ease-in-out infinite}
+.pv-home-skeleton-head{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.pv-home-skeleton-ava{width:40px;height:40px;border-radius:50%;background:#222;flex:none}
+.pv-home-skeleton-name{flex:1;height:14px;background:#222;border-radius:6px}
+.pv-home-skeleton-img{height:280px;background:#222;border-radius:10px;margin-bottom:10px}
+.pv-home-skeleton-line{height:12px;background:#222;border-radius:6px;margin-bottom:8px}
+.pv-home-skeleton-line.short{width:60%}
+@keyframes pvFbShimmer{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
+#pv-home-load-more{display:block;width:calc(100% - 20px);margin:12px 10px 20px;padding:12px;background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer}
+</style>
 <script id="pv-home-feed-js">(function(){
-  /* HOME FEED (in-file): posts + videos + text posts ONLY. Profile pics stay in Profile only, NOT Home, for now. Avatar stays PUBLIC.
+  /* HOME FEED (in-file): posts + videos + text posts + ALL uploaded profile pictures, like Facebook. Avatar stays PUBLIC.
      Profile grid never shows text posts. Home is the only place they appear.
      Tap a Home card opens JUST that one post in Home (own detail screen).
      Back returns to the Home feed. Uses the same localStorage keys and the
@@ -14787,12 +14776,93 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     }catch(e){}
     return out;
   }
+  /* FACEBOOK ALGORITHM - 29 Nov 2026 - NOT pure newest-first. Like Facebook, Home dey rank by:
+     1) Relationship: Following / Friends = big boost, your own post = boost, strangers = no boost but fit still show if e hot.
+     2) Engagement: likes + comments + saves + views = people dey talk about am.
+     3) Recency: fresh still matter, but e dey decay - old hot post fit beat new cold post, like Facebook.
+     4) Type: video small boost, like Facebook Watch, then photo, then profile pic, then text.
+     5) Diversity: no be 3 posts from same person back-to-back. Facebook dey mix am.
+     6) Suggested: high-engagement post from person you no follow fit enter as 'Suggested for you', like Facebook suggested posts.
+     No random shuffle. Same score = newest first. */
+  function pvFbRankScore(item){
+    try{
+      var now=Date.now();
+      var ts=Number(item.ts||0)||0;
+      var ageH=Math.max(0, (now-ts)/3600000);
+      var recency=100*Math.pow(0.5, ageH/24);
+      if(ageH<1) recency=100; else if(ageH<6) recency=92; else if(ageH<24) recency=78;
+      var me=getMe();
+      var owner=String(item.owner||'');
+      var isMine=me && owner.trim().toLowerCase()===String(me||'').trim().toLowerCase();
+      var isFollowing=false;
+      try{ isFollowing=!!pvHomeIsFollowing(owner); }catch(e){}
+      var rel=0;
+      if(isMine) rel=30;
+      else if(isFollowing) rel=45;
+      var eng=0;
+      try{
+        var _id=postId(item.u, item.owner);
+        var _st=getStats(_id);
+        var _likes=((_st.likes||[]).length||0);
+        var _comments=((_st.comments||[]).length||0);
+        var _saves=((_st.saves||[]).length||0);
+        var _views=0; try{ _views=getViewsCount(_id)||0; }catch(e){}
+        eng=Math.min(100, (_likes*8)+(_comments*12)+(_saves*5)+(_views*1));
+      }catch(e){}
+      var typeBoost=0;
+      if(item.kind==='video') typeBoost=12;
+      else if(item.kind==='photo') typeBoost=8;
+      else if(item.kind==='profile') typeBoost=7;
+      else if(item.kind==='text') typeBoost=5;
+      var freshMine=0;
+      if(isMine && ageH<2) freshMine=20;
+      var score=(recency*0.45)+(eng*0.35)+(rel*1.0)+typeBoost+freshMine;
+      return score;
+    }catch(e){ return 0; }
+  }
+  function pvFbRankFeed(list){
+    try{
+      var me=getMe();
+      var scored=(list||[]).slice();
+      scored.forEach(function(it){
+        try{
+          it._fbScore=pvFbRankScore(it);
+          var _isF=false; try{ _isF=!!pvHomeIsFollowing(it.owner); }catch(e){}
+          var _isMine=me && String(it.owner||'').trim().toLowerCase()===String(me||'').trim().toLowerCase();
+          it._fbSuggested=!_isMine && !_isF && (it._fbScore>=55);
+          if(it._fbSuggested) it._fbLabel='Suggested for you';
+          else if(_isF) it._fbLabel='Following';
+          else if(_isMine) it._fbLabel='Your post';
+          else it._fbLabel='Public';
+        }catch(e){}
+      });
+      scored.sort(function(a,b){
+        var sa=Number(a._fbScore||0), sb=Number(b._fbScore||0);
+        if(sb!==sa) return sb-sa;
+        if((b.ts||0)!==(a.ts||0)) return (b.ts||0)-(a.ts||0);
+        return (b.seq||0)-(a.seq||0);
+      });
+      /* Diversity: no 3 in a row from same owner - push the 3rd one down, pick next different owner if e dey */
+      var out=[]; var buffer=[];
+      function ownerOf(x){ try{ return String(x.owner||'').toLowerCase(); }catch(e){ return ''; } }
+      scored.forEach(function(it){
+        var last1=out.length?ownerOf(out[out.length-1]):'';
+        var last2=out.length>1?ownerOf(out[out.length-2]):'';
+        if(last1 && last1===ownerOf(it) && last2===last1){ buffer.push(it); }
+        else out.push(it);
+      });
+      buffer.forEach(function(it){ out.push(it); });
+      return out;
+    }catch(e){ return list; }
+  }
   function collect(){
     var list=[]; var seen={}; var seq=0;
     function push(owner, u, forcedKind){
       if(!u) return; u=String(u); var s=slug(owner); if(!s) return;
       var del=readJSON('pv_deleted_posts__'+s, []); if(del.indexOf(u)!==-1) return;
       var meta=getMeta(u, owner);
+      /* PUBLIC: every Home post na public, like Facebook. No private / friends-only post dey hide for Home. Force audience to public. */
+      try{ if(meta) meta.audience='public'; }catch(e){}
       var mid=(meta&&meta.mediaId)?String(meta.mediaId):'';
       var dkey=mid?(s+'|mid:'+mid):(s+'|u:'+u);
       if(seen[dkey]) return;
@@ -14810,10 +14880,14 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       seen[dkey]=1;
       var kind=forcedKind||'';
       if(!kind){ if(isText(u, owner)) kind='text'; else if(isProfile(u, owner)) kind='profile'; else if(isVideo(u, owner)) kind='video'; else kind='photo'; }
-      /* AVATAR-PROFILE-ONLY-IN-PROFILE - 27 Nov 2026 - User: Avatar profile stays in Profile only, NOT Home, for now. Avatar stays PUBLIC. Bring profile posts back to Home only when user says so. Do NOT delete avatar, do NOT hide avatar, do NOT make avatar private. This filter only skips rendering in Home. Profile grid still shows avatar post. */
-      if(kind==='profile') return;
-      if(forcedKind==='profile') return;
-      try{ if(isProfile(u, owner)) return; }catch(e){}
+      /* ALL UPLOADED PROFILE PICS IN HOME - LIKE FACEBOOK - 29 Nov 2026 - User: Remove only-one limit. Every uploaded profile picture should be in Home now, public.
+         Careful: Home UI structure already exists - do NOT change card layout. kind='profile' already renders as photo + ' Updated their Profile' (see pvBuildPostHead + openPost).
+         Rule: Show EVERY uploaded profile picture per user, old and new, like Facebook. Each upload is its own Home post. Do NOT filter by current avatar.
+         Profile grid still keeps all pics too. Home shows all of them, Profile also shows all of them.
+         On another phone, avatar sync + Firebase posts.json bring all profile pics, so this works there too. */
+      if(kind==='profile' || forcedKind==='profile' || (function(){ try{ return isProfile(u, owner); }catch(e){ return false; } })()){
+        kind='profile';
+      }
       var ts=0;
       if(meta&&meta.ts) ts=Number(meta.ts)||0;
       if(!ts&&kind==='profile'){ try{ if(typeof window.pvProfilePostDateTs==='function') ts=Number(window.pvProfilePostDateTs(u, owner))||0; }catch(e){} }
@@ -14833,9 +14907,17 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
          Feed reads only canonical sources: pv_home_text_posts (pointers) + pv_post_metas. */
       var metas=readJSON('pv_post_metas__'+s, {});
       for(var mk in metas){ var mm=metas[mk]; if(!mm||mm.type!=='text') continue; var uu=mm.localPointer||mm.cloudUrl||''; if(uu) push(owner, uu, 'text'); }
-      /* AVATAR IS NOT A HOME POST - Profile pics stay in Profile only, NOT Home, until user says bring back. Avatar stays PUBLIC. */
+      /* FIX - PROFILE PICS IN HOME - 29 Nov: collect() used to ignore profile metas + profile dates + current avatar, so if posts array was wiped, Home showed NOTHING (screenshot blank). Now Home reads EVERY source for profile pics, like Facebook. Dedup in push() stops double show. */
+      try{ for(var mk2 in metas){ var mm2=metas[mk2]; if(!mm2) continue; if(mm2.type==='profile' || mm2.type==='avatar' || mm2.isProfile || mm2.isAvatar){ var uu2=mm2.localPointer||mm2.cloudUrl||''; if(uu2) push(owner, uu2, 'profile'); } } }catch(e){}
+      try{ var _pdates=readJSON('pv_profile_post_dates__'+s, {}); for(var _pk in _pdates){ var _pd=_pdates[_pk]; if(_pd && _pd.u) push(owner, _pd.u, 'profile'); } }catch(e){}
+      /* ALL Updated Profile - history list keeps EVERY upload, not just current + avatar_post */
+      try{ var _hist=readJSON('pv_avatar_history__'+s, []); if(Array.isArray(_hist)){ _hist.forEach(function(_h){ var _hu=typeof _h==='string'?_h:(_h&&_h.u?_h.u:''); if(_hu) push(owner, _hu, 'profile'); }); } }catch(e){}
+      try{ var _curAv=''; try{ _curAv=localStorage.getItem('pro_vibes_avatar__for_'+s)||''; }catch(e){} if(_curAv) push(owner, _curAv, 'profile'); }catch(e){}
+      try{ var _avPost=''; try{ _avPost=localStorage.getItem('pv_avatar_post__'+s)||''; }catch(e){} if(_avPost) push(owner, _avPost, 'profile'); }catch(e){}
+      /* ALL UPLOADED PROFILE PICS IN HOME - LIKE FACEBOOK - old and new profile pics each show in Home as Updated their Profile, and also stay in Profile grid. */
     }
-    list.sort(function(a,b){ if(b.ts!==a.ts) return b.ts-a.ts; return b.seq-a.seq; });
+    /* FACEBOOK RANK: not pure newest-first. pvFbRankFeed() ranks by relationship + engagement + recency + type + diversity. */
+    try{ list=pvFbRankFeed(list); }catch(e){ list.sort(function(a,b){ if(b.ts!==a.ts) return b.ts-a.ts; return b.seq-a.seq; }); }
     return list;
   }
   function displayUrl(item){
@@ -14911,6 +14993,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     if(item.kind==='text'){ var sh=document.createElement('span'); sh.className='pv-home-shared'; sh.textContent=' Shared a thought...'; nm.appendChild(sh); }
     else if(item.kind==='profile'){ var ac=document.createElement('span'); ac.className='pv-home-action'; ac.textContent=' Updated their Profile'; nm.appendChild(ac); }
     else if(item.kind==='video'){ var vd=document.createElement('span'); vd.className='pv-home-video'; vd.textContent=' Posted a video'; nm.appendChild(vd); }
+    if(item._fbSuggested){ var _sg=document.createElement('span'); _sg.className='pv-home-suggested'; _sg.textContent=' \u2022 Suggested for you'; nm.appendChild(_sg); }
     who.appendChild(nm);
     var sub=document.createElement('div'); sub.className='pv-home-sub';
     pvSetFbDate(sub, item.ts, 'pv-home-globe');
@@ -14944,26 +15027,24 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
         var img=document.createElement('img'); img.alt=''; img.loading=_eager?'eager':'lazy'; img.decoding='async'; img.dataset.pvSrc=url; img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; if(_eager){ try{ if(url.indexOf('idb://')===0){ resolveIdb(url, function(r){ if(r) img.src=r; }); } else { img.src=url; } }catch(e){} } try{ if(!window.__pvHomeImgObserver){ window.__pvHomeImgObserver=new IntersectionObserver(function(entries){ entries.forEach(function(en){ try{ if(!en.isIntersecting) return; var im=en.target; window.__pvHomeImgObserver.unobserve(im); var u=im.dataset.pvSrc||''; if(!u) return; if(u.indexOf('idb://')===0){ resolveIdb(u, function(r){ if(r) im.src=r; }); } else { im.src=u; } }catch(e){} }); }, {rootMargin:'1500px 0px', threshold:0}); } window.__pvHomeImgObserver.observe(img); }catch(e){ try{ if(url.indexOf('idb://')===0){ resolveIdb(url, function(r){ if(r) img.src=r; }); } else { img.src=url; } }catch(e2){} } media.appendChild(img);
       }
     } else if(item.kind==='video'){
-      // NEW - OLD REMOVED: Old feed video had fullscreen icon + tap to play/pause. Removed.
-      // New like Instagram: autoplay muted when scrolling into view, pause when out. No fullscreen icon. Sleek volume button bottom-right for mute/unmute. Tap anywhere on video opens the video.
-      var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload=(_idx<2?'auto':'metadata'); vid.controls=false; vid.disablePictureInPicture=true; vid.loop=true; vid.setAttribute('muted','');
+      // FACEBOOK VIDEO - 29 Nov 2026 - NOT Instagram. Old Instagram style removed: no autoplay muted, no loop, no bottom-right volume button.
+      // Facebook feed: thumbnail + big Play button, tap Play to play with native controls (progress, volume, fullscreen). No loop, stops at end. Tap video = play/pause.
+      var vid=document.createElement('video'); vid.muted=false; vid.playsInline=true; vid.preload='metadata'; vid.controls=true; vid.disablePictureInPicture=false; vid.loop=false; vid.removeAttribute('muted'); vid.removeAttribute('autoplay'); vid.setAttribute('controls','');
       vid.dataset.pvSrc=url; vid.dataset.pvLoaded='';
       vid.addEventListener('error', function(){ try{ var _m2=item.meta||getMeta(item.u, item.owner); var _fb=_m2&&_m2.cloudUrl?String(_m2.cloudUrl):''; if(_fb && _fb.indexOf('idb://')!==0 && _fb.indexOf('data:video')!==0 && vid.src!==_fb){ vid.dataset.pvLoaded='1'; vid.src=_fb; } }catch(_e){} });
       media.appendChild(vid);
       var play=document.createElement('div'); play.className='pv-home-play'; var ps=document.createElement('span'); ps.textContent='\u25B6'; play.appendChild(ps); media.appendChild(play);
       vid.addEventListener('play', function(){ try{ play.style.display='none'; }catch(_e){} });
       vid.addEventListener('pause', function(){ try{ play.style.display='flex'; }catch(_e){} });
-      // SMOOTH AUTOPLAY - still autoplay, no lag: only the video you are looking at loads + plays. Off-screen videos download nothing. One video at a time.
-      try{ if(!window.__pvHomeVideoObserver){ window.__pvHomeVideoObserver=new IntersectionObserver(function(entries){ entries.forEach(function(en){ try{ var v=en.target; try{ v._pvLastRatio=en.intersectionRatio; }catch(e){} if(en.isIntersecting){ try{ if(window.__pvLoadHomeVideo) window.__pvLoadHomeVideo(v); }catch(e2){} if(en.intersectionRatio>=0.6){ try{ if(v._pvPlayTimer) clearTimeout(v._pvPlayTimer); }catch(e){} v._pvPlayTimer=setTimeout(function(){ try{ if(v._pvLastRatio!==undefined && v._pvLastRatio<0.6) return; if(v.paused){ try{ var cur=window.__pvHomeActiveVideo; if(cur && cur!==v && !cur.paused) cur.pause(); }catch(e3){} v.muted=true; window.__pvHomeActiveVideo=v; var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } else { window.__pvHomeActiveVideo=v; } }catch(e){} }, 200); } else { try{ if(v._pvPlayTimer) clearTimeout(v._pvPlayTimer); }catch(e){} if(!v.paused) v.pause(); if(window.__pvHomeActiveVideo===v) window.__pvHomeActiveVideo=null; } } else { if(!v.paused) v.pause(); if(window.__pvHomeActiveVideo===v) window.__pvHomeActiveVideo=null; } }catch(_e){} }); }, {rootMargin:'1200px 0px', threshold:[0.6]}); if(!window.__pvHomeVideoVisBound){ window.__pvHomeVideoVisBound=true; document.addEventListener('visibilitychange', function(){ if(document.hidden){ try{ var cur2=window.__pvHomeActiveVideo; if(cur2 && !cur2.paused) cur2.pause(); window.__pvHomeActiveVideo=null; }catch(e){} } }); } } if(!window.__pvLoadHomeVideo){ window.__pvLoadHomeVideo=function(v){ try{ if(!v || !v.dataset || v.dataset.pvLoaded) return; v.dataset.pvLoaded='1'; var u=v.dataset.pvSrc||''; if(!u) return; if(u.indexOf('idb://')===0){ resolveIdb(u, function(r){ if(r) v.src=r; }); } else { v.src=u; } }catch(e){} }; } if(_idx<2){ try{ if(window.__pvLoadHomeVideo) window.__pvLoadHomeVideo(vid); else { var _vu=url; if(_vu.indexOf('idb://')===0){ resolveIdb(_vu, function(r){ if(r) vid.src=r; }); } else { vid.src=_vu; } } }catch(e){} } window.__pvHomeVideoObserver.observe(vid); }catch(_e){}
-      // Tap anywhere on video opens the video (full screen detail)
-      vid.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(_e){} try{ openPost(item); }catch(_e){} });
-      play.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(_e){} try{ openPost(item); }catch(_e){} });
-      // Sleek volume button bottom-right - tap toggles mute/unmute only, no open
-      var volBtn=document.createElement('button'); volBtn.type='button'; volBtn.className='pv-home-volume-btn'; volBtn.setAttribute('aria-label','Mute / Unmute');
-      function pvSetVolIcon(){ try{ if(vid.muted) volBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 L6 9 H3 V15 H6 L11 19 V5 Z" fill="#fff" stroke="none"/><path d="M15.5 9.5 L21 15"/><path d="M21 9.5 L15.5 15"/></svg>'; else volBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 L6 9 H3 V15 H6 L11 19 V5 Z" fill="#fff" stroke="none"/><path d="M15.5 8.5 C16.8 9.7 16.8 14.3 15.5 15.5"/><path d="M18.5 5.5 C20.8 8 20.8 16 18.5 18.5"/></svg>'; }catch(_e){} }
-      pvSetVolIcon();
-      volBtn.addEventListener('click', function(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(_e){} try{ vid.muted=!vid.muted; if(!vid.muted && vid.paused){ var pr2=vid.play(); if(pr2&&pr2.catch) pr2.catch(function(){}); } pvSetVolIcon(); }catch(_e){} });
-      media.appendChild(volBtn);
+      // FACEBOOK VIDEO: No autoplay, no loop, no volume button. Load src lazily, tap Play to play.
+      // Facebook uses native controls for volume / fullscreen, not a floating bottom-right button.
+      try{ if(!window.__pvLoadHomeVideo){ window.__pvLoadHomeVideo=function(v){ try{ if(!v || !v.dataset || v.dataset.pvLoaded) return; v.dataset.pvLoaded='1'; var u=v.dataset.pvSrc||''; if(!u) return; if(u.indexOf('idb://')===0){ resolveIdb(u, function(r){ if(r) v.src=r; }); } else { v.src=u; } }catch(e){} }; } if(window.__pvLoadHomeVideo) window.__pvLoadHomeVideo(vid); }catch(_e){}
+      // Tap Play overlay = play / pause, NOT open detail. Tap video itself = play/pause via native controls.
+      try{ play.style.pointerEvents='auto'; play.style.cursor='pointer'; }catch(_e){}
+      play.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(_e){} try{ if(vid.paused){ var _pr=vid.play(); if(_pr&&_pr.catch) _pr.catch(function(){}); } else { vid.pause(); } }catch(_e){} });
+      vid.addEventListener('click', function(ev){ try{ ev.stopPropagation(); }catch(_e){} });
+      vid.addEventListener('ended', function(){ try{ play.style.display='flex'; vid.currentTime=0; }catch(_e){} });
+      // NO volume button - Facebook uses native controls volume. Removed. Old volBtn code deleted.
       var _vidBadge=document.createElement('div'); _vidBadge.className='pv-home-video-badge'; _vidBadge.setAttribute('aria-label','Video'); _vidBadge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="5.5"/><path d="M10.2 8.3 L15.8 12 L10.2 15.7 Z" stroke-width="1.9"/></svg>'; media.appendChild(_vidBadge);
     } else {
       var img=document.createElement('img'); img.alt=''; img.loading=_eager?'eager':'lazy'; img.decoding='async'; img.dataset.pvSrc=url; img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; if(_eager){ try{ if(url.indexOf('idb://')===0){ resolveIdb(url, function(r){ if(r) img.src=r; }); } else { img.src=url; } }catch(e){} } try{ if(!window.__pvHomeImgObserver){ window.__pvHomeImgObserver=new IntersectionObserver(function(entries){ entries.forEach(function(en){ try{ if(!en.isIntersecting) return; var im=en.target; window.__pvHomeImgObserver.unobserve(im); var u=im.dataset.pvSrc||''; if(!u) return; if(u.indexOf('idb://')===0){ resolveIdb(u, function(r){ if(r) im.src=r; }); } else { im.src=u; } }catch(e){} }); }, {rootMargin:'1500px 0px', threshold:0}); } window.__pvHomeImgObserver.observe(img); }catch(e){ try{ if(url.indexOf('idb://')===0){ resolveIdb(url, function(r){ if(r) img.src=r; }); } else { img.src=url; } }catch(e2){} } media.appendChild(img);
@@ -15011,8 +15092,11 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     var feed=document.getElementById('pv-home-feed'); if(!feed) return;
     if(detailVisible()) return;
     var items=collect();
-    // FACEBOOK REFRESH RESHUFFLE: if a refresh created a new shuffle order, apply it. New posts (not in order) go to top, rest follow shuffled order.
-    try{ if(window.__pvHomeShuffleOrder && window.__pvHomeShuffleOrder.length){ var _ord={}; window.__pvHomeShuffleOrder.forEach(function(k,ix){ _ord[k]=ix; }); var _with=[], _new=[]; items.forEach(function(it){ var kk=postId(it.u, it.owner); if(_ord.hasOwnProperty(kk)) _with.push(it); else _new.push(it); }); _new.sort(function(a,b){ if(b.ts!==a.ts) return b.ts-a.ts; return b.seq-a.seq; }); _with.sort(function(a,b){ return (_ord[postId(a.u,a.owner)]||0)-(_ord[postId(b.u,b.owner)]||0); }); items=_new.concat(_with); } }catch(e){}
+    try{ if(items.length){ pvFbHideSkeleton(); } else if(!_pvHomeFirstSyncDone){ pvFbShowSkeleton(); } }catch(e){}
+    /* FACEBOOK RANK: not pure newest-first. pvFbRankFeed() ranks by relationship + engagement + recency. No random shuffle. */
+    try{ items=pvFbRankFeed(items); }catch(e){ try{ items.sort(function(a,b){ if(b.ts!==a.ts) return b.ts-a.ts; return b.seq-a.seq; }); }catch(e2){} }
+    var _pvFbTotalCount=items.length;
+    try{ items=items.slice(0, _pvFbVisibleCount); }catch(e){}
     var existing={};
     Array.prototype.slice.call(feed.children).forEach(function(ch){
       if(ch.classList&&ch.classList.contains('pv-home-card')){
@@ -15022,7 +15106,12 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     });
     if(!items.length){
       Object.keys(existing).forEach(function(k){ var c=existing[k]; if(c.parentNode) c.parentNode.removeChild(c); });
-      // DELETED: placeholder code removed - Home stays empty.
+      /* FIX - blank black Home: if no items, keep skeleton visible until sync proves truly empty, and try avatar fallback once */
+      try{
+        var _hasAv=false; try{ var _ows2=owners(); for(var _oi=0;_oi<_ows2.length;_oi++){ if(localStorage.getItem('pro_vibes_avatar__for_'+slug(_ows2[_oi]))){ _hasAv=true; break; } } }catch(e){}
+        if(_hasAv && !_pvHomeFirstSyncDone){ pvFbShowSkeleton(); }
+        else if(_pvHomeFirstSyncDone) pvFbHideSkeleton();
+      }catch(e){}
       return;
     }
     var em=feed.querySelector('.pv-home-empty'); if(em) em.parentNode.removeChild(em);
@@ -15060,6 +15149,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       }
       feed.appendChild(card);
     });
+    try{ var _lm=feed.querySelector('#pv-home-load-more'); if(_pvFbTotalCount>_pvFbVisibleCount){ if(!_lm){ _lm=document.createElement('button'); _lm.type='button'; _lm.id='pv-home-load-more'; _lm.textContent='See more posts'; _lm.addEventListener('click', function(){ try{ _pvFbVisibleCount+=_pvFbPageSize; queueRender(); }catch(e){} }); feed.appendChild(_lm); } _lm.style.display='block'; } else if(_lm){ _lm.style.display='none'; } }catch(e){}
   }
   var current=null;
   function statsKey(id){ return 'pv_post_stats__'+id; }
@@ -15127,7 +15217,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     function setMedia(resolved){
       try{
         if(item.kind==='video'){
-          if(vid){ vid.src=resolved; vid.style.display='block'; try{ var pr=vid.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }
+          if(vid){ vid.loop=false; vid.muted=false; vid.controls=true; vid.src=resolved; vid.style.display='block'; try{ var pr=vid.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }
           if(img) img.style.display='none';
         } else {
           if(vid){ try{ vid.pause(); }catch(e){} vid.style.display='none'; try{ vid.removeAttribute('src'); }catch(e){} }
@@ -15193,9 +15283,188 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   function fetchJSON(url){ return fetch(url,{cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return null; }); }
   var fetching=false;
   var _pvHomeFirstSyncDone=false;
-  function syncOwner(owner){ return Promise.resolve(); /* DELETED: Home-post Firebase sync deleted - posts cannot come back */ }
+  /* FACEBOOK INSTANT HOME - 29 Nov 2026 - User: reconfigure exactly like Facebook, everything public.
+     How Facebook dey show instantly:
+     1) CACHE FIRST: show saved feed instantly, no wait for Firebase. Fetch dey happen for background.
+     2) PUSH NOT PULL: one open EventSource to Firebase, server push new post, no 30s poll.
+     3) PAGINATION: first 10 posts only, more load on scroll. Skeleton while truly empty.
+     4) NEW POSTS PILL: if you dey scroll down, new posts no go jump you. Pill shows, tap to see.
+     PUBLIC: no follow gate, no login gate, no private gate. All posts public for everyone. */
+  var _pvFbVisibleCount=10;
+  var _pvFbPageSize=10;
+  var _pvFbPendingNew=0;
+  var _pvFbRealtimeStarted=false;
+  var _pvFbLastRealtimeSync=0;
+  function pvFbShowSkeleton(){ try{ var feed=document.getElementById('pv-home-feed'); if(!feed) return; if(feed.querySelector('.pv-home-skeleton')) return; for(var i=0;i<3;i++){ var s=document.createElement('div'); s.className='pv-home-skeleton'; s.innerHTML='<div class="pv-home-skeleton-head"><div class="pv-home-skeleton-ava"></div><div class="pv-home-skeleton-name"></div></div><div class="pv-home-skeleton-img"></div><div class="pv-home-skeleton-line"></div><div class="pv-home-skeleton-line short"></div>'; feed.appendChild(s); } }catch(e){} }
+  function pvFbHideSkeleton(){ try{ var feed=document.getElementById('pv-home-feed'); if(!feed) return; feed.querySelectorAll('.pv-home-skeleton').forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); }catch(e){} }
+  function pvFbShowNewPill(n){ try{ _pvFbPendingNew+=n; var pill=document.getElementById('pv-fb-new-pill'); if(!pill){ try{ if(typeof pvFbEnsurePtr==='function') pvFbEnsurePtr(); pill=document.getElementById('pv-fb-new-pill'); }catch(e){} } if(!pill) return; pill.textContent=_pvFbPendingNew+(_pvFbPendingNew===1?' new post':' new posts'); pill.classList.add('pv-show'); }catch(e){} }
+  function pvFbClearNewPill(){ try{ _pvFbPendingNew=0; var pill=document.getElementById('pv-fb-new-pill'); if(pill) pill.classList.remove('pv-show'); }catch(e){} }
+  function pvFbStartRealtime(){ try{ if(_pvFbRealtimeStarted) return; if(typeof EventSource==='undefined') return; _pvFbRealtimeStarted=true; var es=null; try{ es=new EventSource(BASE+'/pro_vibes.json'); }catch(e){ _pvFbRealtimeStarted=false; return; } window._pvFbEventSource=es; es.onmessage=function(){ try{ var now=Date.now(); if(now-_pvFbLastRealtimeSync<900) return; _pvFbLastRealtimeSync=now; if(document.hidden) return; if(typeof navigator!=='undefined' && navigator.onLine===false) return; syncAllHomeFromFirebase(); }catch(e){} }; es.onerror=function(){ try{ es.close(); }catch(e){} _pvFbRealtimeStarted=false; }; }catch(e){} }
+  /* HOME PUBLIC - CONNECTED TO FIREBASE CLOUD - 29 Nov 2026 - User: every Home post na public, must show for others even on another phone.
+     How e dey work:
+     - PUSH already dey work: when you post, composer PUTs to /pro_vibes/posts/<slug>, /pro_vibes/post_metas/<slug>, /pro_vibes/home_text_posts/<slug>.
+     - FETCH na wetin dem delete before. This function fetch ALL users from Firebase and merge into localStorage, so Home collect() go see everybody.
+     - NEVER delete local posts. Only add cloud posts wey no dey local yet. Deleted posts (tombstone) are skipped, so deleted post no go come back.
+     - ALL uploaded profile pictures show in Home, like Facebook. Old and new profile pics each show as Updated their Profile, and also stay in Profile grid.
+     - Likes / comments / views still sync via /pro_vibes/post_stats + /pro_vibes/post_views (already in this file). */
+  /* FACEBOOK PUSH - NOT POLL - 29 Nov 2026 - How Facebook dey push post:
+     Facebook no dey poll every 30s to ask 'new post dey?'. Server dey PUSH new post to your phone instantly.
+     Here: EventSource (pvFbStartRealtime) na the push - Firebase server push new post, Home dey sync at once.
+     Poll na only fallback if EventSource fail. When YOU post, we no wait for poll: we dispatch 'pv-post-pushed',
+     Home dey render at once from cache + sync from Firebase, so your post dey show for everybody Home instantly.
+     Every post na public: audience='public', no follow gate, no login gate. Only delete dey remove am. */
+  try{ document.addEventListener('pv-post-pushed', function(){ try{ queueRender(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} }); }catch(e){}
+  try{ window.addEventListener('storage', function(ev){ try{ if(ev && ev.key && (ev.key.indexOf('pro_vibes_user_posts__')===0 || ev.key.indexOf('pv_post_metas__')===0)) queueRender(); }catch(e){} }); }catch(e){}
+  window.pvFbPushPostToEveryone=function(){ try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ queueRender(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} };
+
+  function syncAllHomeFromFirebase(){
+    if(fetching) return Promise.resolve();
+    if(typeof navigator!=='undefined' && navigator.onLine===false) return Promise.resolve();
+    fetching=true;
+    var _pvFbBeforeKeys={}; try{ collect().forEach(function(it){ _pvFbBeforeKeys[postId(it.u, it.owner)]=1; }); }catch(e){}
+    var _pvFbWasFirstSync=_pvHomeFirstSyncDone;
+    return Promise.all([
+      fetchJSON(BASE+'/pro_vibes/posts.json'),
+      fetchJSON(BASE+'/pro_vibes/home_text_posts.json'),
+      fetchJSON(BASE+'/pro_vibes/post_metas.json'),
+      fetchJSON(BASE+'/pro_vibes/avatars.json'),
+      fetchJSON(BASE+'/pro_vibes/avatar_history.json')
+    ]).then(function(results){
+      try{
+        var allPosts=results[0]||{};
+        var allText=results[1]||{};
+        var allMetas=results[2]||{};
+        var allAvatars=results[3]||{};
+        var allHist=results[4]||{};
+        /* ALL Updated Profile - merge history from cloud, never keep only one */
+        try{ Object.keys(allHist).forEach(function(_slg){ try{ var _entry=allHist[_slg]; var _arr=[]; if(Array.isArray(_entry)) _arr=_entry; else if(_entry&&Array.isArray(_entry.history)) _arr=_entry.history; if(!_arr.length) return; var _localH=[]; try{ _localH=JSON.parse(localStorage.getItem('pv_avatar_history__'+_slg)||'[]'); if(!Array.isArray(_localH)) _localH=[]; }catch(e){ _localH=[]; } var _changedH=false; _arr.forEach(function(_hh){ var _uu=typeof _hh==='string'?_hh:(_hh&&_hh.u?_hh.u:''); var _tt=typeof _hh==='object'&&_hh?Number(_hh.ts)||0:0; if(!_uu) return; var _found=false; _localH.forEach(function(_lh){ var _lu=typeof _lh==='string'?_lh:(_lh&&_lh.u?_lh.u:''); if(_lu===_uu) _found=true; }); if(!_found){ _localH.push({u:_uu, ts:_tt||Date.now()}); _changedH=true; } }); if(_changedH){ try{ localStorage.setItem('pv_avatar_history__'+_slg, JSON.stringify(_localH)); }catch(e){} } var _datesH={}; try{ _datesH=JSON.parse(localStorage.getItem('pv_profile_post_dates__'+_slg)||'{}'); }catch(e){ _datesH={}; } _localH.forEach(function(_lh2){ var _u2=typeof _lh2==='string'?_lh2:(_lh2&&_lh2.u?_lh2.u:''); if(!_u2) return; var _pidH=''; try{ _pidH=postId(_u2, _slg); }catch(e){} if(_pidH && !_datesH[_pidH]) _datesH[_pidH]={u:_u2, ts:(typeof _lh2==='object'&&_lh2?Number(_lh2.ts)||Date.now():Date.now())}; }); try{ localStorage.setItem('pv_profile_post_dates__'+_slg, JSON.stringify(_datesH)); }catch(e){} }catch(e){} }); }catch(e){}
+        /* 0) Avatars - fill only, never overwrite newer local avatar */
+        try{
+          Object.keys(allAvatars).forEach(function(slg){
+            try{
+              var av=allAvatars[slg];
+              var url=av&&av.avatar?String(av.avatar):(typeof av==='string'?av:'');
+              var at=av&&av.at?Number(av.at)||0:0;
+              if(!url) return;
+              var localAt=0; try{ localAt=parseInt(localStorage.getItem('pv_avatar_at__'+slg)||'0',10)||0; }catch(e){}
+              if(at && at<localAt) return;
+              var cur=''; try{ cur=localStorage.getItem('pro_vibes_avatar__for_'+slg)||''; }catch(e){}
+              if(cur!==url){ try{ localStorage.setItem('pro_vibes_avatar__for_'+slg, url); }catch(e){} try{ localStorage.setItem('pv_avatar_at__'+slg, String(at||Date.now())); }catch(e){} }
+              /* ALL Updated Profile - avatar from cloud goes to history too, not just posts */
+              try{ var _histAv=[]; try{ _histAv=JSON.parse(localStorage.getItem('pv_avatar_history__'+slg)||'[]'); if(!Array.isArray(_histAv)) _histAv=[]; }catch(e){ _histAv=[]; } var _fAv=false; _histAv.forEach(function(_hh){ var _uu=typeof _hh==='string'?_hh:(_hh&&_hh.u?_hh.u:''); if(_uu===url) _fAv=true; }); if(!_fAv){ _histAv.push({u:url, ts:at||Date.now()}); try{ localStorage.setItem('pv_avatar_history__'+slg, JSON.stringify(_histAv)); }catch(e){} } }catch(e){}
+              /* FIX - avatar from cloud must also be a Home post, else Home stays blank on new phone/file */
+              try{ var _postsAv=readJSON('pro_vibes_user_posts__'+slg, []); if(!Array.isArray(_postsAv)) _postsAv=[]; if(_postsAv.indexOf(url)===-1){ _postsAv.push(url); try{ localStorage.setItem('pro_vibes_user_posts__'+slg, JSON.stringify(_postsAv)); }catch(e){} } }catch(e){}
+              try{ var _pdAv={}; try{ _pdAv=readJSON('pv_profile_post_dates__'+slg, {}); }catch(e){ _pdAv={}; } var _pidAv=postId(url, slg); if(!_pdAv[_pidAv]){ _pdAv[_pidAv]={u:url, ts:at||Date.now()}; try{ localStorage.setItem('pv_profile_post_dates__'+slg, JSON.stringify(_pdAv)); }catch(e){} } }catch(e){}
+            }catch(e){}
+          });
+        }catch(e){}
+        /* 1) Metas FIRST - so dedup by mediaId works when we add posts */
+        try{
+          Object.keys(allMetas).forEach(function(slg){
+            try{
+              var cloudMetas=allMetas[slg];
+              if(!cloudMetas||typeof cloudMetas!=='object') return;
+              var localMetas=readJSON('pv_post_metas__'+slg, {});
+              if(!localMetas||typeof localMetas!=='object') localMetas={};
+              var changed=false;
+              Object.keys(cloudMetas).forEach(function(mk){ if(!localMetas[mk]){ localMetas[mk]=cloudMetas[mk]; changed=true; } });
+              if(changed){ try{ localStorage.setItem('pv_post_metas__'+slg, JSON.stringify(localMetas)); }catch(e){} }
+            }catch(e){}
+          });
+        }catch(e){}
+        /* 2) Photo / Video posts - PUBLIC */
+        try{
+          Object.keys(allPosts).forEach(function(slg){
+            try{
+              var entry=allPosts[slg];
+              var arr=[];
+              if(Array.isArray(entry)) arr=entry;
+              else if(entry&&Array.isArray(entry.posts)) arr=entry.posts;
+              else if(entry&&typeof entry==='object'){ Object.keys(entry).forEach(function(k){ if(k!=='owner'&&k!=='slug'&&k!=='updatedAt'&&entry[k]) arr.push(entry[k]); }); }
+              if(!arr.length) return;
+              var del=[]; try{ del=readJSON('pv_deleted_posts__'+slg, []); if(!Array.isArray(del)) del=[]; }catch(e){ del=[]; }
+              var local=readJSON('pro_vibes_user_posts__'+slg, []);
+              if(!Array.isArray(local)) local=[];
+              var changed2=false;
+              arr.forEach(function(u){
+                var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:''));
+                if(!url) return;
+                if(del.indexOf(url)!==-1) return;
+                if(local.indexOf(url)===-1){ local.push(url); changed2=true; }
+              });
+              if(changed2){ try{ localStorage.setItem('pro_vibes_user_posts__'+slg, JSON.stringify(local)); }catch(e){} }
+            }catch(e){}
+          });
+        }catch(e){}
+        /* 3) Text posts - PUBLIC */
+        try{
+          Object.keys(allText).forEach(function(slg){
+            try{
+              var entry2=allText[slg];
+              var arr2=[];
+              if(Array.isArray(entry2)) arr2=entry2;
+              else if(entry2&&Array.isArray(entry2.posts)) arr2=entry2.posts;
+              if(!arr2.length) return;
+              var del2=[]; try{ del2=readJSON('pv_deleted_posts__'+slg, []); if(!Array.isArray(del2)) del2=[]; }catch(e){ del2=[]; }
+              var localT=readJSON('pv_home_text_posts__'+slg, []);
+              if(!Array.isArray(localT)) localT=[];
+              var localC=readJSON('pv_home_text_cloud__'+slg, []);
+              if(!Array.isArray(localC)) localC=[];
+              var changed3=false;
+              arr2.forEach(function(u){
+                var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:''));
+                if(!url) return;
+                if(del2.indexOf(url)!==-1) return;
+                if(localT.indexOf(url)===-1){ localT.push(url); changed3=true; }
+                if(localC.indexOf(url)===-1){ localC.push(url); }
+              });
+              if(changed3){
+                try{ localStorage.setItem('pv_home_text_posts__'+slg, JSON.stringify(localT)); }catch(e){}
+                try{ localStorage.setItem('pv_home_text_cloud__'+slg, JSON.stringify(localC)); }catch(e){}
+              }
+            }catch(e){}
+          });
+        }catch(e){}
+      }catch(e){}
+      fetching=false;
+      var _pvFbIsFirst=!_pvFbWasFirstSync;
+      _pvHomeFirstSyncDone=true;
+      try{ pvFbHideSkeleton(); }catch(e){}
+      var _pvFbNewCount=0; try{ collect().forEach(function(it){ var kk=postId(it.u, it.owner); if(!_pvFbBeforeKeys[kk]) _pvFbNewCount++; }); }catch(e){}
+      if(_pvFbIsFirst || _pvFbNewCount===0){
+        try{ queueRender(); }catch(e){}
+      } else {
+        try{ var _hs=document.getElementById('home-screen'); var _atTop=_hs ? _hs.scrollTop<120 : true; if(_atTop){ try{ queueRender(); }catch(e){} pvFbClearNewPill(); } else { pvFbShowNewPill(_pvFbNewCount); } }catch(e){ try{ queueRender(); }catch(_){} }
+      }
+      try{ if(typeof window.PVSyncAllVisibleAvatars==='function') window.PVSyncAllVisibleAvatars(); }catch(e){}
+    }).catch(function(){ fetching=false; });
+  }
+  function syncOwner(owner){ return syncAllHomeFromFirebase(); }
+  /* FACEBOOK INSTANT - Pull-to-refresh calls the NEW sync only. Old pull-refresh code removed. */
+  window.fetchFromCloud=syncAllHomeFromFirebase;
+  window.pvSyncHomeFromFirebase=syncAllHomeFromFirebase;
+  window.pvSyncHomePublic=syncAllHomeFromFirebase;
+  var _pvHomePublicIntervalStarted=false;
   function bind(){
     try{ pvFbBindPtr(); }catch(e){}
+    /* FACEBOOK INSTANT HOME - PUBLIC: cache first, realtime push, no 30s wait.
+       - Show cached feed instantly, no 800ms delay.
+       - Realtime EventSource to Firebase, server push new post, fallback 5s poll when EventSource down.
+       - On enter / Home tap: render instantly from cache, then sync for background.
+       - On scroll near bottom: load next 10 like Facebook.
+       - On pill tap: clear pill, show new posts, scroll top. */
+    try{ if(!_pvHomePublicIntervalStarted){ _pvHomePublicIntervalStarted=true;
+      try{ queueRender(); }catch(e){}
+      try{ pvFbStartRealtime(); }catch(e){}
+      try{ if(!_pvHomeFirstSyncDone) pvFbShowSkeleton(); }catch(e){}
+      document.addEventListener('provibes:entered', function(){ try{ queueRender(); }catch(e){} try{ pvFbStartRealtime(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} });
+      document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && homeVisible() && !detailVisible()) syncAllHomeFromFirebase(); }catch(e){} });
+      window.addEventListener('online', function(){ try{ syncAllHomeFromFirebase(); }catch(e){} });
+      document.addEventListener('click', function(e){ try{ var pill=e.target&&e.target.closest?e.target.closest('#pv-fb-new-pill'):null; if(pill){ pvFbClearNewPill(); try{ _pvFbVisibleCount=Math.max(_pvFbVisibleCount, 10); queueRender(); }catch(_){} try{ var h2=document.getElementById('home-screen'); if(h2) h2.scrollTo({top:0, behavior:'smooth'}); }catch(_){} return; } if(e.target&&e.target.closest&&e.target.closest('.bottom-nav button[data-screen="home-screen"]')){ try{ queueRender(); }catch(_){} try{ syncAllHomeFromFirebase(); }catch(_){} } }catch(err){} });
+      try{ var _hs2=document.getElementById('home-screen'); if(_hs2 && !_hs2.dataset.pvFbInstantScroll){ _hs2.dataset.pvFbInstantScroll='1'; _hs2.addEventListener('scroll', function(){ try{ if(detailVisible()) return; if(_hs2.scrollHeight-_hs2.scrollTop-_hs2.clientHeight<600){ _pvFbVisibleCount+=_pvFbPageSize; queueRender(); } }catch(e){} }, {passive:true}); } }catch(e){}
+      setInterval(function(){ try{ if(homeVisible() && !detailVisible() && typeof navigator!=='undefined' && navigator.onLine!==false){ if(!_pvFbRealtimeStarted) pvFbStartRealtime(); syncAllHomeFromFirebase(); } }catch(e){} }, 5000);
+      try{ syncAllHomeFromFirebase(); }catch(e){}
+    } }catch(e){}
     try{ var back=document.getElementById('pv-home-post-back-btn'); if(back&&!back.dataset.pvHomeBound){ back.dataset.pvHomeBound='1'; back.addEventListener('click', function(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} closePost(); }); } }catch(e){}
     try{ var lb=document.getElementById('pv-home-post-like-btn'); if(lb&&!lb.dataset.pvHomeBound){ lb.dataset.pvHomeBound='1'; lb.addEventListener('click', function(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} toggleLike(); }); } }catch(e){}
     try{ var sb=document.getElementById('pv-home-post-save-btn'); if(sb&&!sb.dataset.pvHomeBound){ sb.dataset.pvHomeBound='1'; sb.addEventListener('click', function(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} toggleSave(); }); } }catch(e){}
@@ -15206,7 +15475,8 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   window.pvRenderHomeFeed=queueRender;
   window.pvOpenHomePost=openPost;
   window.pvCloseHomePost=closePost;
-  try{ bind(); }catch(e){} /* HOME PAUSED - auto DELETED */
+  try{ bind(); }catch(e){} /* FACEBOOK INSTANT HOME - PUBLIC - cache first, realtime push */
+  try{ queueRender(); }catch(e){}
 })();
 </script>
 
@@ -16520,6 +16790,53 @@ var acts = document.createElement('div');
 })();
 </script>
 
+
+<script id="pv-facebook-public-push-fix-29nov">
+/* FACEBOOK PUBLIC + PUSH - 29 Nov 2026
+   1) PUBLIC: On load, force every saved post meta audience to 'public', so no old post dey hide as private/friends-only.
+      This no dey delete anything, e only dey make am public like Facebook.
+   2) PUSH, NOT POLL: When composer saves a post, it already PUTs to Firebase. This script listens for that save
+      and immediately tells Home to re-render + sync (pvFbPushPostToEveryone), instead of waiting for poll.
+      Other phones get am via EventSource push (pvFbStartRealtime) - server push, not poll. */
+(function(){
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      try{
+        var k=localStorage.key(i); if(!k || k.indexOf('pv_post_metas__')!==0) continue;
+        var obj=JSON.parse(localStorage.getItem(k)||'{}'); if(!obj||typeof obj!=='object') continue;
+        var changed=false;
+        Object.keys(obj).forEach(function(mk){ try{ if(obj[mk] && obj[mk].audience && obj[mk].audience!=='public'){ obj[mk].audience='public'; changed=true; } else if(obj[mk] && !obj[mk].audience){ obj[mk].audience='public'; changed=true; } }catch(e){} });
+        if(changed){ try{ localStorage.setItem(k, JSON.stringify(obj)); }catch(e){} }
+      }catch(e){}
+    }
+  }catch(e){}
+  try{
+    var _origSetItem=localStorage.setItem;
+    /* Do NOT override setItem globally - too risky. Instead listen for post saves via events + storage. */
+    document.addEventListener('pv-post-saved', function(){ try{ if(window.pvFbPushPostToEveryone) window.pvFbPushPostToEveryone(); else document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} });
+    /* Composer already fires provibes:entered / queueRender, this is extra push so Home no wait poll */
+    if(window.MutationObserver){
+      try{
+        var _feed=document.getElementById('pv-home-feed');
+        if(_feed){ /* no-op observer, kept for future push hook */ }
+      }catch(e){}
+    }
+  }catch(e){}
+  window.pvFbMakeAllPostsPublic=function(){
+    try{
+      for(var j=0;j<localStorage.length;j++){
+        var kk=localStorage.key(j); if(!kk||kk.indexOf('pv_post_metas__')!==0) continue;
+        var o2=JSON.parse(localStorage.getItem(kk)||'{}'); var ch2=false;
+        Object.keys(o2).forEach(function(m2){ try{ if(o2[m2]){ o2[m2].audience='public'; ch2=true; } }catch(e){} });
+        if(ch2) localStorage.setItem(kk, JSON.stringify(o2));
+      }
+      if(window.pvFbPushPostToEveryone) window.pvFbPushPostToEveryone();
+      else if(window.pvRenderHomeFeed) window.pvRenderHomeFeed();
+      return true;
+    }catch(e){ return false; }
+  };
+})();
+</script>
 </body>
 
 </html>
