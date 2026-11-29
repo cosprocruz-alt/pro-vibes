@@ -1894,12 +1894,12 @@ setTimeout(function(){
 .pv-terms-tick.pv-pulse{animation:pvTickPulse .5s ease}
 @keyframes pvTickPulse{0%{box-shadow:0 0 0 0 rgba(255,82,82,.55)}100%{box-shadow:0 0 0 10px rgba(255,82,82,0)}}
 </style>
-<style id="pv-bio-login-style">#pv-bio-login-wrap{margin-top:12px;width:100%;text-align:center}#pv-bio-login-btn{width:100%;background:#0f0f0f;border:1px solid #25D366;color:#fff;border-radius:999px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}#pv-bio-login-btn:active{background:#1a1a1a}#pv-bio-login-btn svg{flex-shrink:0}#pv-bio-login-sub{margin-top:8px;font-size:12px;color:#8a8a8e;line-height:1.5}#pv-bio-login-err{margin-top:8px;font-size:13px;color:#ff6b6b;min-height:18px;line-height:1.4}</style><section id="login-screen" style="position:relative">
+<section id="login-screen" style="position:relative">
 <div class="login-box">
 <h1 class="login-logo">PRO VIBES</h1><p class="login-subtitle">Welcome to Pro Vibes</p>
 <div class="login-form-middle">
 <input class="login-name-input" id="login-name" type="text" placeholder="Your name..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
-<button id="login-btn"><span id="login-btn-text">Join Community</span></button><div id="pv-bio-login-wrap" hidden style="display:none"><button id="pv-bio-login-btn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 12.5-4.5"/><path d="M8 10a4 4 0 0 1 7-2.6"/><path d="M11 10a1.5 1.5 0 0 1 2.5-1"/><path d="M12 13v3"/><path d="M9 21c-1.5-1-2-2.5-2-5a7 7 0 0 1 4-6.3"/><path d="M15 21c1.5-1 2-2.5 2-5a7 7 0 0 0-4-6.3"/></svg><span id="pv-bio-login-btn-text">Login with fingerprint</span></button><div id="pv-bio-login-sub">Fingerprint is set up. Use your fingerprint to log back in.</div><div id="pv-bio-login-err"></div></div>
+<button id="login-btn"><span id="login-btn-text">Join Community</span></button>
 </div>
 <div class="pv-terms-agree" id="pv-terms-agree"><button type="button" id="pv-terms-tick" class="pv-terms-tick" role="checkbox" aria-checked="false" aria-label="Agree to terms and privacy policy of Pro Vibes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12.5 L10.5 16.5 L19.5 5.5" stroke="#22c55e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="pv-terms-text" id="pv-terms-text">By tapping Agree, you accept the new terms and privacy policy of Pro Vibes</p></div>
 </div>
@@ -2552,33 +2552,24 @@ body:has(#pv-security-panel.show) .bottom-nav .pv-nav-plus{display:none}
 <h2 class="pv-app-lock-title">PRO VIBES Locked</h2>
 <p class="pv-app-lock-sub">Use your fingerprint to unlock.</p>
 <button class="pv-app-lock-btn" id="pv-app-lock-unlock" type="button">Unlock</button>
-<div class="pv-app-lock-err" id="pv-app-lock-err"></div>
-<div class="pv-app-lock-note">No one can open PRO VIBES without your fingerprint.</div>
 </div>
 <script>
-/* PV BIOMETRICS - DIRECT TAP - FINGERPRINT ONLY, NO FACE UNLOCK: tap Biometrics row -> Android fingerprint -> Successfully Saved. No Biometrics settings page. */
+/* PV BIOMETRICS - APP LOCK ONLY, FINGERPRINT ONLY, NO FACE UNLOCK: tap Biometrics row -> Android fingerprint -> Successfully Saved. App Lock opens fingerprint straight away like WhatsApp. No fingerprint login button. Each account switch uses fingerprint. */
 (function(){
   function slug(){ try{ var n=localStorage.getItem('pro_vibes_user_name')||''; return String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'user'; }catch(e){ return 'user'; } }
   function key(k){ return 'pv_biometric__'+slug()+'__'+k; }
   function isOn(){ try{ return localStorage.getItem(key('app_lock'))==='1'; }catch(e){ return false; } }
   function setOn(v){ try{ localStorage.setItem(key('app_lock'), v?'1':'0'); }catch(e){} }
-  function slugFor(n){ try{ return String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'user'; }catch(e){ return 'user'; } }
-  function keyFor(n,k){ return 'pv_biometric__'+slugFor(n)+'__'+k; }
-  function isLoginOn(){ try{ return localStorage.getItem(key('login'))==='1'; }catch(e){ return false; } }
-  function setLogin(v){ try{ localStorage.setItem(key('login'), v?'1':'0'); }catch(e){} }
-  function getLastUser(){ try{ return localStorage.getItem('pv_biometric_last_user')||''; }catch(e){ return ''; } }
-  function setLastUser(n){ try{ if(n) localStorage.setItem('pv_biometric_last_user', String(n).trim()); }catch(e){} }
-  function isLoginOnFor(n){ try{ var s=slugFor(n); return localStorage.getItem('pv_biometric__'+s+'__login')==='1' || localStorage.getItem('pv_biometric__'+s+'__app_lock')==='1'; }catch(e){ return false; } }
-  function getCredIdFor(n){ try{ return localStorage.getItem(keyFor(n,'cred_id'))||''; }catch(e){ return ''; } }
   function getCredId(){ try{ return localStorage.getItem(key('cred_id'))||''; }catch(e){ return ''; } }
   function setCredId(v){ try{ if(v) localStorage.setItem(key('cred_id'), v); else localStorage.removeItem(key('cred_id')); }catch(e){} }
   function b64urlToBuf(s){ s=String(s||'').replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; var bin=atob(s); var b=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return b.buffer; }
   function bufToB64url(buf){ var b=new Uint8Array(buf); var s=''; for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function lockErr(msg){ var el=document.getElementById('pv-app-lock-err'); if(el) el.textContent=msg||''; }
-  function showLock(){ var s=document.getElementById('pv-app-lock-screen'); if(!s) return; s.classList.remove('hidden'); s.removeAttribute('hidden'); lockErr(''); try{ document.body.style.overflow='hidden'; }catch(e){} }
+  var pvUnlocking=false;
+  function showLock(){ var s=document.getElementById('pv-app-lock-screen'); if(!s) return; s.classList.remove('hidden'); s.removeAttribute('hidden'); lockErr(''); try{ document.body.style.overflow='hidden'; }catch(e){} /* WhatsApp way: fingerprint prompt opens straight away, no need to tap Unlock first. Unlock button is only for retry. */ try{ setTimeout(function(){ tryUnlock(); }, 350); }catch(e){} }
   function hideLock(){ var s=document.getElementById('pv-app-lock-screen'); if(!s) return; s.classList.add('hidden'); s.setAttribute('hidden',''); try{ document.body.style.overflow=''; }catch(e){} }
   window.pvShowAppLock=showLock; window.pvHideAppLock=hideLock;
-  window.pvIsAppLockOn=isOn; window.pvIsBioLoginOn=isLoginOn; window.pvIsBioLoginOnFor=isLoginOnFor; window.pvGetBioLastUser=getLastUser; window.pvSetBioLastUser=setLastUser; window.pvBioGetCredIdFor=getCredIdFor;
+  window.pvIsAppLockOn=isOn;
   var nativePending=null;
   window.pvOnNativeBioResult=function(ok){ try{ if(nativePending){ var r=nativePending; nativePending=null; if(ok) r.resolve(true); else r.reject(new Error('cancelled')); } }catch(e){} };
   function nativeAuth(){
@@ -2619,7 +2610,6 @@ body:has(#pv-security-panel.show) .bottom-nav .pv-nav-plus{display:none}
     var challenge=new Uint8Array(32); crypto.getRandomValues(challenge);
     var userId=new Uint8Array(16); crypto.getRandomValues(userId);
     var name=''; try{ name=localStorage.getItem('pro_vibes_user_name')||'PRO VIBES'; }catch(e){ name='PRO VIBES'; }
-    try{ if(name && name!=='PRO VIBES') setLastUser(name); }catch(e){}
     var rpId=window.location.hostname||undefined;
     if(!rpId) throw new Error('no-host');
     var cred=await navigator.credentials.create({ publicKey:{
@@ -2640,18 +2630,6 @@ body:has(#pv-security-panel.show) .bottom-nav .pv-nav-plus{display:none}
     if(!rpId) throw new Error('no-host');
     var allow=[];
     var stored=getCredId();
-    if(stored){ try{ allow=[{ id:b64urlToBuf(stored), type:'public-key', transports:['internal'] }]; }catch(e){ allow=[]; } }
-    var cred=await navigator.credentials.get({ publicKey:{ challenge:challenge, allowCredentials:allow, userVerification:'required', timeout:60000, rpId:rpId }});
-    return !!cred;
-  }
-  async function bioAuthenticateFor(name){
-    if(hasNative()){ await nativeAuth(); return true; }
-    if(!window.PublicKeyCredential || !window.isSecureContext) throw new Error('no-webauthn');
-    var challenge=new Uint8Array(32); crypto.getRandomValues(challenge);
-    var rpId=window.location.hostname||undefined;
-    if(!rpId) throw new Error('no-host');
-    var allow=[];
-    var stored=getCredIdFor(name);
     if(stored){ try{ allow=[{ id:b64urlToBuf(stored), type:'public-key', transports:['internal'] }]; }catch(e){ allow=[]; } }
     var cred=await navigator.credentials.get({ publicKey:{ challenge:challenge, allowCredentials:allow, userVerification:'required', timeout:60000, rpId:rpId }});
     return !!cred;
@@ -2690,16 +2668,23 @@ body:has(#pv-security-panel.show) .bottom-nav .pv-nav-plus{display:none}
     try{
       var credId=await bioRegister();
       if(credId && credId!=='native') setCredId(credId);
-      setOn(true); setLogin(true);
-      try{ var _cn=localStorage.getItem('pro_vibes_user_name')||''; if(_cn) setLastUser(_cn); }catch(e){}
+      setOn(true);
       showBioMsg('Successfully Saved', '');
     }catch(e){
-      showBioMsg(bioErrorMsg(e), 'err');
+      var _n=String((e && e.name)||''); var _m=String((e && e.message)||e||'');
+      var _isCancel = (_n==='NotAllowedError' || _m.toLowerCase().indexOf('not allowed')>=0 || _m.toLowerCase().indexOf('cancelled')>=0);
+      if(_isCancel){
+        // WhatsApp way: Android already showed "Not recognized, try again" inside its prompt. Do not add a PRO VIBES message.
+        try{ var _toast=document.getElementById('pv-bio-toast'); if(_toast) _toast.classList.remove('show'); }catch(err){}
+      } else {
+        showBioMsg(bioErrorMsg(e), 'err');
+      }
     }finally{ bioBusy=false; }
   }
   window.pvHandleBioTap=handleBioTap;
   async function tryUnlock(){
-    lockErr('Touch the fingerprint sensor...');
+    if(pvUnlocking) return; pvUnlocking=true;
+    // WhatsApp way: Android BiometricPrompt shows its own "Not recognized, try again" inside the prompt. PRO VIBES does not add its own message.
     try{
       var stored=getCredId();
       if(!stored && !hasNative()){
@@ -2709,26 +2694,10 @@ body:has(#pv-security-panel.show) .bottom-nav .pv-nav-plus{display:none}
       } else {
         await bioAuthenticate();
       }
-      hideLock(); lockErr('');
-    }catch(e){ lockErr(bioErrorMsg(e)); }
+      hideLock();
+    }catch(e){ /* Android decides - stay on lock screen, tap Unlock to try again */ } finally { pvUnlocking=false; }
   }
-  async function tryBioLogin(){
-    var last=getLastUser();
-    if(!last){ try{ last=localStorage.getItem('pro_vibes_user_name')||''; }catch(e){} }
-    if(!last) return false;
-    var errEl=document.getElementById('pv-bio-login-err');
-    if(errEl) errEl.textContent='Touch the fingerprint sensor...';
-    try{
-      await bioAuthenticateFor(last);
-      if(errEl) errEl.textContent='';
-      var inp=document.getElementById('login-name'); if(inp) inp.value=last;
-      var btn=document.getElementById('login-btn');
-      if(btn){ btn.click(); return true; }
-      if(typeof window.doLogin==='function'){ window.doLogin(last); return true; }
-      return true;
-    }catch(e){ if(errEl) errEl.textContent=bioErrorMsg(e); return false; }
-  }
-  window.pvTryAppUnlock=tryUnlock; window.pvTryBioLogin=tryBioLogin; window.pvBioAuthenticate=bioAuthenticate; window.pvBioAuthenticateFor=bioAuthenticateFor; window.pvBioRegister=bioRegister;
+  window.pvTryAppUnlock=tryUnlock; window.pvBioAuthenticate=bioAuthenticate; window.pvBioRegister=bioRegister;
   function bind(){
     var row=document.getElementById('pv-biometrics-row');
     if(row && !row.dataset.pvBioBound){ row.dataset.pvBioBound='1'; row.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); handleBioTap(); }); }
@@ -2736,8 +2705,8 @@ body:has(#pv-security-panel.show) .bottom-nav .pv-nav-plus{display:none}
     if(unlockBtn && !unlockBtn.dataset.pvBioBound){ unlockBtn.dataset.pvBioBound='1'; unlockBtn.addEventListener('click', function(e){ e.preventDefault(); tryUnlock(); }); }
   }
   function pvShouldShowLock(){ try{ var _n=localStorage.getItem('pro_vibes_user_name')||''; var _o=localStorage.getItem('pro_vibes_logged_out')==='1'; return !!_n && !_o && isOn(); }catch(e){ return false; } }
-  function pvMigrateBioLogin(){ try{ if(isOn() && localStorage.getItem(key('login'))===null){ setLogin(true); } }catch(e){} }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ bind(); pvMigrateBioLogin(); if(pvShouldShowLock()) showLock(); }); else { bind(); pvMigrateBioLogin(); if(pvShouldShowLock()) showLock(); }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ bind(); if(pvShouldShowLock()) showLock(); }); else { bind(); if(pvShouldShowLock()) showLock(); }
   setTimeout(function(){ bind(); }, 600);
   var wasHidden=false;
   try{
@@ -5339,7 +5308,7 @@ if(loginScreen){loginScreen.style.display='';loginScreen.classList.remove('hidde
 var inp=$id('login-name');if(inp){inp.value='';}
 var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='';
 try{if(navigator.vibrate)navigator.vibrate(10);}catch(e){}
-try{ if(window.pvRefreshBioLoginUI) setTimeout(function(){ window.pvRefreshBioLoginUI(); }, 50); }catch(e){}
+
 }catch(e){}
 }
 function doSwitch(name){
@@ -5393,7 +5362,7 @@ var cancel=$id('pv-confirm-cancel');if(cancel)cancel.addEventListener('click', f
 var act=$id('pv-confirm-action');if(act)act.addEventListener('click', function(e){
 e.preventDefault();e.stopPropagation();
 if(pendingAction==='delete-account'&&pendingDeleteAccount){var dn=pendingDeleteAccount;pendingDeleteAccount=null;pendingSwitch=null;pendingAction='logout';doDeleteAccountPermanent(dn);return;}
-if(pendingAction==='switch'&&pendingSwitch){var n=pendingSwitch;pendingSwitch=null;doSwitch(n);}
+if(pendingAction==='switch'&&pendingSwitch){var n=pendingSwitch;pendingSwitch=null;try{if(window.pvIsAppLockOn && window.pvIsAppLockOn() && window.pvBioAuthenticate){var _co=document.getElementById('pv-confirm-overlay');window.pvBioAuthenticate().then(function(){doSwitch(n);}).catch(function(){if(_co)_co.classList.add('show');pendingAction='switch';pendingSwitch=n;});return;}}catch(e){}doSwitch(n);}
 else{pendingSwitch=null;pendingDeleteAccount=null;doLogout();}
 });
 ['pv-menu-overlay', 'pv-settings-overlay', 'pv-switch-overlay'].forEach(function(id){
@@ -5404,90 +5373,9 @@ var co=$id('pv-confirm-overlay');if(co)co.addEventListener('click', function(e){
 window.PVOpenSettingsMenu=function(){updateMiniAvatar();openOverlay('pv-menu-overlay');};
 })();
 </script>
-<!-- ===== FILE: js/auto-login.js — separate, do not mix ===== -->
-<script data-file="js/auto-login.js">
-// js/auto-login.js
-(function(){
-function pvTryAutoLogin(){
-try{
-if(localStorage.getItem('pro_vibes_logged_out')==='1')return;
-var saved=(localStorage.getItem('pro_vibes_user_name')||'').trim();
-if(!saved)return;
-var app=document.getElementById('app-inside');
-if(app&&!app.classList.contains('hidden')&&!app.hasAttribute('hidden'))return;
-var inp=document.getElementById('login-name');
-var btn=document.getElementById('login-btn');
-if(!inp||!btn)return;
-inp.value=saved;
-var _agreed=false; try{ _agreed=(localStorage.getItem('pv_terms_agreed__v1')==='1'); }catch(e){ _agreed=false; }
-try{ btn.disabled=false; btn.classList.toggle('pv-locked', !_agreed); }catch(e){}
-try{ var _tk=document.getElementById('pv-terms-tick'); if(_tk) _tk.setAttribute('aria-checked', _agreed?'true':'false'); }catch(e){}
-if(!_agreed) return;
-var txt=document.getElementById('login-btn-text');if(txt)txt.textContent='Join Community';
-try{var _s=document.getElementById('pv-no-login-flash-style');if(_s)_s.remove();}catch(e){}
-btn.click();
-}catch(e){}
-}
-document.addEventListener('provibes:entered', function(){
-try{localStorage.removeItem('pro_vibes_logged_out');}catch(e){}
-try{var _s=document.getElementById('pv-no-login-flash-style');if(_s)_s.remove();}catch(e){}
-});
-setTimeout(pvTryAutoLogin, 10);
-})();
-</script>
+
 <!-- PV BIOMETRIC LOGIN — like WhatsApp: fingerprint to log back in after logout -->
-<script>
-(function(){
-  function getLast(){ try{ return localStorage.getItem('pv_biometric_last_user')||''; }catch(e){ return ''; } }
-  function slugFor(n){ return String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'user'; }
-  function isBioLoginOnFor(n){ try{ if(window.pvIsBioLoginOnFor) return window.pvIsBioLoginOnFor(n); var s=slugFor(n); return localStorage.getItem('pv_biometric__'+s+'__login')==='1' || localStorage.getItem('pv_biometric__'+s+'__app_lock')==='1'; }catch(e){ return false; } }
-  function refresh(){
-    var wrap=document.getElementById('pv-bio-login-wrap');
-    var btn=document.getElementById('pv-bio-login-btn');
-    var btnText=document.getElementById('pv-bio-login-btn-text');
-    var loginScreen=document.getElementById('login-screen');
-    if(!wrap || !btn) return;
-    var current=''; try{ current=localStorage.getItem('pro_vibes_user_name')||''; }catch(e){}
-    var last=getLast() || current;
-    var loginVisible = loginScreen && !loginScreen.classList.contains('hidden') && !loginScreen.hasAttribute('hidden');
-    var show = !!last && !current && isBioLoginOnFor(last) && loginVisible;
-    if(show){
-      wrap.removeAttribute('hidden'); wrap.style.display='block';
-      if(btnText) btnText.textContent='Login as '+last+' with fingerprint';
-      var inp=document.getElementById('login-name'); if(inp && !inp.value) inp.value=last;
-      var err=document.getElementById('pv-bio-login-err'); if(err) err.textContent='';
-    } else {
-      wrap.setAttribute('hidden',''); wrap.style.display='none';
-    }
-  }
-  window.pvRefreshBioLoginUI=refresh;
-  function bind(){
-    var btn=document.getElementById('pv-bio-login-btn');
-    if(btn && !btn.dataset.pvBioLoginBound){
-      btn.dataset.pvBioLoginBound='1';
-      btn.addEventListener('click', function(e){
-        e.preventDefault(); e.stopPropagation();
-        var err=document.getElementById('pv-bio-login-err');
-        if(err) err.textContent='Touch the fingerprint sensor...';
-        try{
-          if(window.pvTryBioLogin){ window.pvTryBioLogin(); }
-          else if(err) err.textContent='Biometrics no ready yet. Reload app and try again.';
-        }catch(err2){ if(err) err.textContent='Biometrics no work. Try type your name and tap Join Community.'; }
-      });
-    }
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ bind(); refresh(); });
-  else { bind(); refresh(); }
-  setTimeout(function(){ bind(); refresh(); }, 500);
-  setTimeout(function(){ bind(); refresh(); }, 1500);
-  document.addEventListener('provibes:entered', function(){ setTimeout(refresh, 100); });
-  try{
-    var obs=new MutationObserver(function(){ refresh(); });
-    var ls=document.getElementById('login-screen');
-    if(ls) obs.observe(ls, {attributes:true, attributeFilter:['class','hidden']});
-  }catch(e){}
-})();
-</script>
+
 <!-- ===== FILE: js/offline.js — separate, do not mix ===== -->
 <script data-file="js/offline.js">
 // js/offline.js
