@@ -14039,7 +14039,7 @@ try{
           var payload = {owner:me, slug:s, posts:firebasePosts, updatedAt:Date.now()};
           fetch(base + '/pro_vibes/posts/' + s + '.json', {method:'PUT', body:JSON.stringify(payload)}).catch(function(){});
           fetch(base + '/pro_vibes/post_metas/' + s + '.json', {method:'PUT', body:JSON.stringify(metas)}).catch(function(){});
-          try{ var _htc=[]; try{ _htc=JSON.parse(localStorage.getItem('pv_home_text_cloud__' + s) || '[]'); if(!Array.isArray(_htc)) _htc=[]; }catch(e){ _htc=[]; } if(_htc.length) fetch(base + '/pro_vibes/home_text_posts/' + s + '.json', {method:'PUT', body:JSON.stringify({owner:me, slug:s, posts:_htc, updatedAt:Date.now()})}).catch(function(){}); }catch(e){}
+          try{ var _htc=[]; try{ _htc=JSON.parse(localStorage.getItem('pv_home_text_cloud__' + s) || '[]'); if(!Array.isArray(_htc)) _htc=[]; }catch(e){ _htc=[]; } if(_htc.length) fetch(base + '/pro_vibes/home_text_posts/' + s + '.json', {method:'PUT', body:JSON.stringify({owner:me, slug:s, posts:_htc, updatedAt:Date.now()})}).catch(function(){}); }catch(e){} try{ fetch(base + '/pro_vibes/feed_push/' + s + '.json', {method:'PUT', body:JSON.stringify({owner:me, slug:s, at:Date.now()})}).catch(function(){}); }catch(e){} try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ document.dispatchEvent(new CustomEvent('pv-post-saved')); }catch(e){}
         }
       }catch(e){}
       try{
@@ -14777,7 +14777,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     return out;
   }
   /* FACEBOOK ALGORITHM - 29 Nov 2026 - NOT pure newest-first. Like Facebook, Home dey rank by:
-     1) Relationship: Following / Friends = big boost, your own post = boost, strangers = no boost but fit still show if e hot.
+     1) PUBLIC - EVERY POST NA PUBLIC: stranger or not, all na public. No stranger 0, no following extra. All get same public boost.
      2) Engagement: likes + comments + saves + views = people dey talk about am.
      3) Recency: fresh still matter, but e dey decay - old hot post fit beat new cold post, like Facebook.
      4) Type: video small boost, like Facebook Watch, then photo, then profile pic, then text.
@@ -14794,11 +14794,8 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       var me=getMe();
       var owner=String(item.owner||'');
       var isMine=me && owner.trim().toLowerCase()===String(me||'').trim().toLowerCase();
-      var isFollowing=false;
-      try{ isFollowing=!!pvHomeIsFollowing(owner); }catch(e){}
-      var rel=0;
-      if(isMine) rel=30;
-      else if(isFollowing) rel=45;
+      /* EVERY POST NA PUBLIC - stranger or not, all na public. No stranger 0. All get same public boost = 30. */
+      var rel=30;
       var eng=0;
       try{
         var _id=postId(item.u, item.owner);
@@ -14814,8 +14811,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       else if(item.kind==='photo') typeBoost=8;
       else if(item.kind==='profile') typeBoost=7;
       else if(item.kind==='text') typeBoost=5;
-      var freshMine=0;
-      if(isMine && ageH<2) freshMine=20;
+      var freshMine=0; /* All na public, no extra for own post - stranger, following, own, all equal */
       var score=(recency*0.45)+(eng*0.35)+(rel*1.0)+typeBoost+freshMine;
       return score;
     }catch(e){ return 0; }
@@ -14829,11 +14825,8 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
           it._fbScore=pvFbRankScore(it);
           var _isF=false; try{ _isF=!!pvHomeIsFollowing(it.owner); }catch(e){}
           var _isMine=me && String(it.owner||'').trim().toLowerCase()===String(me||'').trim().toLowerCase();
-          it._fbSuggested=!_isMine && !_isF && (it._fbScore>=55);
-          if(it._fbSuggested) it._fbLabel='Suggested for you';
-          else if(_isF) it._fbLabel='Following';
-          else if(_isMine) it._fbLabel='Your post';
-          else it._fbLabel='Public';
+          it._fbSuggested=false; /* All na public, no stranger label, no Suggested distinction */
+          it._fbLabel='Public';
         }catch(e){}
       });
       scored.sort(function(a,b){
@@ -14925,7 +14918,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     // Video always comes from IndexedDB blob (idb://). Images can still use cloudUrl.
     var u=item.u; var meta=item.meta||getMeta(u, item.owner);
     if(u.indexOf('idb://')!==0) return u;
-    if(meta&&meta.type==='video') return u;
+    if(meta&&meta.type==='video'){ if(meta&&meta.cloudUrl&&String(meta.cloudUrl).indexOf('idb://')!==0&&String(meta.cloudUrl).indexOf('data:video')===0) return String(meta.cloudUrl); return u; } /* PUSH FIX: other phone has no idb blob, so small video must use cloudUrl */
     if(meta&&meta.cloudUrl&&String(meta.cloudUrl).indexOf('idb://')!==0&&String(meta.cloudUrl)){
       var _cu=String(meta.cloudUrl);
       if(_cu.indexOf('data:video')===0) return u;
@@ -15299,7 +15292,8 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   function pvFbHideSkeleton(){ try{ var feed=document.getElementById('pv-home-feed'); if(!feed) return; feed.querySelectorAll('.pv-home-skeleton').forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); }catch(e){} }
   function pvFbShowNewPill(n){ try{ _pvFbPendingNew+=n; var pill=document.getElementById('pv-fb-new-pill'); if(!pill){ try{ if(typeof pvFbEnsurePtr==='function') pvFbEnsurePtr(); pill=document.getElementById('pv-fb-new-pill'); }catch(e){} } if(!pill) return; pill.textContent=_pvFbPendingNew+(_pvFbPendingNew===1?' new post':' new posts'); pill.classList.add('pv-show'); }catch(e){} }
   function pvFbClearNewPill(){ try{ _pvFbPendingNew=0; var pill=document.getElementById('pv-fb-new-pill'); if(pill) pill.classList.remove('pv-show'); }catch(e){} }
-  function pvFbStartRealtime(){ try{ if(_pvFbRealtimeStarted) return; if(typeof EventSource==='undefined') return; _pvFbRealtimeStarted=true; var es=null; try{ es=new EventSource(BASE+'/pro_vibes.json'); }catch(e){ _pvFbRealtimeStarted=false; return; } window._pvFbEventSource=es; es.onmessage=function(){ try{ var now=Date.now(); if(now-_pvFbLastRealtimeSync<900) return; _pvFbLastRealtimeSync=now; if(document.hidden) return; if(typeof navigator!=='undefined' && navigator.onLine===false) return; syncAllHomeFromFirebase(); }catch(e){} }; es.onerror=function(){ try{ es.close(); }catch(e){} _pvFbRealtimeStarted=false; }; }catch(e){} }
+  var _pvFbPendingSync=false;
+  function pvFbStartRealtime(){ try{ if(_pvFbRealtimeStarted) return; if(typeof EventSource==='undefined') return; _pvFbRealtimeStarted=true; var es=null; try{ es=new EventSource(BASE+'/pro_vibes.json'); }catch(e){ _pvFbRealtimeStarted=false; return; } window._pvFbEventSource=es; function _pvFbOnPush(){ try{ if(typeof navigator!=='undefined' && navigator.onLine===false) return; /* PUSH ONCE FIX: Firebase sends put/patch events, NOT generic message. Old code only listened onmessage, so it never fired. Now we listen put + patch + message. No document.hidden block, no 900ms throttle dropping pushes. */ syncAllHomeFromFirebase(); }catch(e){} } es.addEventListener('put', _pvFbOnPush); es.addEventListener('patch', _pvFbOnPush); es.onmessage=_pvFbOnPush; es.onerror=function(){ try{ es.close(); }catch(e){} _pvFbRealtimeStarted=false; setTimeout(function(){ try{ pvFbStartRealtime(); }catch(e){} }, 3000); }; }catch(e){} }
   /* HOME PUBLIC - CONNECTED TO FIREBASE CLOUD - 29 Nov 2026 - User: every Home post na public, must show for others even on another phone.
      How e dey work:
      - PUSH already dey work: when you post, composer PUTs to /pro_vibes/posts/<slug>, /pro_vibes/post_metas/<slug>, /pro_vibes/home_text_posts/<slug>.
@@ -15318,7 +15312,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   window.pvFbPushPostToEveryone=function(){ try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ queueRender(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} };
 
   function syncAllHomeFromFirebase(){
-    if(fetching) return Promise.resolve();
+    if(fetching){ _pvFbPendingSync=true; return Promise.resolve(); } /* PUSH FIX: no drop - queue it, run after current fetch */
     if(typeof navigator!=='undefined' && navigator.onLine===false) return Promise.resolve();
     fetching=true;
     var _pvFbBeforeKeys={}; try{ collect().forEach(function(it){ _pvFbBeforeKeys[postId(it.u, it.owner)]=1; }); }catch(e){}
@@ -15427,6 +15421,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
         }catch(e){}
       }catch(e){}
       fetching=false;
+      if(_pvFbPendingSync){ _pvFbPendingSync=false; setTimeout(function(){ try{ syncAllHomeFromFirebase(); }catch(e){} }, 50); }
       var _pvFbIsFirst=!_pvFbWasFirstSync;
       _pvHomeFirstSyncDone=true;
       try{ pvFbHideSkeleton(); }catch(e){}
@@ -15437,7 +15432,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
         try{ var _hs=document.getElementById('home-screen'); var _atTop=_hs ? _hs.scrollTop<120 : true; if(_atTop){ try{ queueRender(); }catch(e){} pvFbClearNewPill(); } else { pvFbShowNewPill(_pvFbNewCount); } }catch(e){ try{ queueRender(); }catch(_){} }
       }
       try{ if(typeof window.PVSyncAllVisibleAvatars==='function') window.PVSyncAllVisibleAvatars(); }catch(e){}
-    }).catch(function(){ fetching=false; });
+    }).catch(function(){ fetching=false; if(_pvFbPendingSync){ _pvFbPendingSync=false; setTimeout(function(){ try{ syncAllHomeFromFirebase(); }catch(e){} }, 100); } });
   }
   function syncOwner(owner){ return syncAllHomeFromFirebase(); }
   /* FACEBOOK INSTANT - Pull-to-refresh calls the NEW sync only. Old pull-refresh code removed. */
