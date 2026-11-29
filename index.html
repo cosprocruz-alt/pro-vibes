@@ -4272,7 +4272,49 @@ function pvGetProfilePosts(owner){
   }catch(e){ return []; }
 }
 function pvPostIdFor(imgUrl, owner){ try{ var s=String(owner||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); var u=String(imgUrl||''); var key=s+'|'+u.slice(0,500)+'|'+u.length+'|'+u.slice(-100); var h=5381; for(var i=0;i<key.length;i++){ h=((h*33)+key.charCodeAt(i))>>>0; } return s+'_'+h.toString(36); }catch(e){ return 'post_'+Date.now(); } }
-function pvSavePostsToFirebase(owner){ try{ var o=String(owner||'').trim(); if(!o) return; var base=(typeof getBase==='function'?getBase():''); if(!base||!navigator.onLine) return; var slug=String(o).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(!slug) return; var posts=[]; /* Text posts never upload to cloud profile posts. */ try{ var _raw=JSON.parse(localStorage.getItem('pro_vibes_user_posts__'+slug)||'[]'); if(Array.isArray(_raw)){ var _del=[]; try{_del=JSON.parse(localStorage.getItem('pv_deleted_posts__'+slug)||'[]'); if(!Array.isArray(_del))_del=[];}catch(e){_del=[];} _raw.forEach(function(it){ var _u=typeof it==='string'?it:(it&&it.image?it.image:(it&&it.url?it.url:'')); if(_u&&_del.indexOf(_u)===-1){ try{ if(typeof pvIsTextPost==='function' && pvIsTextPost(_u, o)) return; }catch(e){} posts.push(_u); } }); } }catch(e){} try{ if(!posts.length){ var _av=''; try{ _av=localStorage.getItem('pro_vibes_avatar__for_'+slug)||''; }catch(e){} if(!_av && typeof pvAvatarFor==='function'){ try{ _av=pvAvatarFor(o)||''; }catch(e){} } if(_av) posts=[_av]; } }catch(e){} var payload={owner:o, slug:slug, posts:posts, updatedAt:Date.now()}; try{ fetch(base+'/pro_vibes/posts/'+slug+'.json',{method:'PUT', body:JSON.stringify(payload)}).then(function(r){ if(r&&r.ok){ try{ localStorage.removeItem('pv_pending_push__'+slug); }catch(e){} } }).catch(function(){ try{ localStorage.setItem('pv_pending_push__'+slug, JSON.stringify({payload:payload, at:Date.now()})); }catch(e){} }); }catch(e){} try{ fetch(base+'/pro_vibes/feed_push/'+slug+'.json',{method:'PUT', body:JSON.stringify({owner:o, slug:slug, at:Date.now()})}).catch(function(){}); }catch(e){} try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} }catch(e){} }
+function pvSavePostsToFirebase(owner){
+  // PROFILE / AVATAR posts: same per-post SDK push as composer. DELETED: PUT whole posts[] which overwrote other phones.
+  try{
+    var o=String(owner||'').trim(); if(!o) return; if(typeof navigator!=='undefined' && navigator.onLine===false) return;
+    var slug=String(o).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(!slug) return;
+    var metas={}; try{ metas=JSON.parse(localStorage.getItem('pv_post_metas__'+slug)||'{}'); if(!metas||typeof metas!=='object') metas={}; }catch(e){ metas={}; }
+    var seen={};
+    var writeOne=function(path, val){
+      try{
+        if(window.firebase && window.firebase.database){
+          try{ if(!window.firebase.apps || !window.firebase.apps.length){ if(typeof firebaseConfig!=='undefined') window.firebase.initializeApp(firebaseConfig); } window.firebase.database().ref(path).set(val); return; }catch(e){}
+        }
+      }catch(e){}
+      try{ var _b=(typeof getBase==='function'?getBase():''); if(_b && navigator.onLine) fetch(_b+'/'+path+'.json',{method:'PUT', body:JSON.stringify(val)}).catch(function(){}); }catch(e){}
+    };
+    Object.keys(metas).forEach(function(k){
+      try{
+        var m=metas[k]; if(!m||typeof m!=='object') return;
+        if(m.type==='text') return; // text goes via composer feed, not here
+        var mid=String(m.mediaId||''); if(!mid || seen[mid]) return; seen[mid]=1;
+        var cloud=String(m.cloudUrl||''); if(cloud.indexOf('data:')!==0) return; // idb:// pointer = local-only, can't send
+        var feedPost={owner:o, slug:slug, mediaId:mid, type:m.type||(m.isProfile?'profile':'photo'), caption:m.caption||'', text:m.text||'', tags:Array.isArray(m.tags)?m.tags.slice():[], audience:'public', ts:Number(m.ts)||Date.now(), cloudUrl:cloud, localPointer:m.localPointer||('idb://'+mid), bgId:m.bgId};
+        writeOne('pro_vibes/feed/'+mid, feedPost);
+        writeOne('pro_vibes/post_metas/'+slug+'/'+mid, m);
+        writeOne('pro_vibes/posts/'+slug+'/'+mid, feedPost);
+      }catch(e){}
+    });
+    // Avatar with no meta yet (first avatar): push it as a profile post.
+    try{
+      var av=''; try{ av=localStorage.getItem('pro_vibes_avatar__for_'+slug)||''; }catch(e){}
+      if(av && String(av).indexOf('data:')===0){
+        var at=0; try{ at=parseInt(localStorage.getItem('pv_avatar_at__'+slug)||'0',10)||Date.now(); }catch(e){ at=Date.now(); }
+        var amid='pvavatar_'+at;
+        if(!seen[amid]){
+          var afeed={owner:o, slug:slug, mediaId:amid, type:'profile', caption:'', text:'', tags:[], audience:'public', ts:at, cloudUrl:av, localPointer:av};
+          writeOne('pro_vibes/feed/'+amid, afeed);
+          writeOne('pro_vibes/post_metas/'+slug+'/'+amid, {caption:'', text:'', tags:[], audience:'public', ts:at, type:'profile', isProfile:true, mediaId:amid, localPointer:av, cloudUrl:av});
+          writeOne('pro_vibes/posts/'+slug+'/'+amid, afeed);
+        }
+      }
+    }catch(e){}
+  }catch(e){}
+}
 function pvPushNotifToFirebase(owner, item){ try{ var o=String(owner||'').trim(); if(!o||!item) return;
   try{ if(typeof pvIsDeletedName==='function'&&(pvIsDeletedName(item.from)||pvIsDeletedName(o))){ var _b=(typeof getBase==='function'?getBase():''); if(_b&&navigator.onLine){ var _os=String(o).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); var _id=String(item.id||''); if(_id){ try{ fetch(_b+'/pro_vibes/notifications/'+_os+'/'+encodeURIComponent(_id)+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} } } return; } }catch(e){} var base=(typeof getBase==='function'?getBase():''); if(!base||!navigator.onLine) return; var slug=String(o).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); var id=String(item.id||('n'+Date.now()+Math.random())); try{ fetch(base+'/pro_vibes/notifications/'+slug+'/'+encodeURIComponent(id)+'.json',{method:'PUT', body:JSON.stringify(item)}).catch(function(){}); }catch(e){} }catch(e){} }
 function pvFetchNotifsFromFirebase(cb){ try{ var me=''; try{ me=localStorage.getItem('pro_vibes_user_name')||''; }catch(e){} if(!me){ if(cb) cb(); return; } var base=(typeof getBase==='function'?getBase():''); if(!base||!navigator.onLine){ if(cb) cb(); return; } var slug=String(me).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); fetch(base+'/pro_vibes/notifications/'+slug+'.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ try{ if(!d||typeof d!=='object') { if(cb) cb(); return; } var key='pv_story_notifications__u_'+slug; var all=[]; try{ all=JSON.parse(localStorage.getItem(key)||'[]'); if(!Array.isArray(all)) all=[]; }catch(e){ all=[]; } var seen={}; all.forEach(function(n){ seen[String(n.id||'')]=1; });
@@ -4397,7 +4439,7 @@ if(idx!==-1){arr.splice(idx, 1);try{localStorage.setItem(key, JSON.stringify(arr
 }else{ if(idx!==-1){arr.splice(idx, 1);try{localStorage.setItem(key, JSON.stringify(arr));}catch(e){}} }
 try{ if(typeof pvSavePostsToFirebase==='function') pvSavePostsToFirebase(owner); }catch(e){}
 /* Push deletion to cloud for EVERYONE - tombstone + cleaned lists, so other phones hide it too and it never comes back */
-try{ var _base=''; try{ if(typeof getBase==='function') _base=getBase(); }catch(e){} if(!_base){ try{ if(typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) _base=FIREBASE_URL; }catch(e){} } if(!_base){ try{ if(typeof DATABASE_URL!=='undefined'&&DATABASE_URL) _base=DATABASE_URL; }catch(e){} } if(_base&&navigator.onLine){ var _txtCloud=[]; try{ _txtCloud=JSON.parse(localStorage.getItem('pv_home_text_cloud__'+slug)||'[]'); if(!Array.isArray(_txtCloud)) _txtCloud=[]; }catch(e){} fetch(_base+'/pro_vibes/home_text_posts/'+slug+'.json',{method:'PUT', body:JSON.stringify({owner:owner, slug:slug, posts:_txtCloud, updatedAt:Date.now()})}).catch(function(){}); var _metasAfter={}; try{ _metasAfter=JSON.parse(localStorage.getItem('pv_post_metas__'+slug)||'{}'); if(!_metasAfter||typeof _metasAfter!=='object') _metasAfter={}; }catch(e){} fetch(_base+'/pro_vibes/post_metas/'+slug+'.json',{method:'PUT', body:JSON.stringify(_metasAfter)}).catch(function(){}); var _dlForCloud=[]; try{ _dlForCloud=JSON.parse(localStorage.getItem('pv_deleted_posts__'+slug)||'[]'); if(!Array.isArray(_dlForCloud)) _dlForCloud=[]; }catch(e){} fetch(_base+'/pro_vibes/deleted_posts/'+slug+'.json',{method:'PUT', body:JSON.stringify({owner:owner, slug:slug, posts:_dlForCloud, updatedAt:Date.now()})}).catch(function(){}); var _pidCloud=''; try{ if(typeof pvPostIdFor==='function') _pidCloud=pvPostIdFor(imgUrl, owner); }catch(e){} if(_pidCloud){ fetch(_base+'/pro_vibes/post_stats/'+_pidCloud+'.json',{method:'DELETE'}).catch(function(){}); } } }catch(e){}
+try{ var _base=''; try{ if(typeof getBase==='function') _base=getBase(); }catch(e){} if(!_base){ try{ if(typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) _base=FIREBASE_URL; }catch(e){} } if(!_base){ try{ if(typeof DATABASE_URL!=='undefined'&&DATABASE_URL) _base=DATABASE_URL; }catch(e){} } if(_base&&navigator.onLine){ var _txtCloud=[]; try{ _txtCloud=JSON.parse(localStorage.getItem('pv_home_text_cloud__'+slug)||'[]'); if(!Array.isArray(_txtCloud)) _txtCloud=[]; }catch(e){} var _midForDel=''; try{ if(_metaForDel&&_metaForDel.mediaId) _midForDel=String(_metaForDel.mediaId); }catch(e){} if(_midForDel){ try{ if(window.firebase && window.firebase.database){ try{ if(!window.firebase.apps || !window.firebase.apps.length){ if(typeof firebaseConfig!=='undefined') window.firebase.initializeApp(firebaseConfig); } var _dbd=window.firebase.database(); _dbd.ref('pro_vibes/feed/'+_midForDel).remove(); _dbd.ref('pro_vibes/post_metas/'+slug+'/'+_midForDel).remove(); _dbd.ref('pro_vibes/posts/'+slug+'/'+_midForDel).remove(); _dbd.ref('pro_vibes/home_text_posts/'+slug+'/'+_midForDel).remove(); }catch(e){} } else { fetch(_base+'/pro_vibes/feed/'+_midForDel+'.json',{method:'DELETE'}).catch(function(){}); fetch(_base+'/pro_vibes/post_metas/'+slug+'/'+_midForDel+'.json',{method:'DELETE'}).catch(function(){}); fetch(_base+'/pro_vibes/posts/'+slug+'/'+_midForDel+'.json',{method:'DELETE'}).catch(function(){}); fetch(_base+'/pro_vibes/home_text_posts/'+slug+'/'+_midForDel+'.json',{method:'DELETE'}).catch(function(){}); } }catch(e){} } var _dlForCloud=[]; try{ _dlForCloud=JSON.parse(localStorage.getItem('pv_deleted_posts__'+slug)||'[]'); if(!Array.isArray(_dlForCloud)) _dlForCloud=[]; }catch(e){} fetch(_base+'/pro_vibes/deleted_posts/'+slug+'.json',{method:'PUT', body:JSON.stringify({owner:owner, slug:slug, posts:_dlForCloud, updatedAt:Date.now()})}).catch(function(){}); var _pidCloud=''; try{ if(typeof pvPostIdFor==='function') _pidCloud=pvPostIdFor(imgUrl, owner); }catch(e){} if(_pidCloud){ fetch(_base+'/pro_vibes/post_stats/'+_pidCloud+'.json',{method:'DELETE'}).catch(function(){}); } } }catch(e){}
 /* Remove the media blob from IndexedDB too - no local copy left to come back */
 try{ var _midDel=''; try{ if(_metaForDel&&_metaForDel.mediaId) _midDel=_metaForDel.mediaId; else _midDel=String(imgUrl||'').replace('idb://',''); }catch(e){} if(_midDel&&_midDel.indexOf('http')!==0&&_midDel.indexOf('data:')!==0){ try{ var _req=indexedDB.open('pv-media-db',1); _req.onsuccess=function(){ try{ var _db=_req.result; var _tx=_db.transaction(['media'],'readwrite'); _tx.objectStore('media').delete(_midDel); }catch(e){} }; }catch(e){} } }catch(e){}
 try{if(typeof pvClosePostDetail==='function'){var _pi=document.getElementById('pv-posts-img');if(_pi&&_pi.getAttribute('src')===imgUrl)pvClosePostDetail();}}catch(e){}
@@ -14003,8 +14045,7 @@ try{
             if(homeTextCloud.indexOf(en.cloudUrl) === -1) homeTextCloud.push(en.cloudUrl);
           } else {
             if(posts.indexOf(en.pointer) === -1) posts.push(en.pointer);
-            /* BLANK FIX: never push idb:// to Firebase - other phone go see blank. Only push real cloudUrl (data:/http). Big video stays local only, poster/caption still shows via meta if available. */
-            if(en.cloudUrl && String(en.cloudUrl).indexOf('idb://')!==0 && firebasePosts.indexOf(en.cloudUrl) === -1) firebasePosts.push(en.cloudUrl);
+            if(firebasePosts.indexOf(en.cloudUrl) === -1) firebasePosts.push(en.cloudUrl);
           }
           var meta = {caption:(en.item.type==='text'?'':caption), text:(en.item.type==='text'?caption:''), tags:state.tags.slice(), audience:'public', ts:Date.now(), type:en.item.type, bgId:(en.item.type==='text' && en.bgId!==undefined ? en.bgId : (en.bgId!==undefined ? en.bgId : undefined)), originalSize:en.item.originalSize || 0, compressedSize:en.item.compressedSize || 0, mediaId:en.mediaId, localPointer:en.pointer, cloudUrl:en.cloudUrl};
           try{ if(en.item.type==='text' && en.bgId!==undefined && window.pvSaveLastTextColor) window.pvSaveLastTextColor(me, en.bgId); }catch(e){}
@@ -14034,23 +14075,41 @@ try{
       }catch(e){ state.posting = false; updatePostBtn(); setProgress(null); toast('Could not post — try again'); }
     }).catch(function(){ state.posting = false; updatePostBtn(); setProgress(null); toast('Could not post — try again'); });
     function finishSave(posts, metas, firebasePosts, entries){
-      /* PUSH GUARANTEE - moment you tap Post, e must go to everyone. Old code: if offline at that second, e do NOTHING, post stay local forever, no retry. Now: always try PUT, save pending copy, retry on online, always dispatch push. */
       try{
-        var base = getBase();
-        if(base){
-          var payload = {owner:me, slug:s, posts:firebasePosts, updatedAt:Date.now()};
-          var _pendKey='pv_pending_push__'+s;
-          try{ localStorage.setItem(_pendKey, JSON.stringify({payload:payload, metas:metas, at:Date.now()})); }catch(e){}
-          var _doPut=function(){
-            fetch(base + '/pro_vibes/posts/' + s + '.json', {method:'PUT', body:JSON.stringify(payload)}).then(function(r){ if(r&&r.ok){ try{ localStorage.removeItem(_pendKey); }catch(e){} } }).catch(function(){});
-            fetch(base + '/pro_vibes/post_metas/' + s + '.json', {method:'PUT', body:JSON.stringify(metas)}).catch(function(){});
-            try{ var _htc=[]; try{ _htc=JSON.parse(localStorage.getItem('pv_home_text_cloud__' + s) || '[]'); if(!Array.isArray(_htc)) _htc=[]; }catch(e){ _htc=[]; } if(_htc.length) fetch(base + '/pro_vibes/home_text_posts/' + s + '.json', {method:'PUT', body:JSON.stringify({owner:me, slug:s, posts:_htc, updatedAt:Date.now()})}).catch(function(){}); }catch(e){}
-            fetch(base + '/pro_vibes/feed_push/' + s + '.json', {method:'PUT', body:JSON.stringify({owner:me, slug:s, at:Date.now()})}).catch(function(){});
+        // HOME PUSH - ROOT FIX (not a patch): one post = one child, via Firebase SDK WebSocket - SAME as messages.
+        // DELETED CAUSE: PUT whole posts[] / whole metas{} / whole home_text_posts[].
+        // That was last-write-wins: if 2 phones posted, the slower PUT overwrote the faster one, and the
+        // fire-and-forget fetch had no offline queue / no retry, so the post never reached Firebase.
+        // Photos, videos AND text posts all go through this same path - all are public.
+        try{
+          var _pvWriteOne = function(path, value){
+            try{
+              if(window.firebase && window.firebase.database){
+                try{
+                  if(!window.firebase.apps || !window.firebase.apps.length){ if(typeof firebaseConfig!=='undefined') window.firebase.initializeApp(firebaseConfig); }
+                  window.firebase.database().ref(path).set(value);
+                  return;
+                }catch(e){}
+              }
+            }catch(e){}
+            try{ var _b=(typeof getBase==='function'?getBase():''); if(_b && navigator.onLine) fetch(_b+'/'+path+'.json',{method:'PUT', body:JSON.stringify(value)}).catch(function(){}); }catch(e){}
           };
-          try{ _doPut(); }catch(e){}
-          try{ if(!window._pvPendingPushBound){ window._pvPendingPushBound=true; window.addEventListener('online', function(){ try{ var _raw=localStorage.getItem(_pendKey); if(!_raw) return; var _o=JSON.parse(_raw); if(!_o||!_o.payload) return; var _b=getBase(); if(!_b) return; fetch(_b + '/pro_vibes/posts/' + s + '.json', {method:'PUT', body:JSON.stringify(_o.payload)}).then(function(r){ if(r&&r.ok){ try{ localStorage.removeItem(_pendKey); }catch(e){} } }).catch(function(){}); fetch(_b + '/pro_vibes/post_metas/' + s + '.json', {method:'PUT', body:JSON.stringify(_o.metas||metas)}).catch(function(){}); }catch(e){} }); } }catch(e){}
-        }
-        try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ document.dispatchEvent(new CustomEvent('pv-post-saved')); }catch(e){} try{ if(window.pvFbPushPostToEveryone) window.pvFbPushPostToEveryone(); }catch(e){}
+          entries.forEach(function(en){
+            try{
+              var _m = metas[en.mediaId] || {};
+              var _isText = (en.item && en.item.type==='text') || _m.type==='text';
+              var _feedPost = {owner:me, slug:s, mediaId:en.mediaId, type:_isText?'text':(en.item?en.item.type:(_m.type||'photo')), caption:_isText?'':caption, text:_isText?caption:'', tags:(state.tags||[]).slice(), audience:'public', ts:_m.ts||Date.now(), cloudUrl:en.cloudUrl, localPointer:en.pointer, bgId:(_m.bgId!==undefined?_m.bgId:undefined)};
+              // 1) Flat feed - ONE place Home listens to. Server pushes this child to everyone in ms.
+              _pvWriteOne('pro_vibes/feed/'+en.mediaId, _feedPost);
+              // 2) Per-post meta - NOT whole metas object.
+              _pvWriteOne('pro_vibes/post_metas/'+s+'/'+en.mediaId, _m);
+              // 3) Per-post content - NOT whole array. Text -> home_text_posts, photo/video -> posts.
+              if(_isText) _pvWriteOne('pro_vibes/home_text_posts/'+s+'/'+en.mediaId, _feedPost);
+              else _pvWriteOne('pro_vibes/posts/'+s+'/'+en.mediaId, _feedPost);
+            }catch(e){}
+          });
+        }catch(e){}
+        try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ document.dispatchEvent(new CustomEvent('pv-post-saved')); }catch(e){}
       }catch(e){}
       try{
         state.tags.forEach(function(t){
@@ -14822,9 +14881,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       else if(item.kind==='profile') typeBoost=7;
       else if(item.kind==='text') typeBoost=5;
       var freshMine=0; /* All na public, no extra for own post - stranger, following, own, all equal */
-      /* FRESH BOOST: post wey just post (<10 mins) must dey top, no matter old likes. Old code: old post with 10 likes = 101, new post = 83, so new post dey hide below See More. Now: <10 mins +60, <60 mins +30, so just-posted post dey top for everyone. */
-      var freshBoost=0; try{ if(ageH<0.17) freshBoost=60; else if(ageH<1) freshBoost=30; }catch(e){}
-      var score=(recency*0.45)+(eng*0.35)+(rel*1.0)+typeBoost+freshMine+freshBoost;
+      var score=(recency*0.45)+(eng*0.35)+(rel*1.0)+typeBoost+freshMine;
       return score;
     }catch(e){ return 0; }
   }
@@ -14864,8 +14921,6 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     var list=[]; var seen={}; var seq=0;
     function push(owner, u, forcedKind){
       if(!u) return; u=String(u); var s=slug(owner); if(!s) return;
-      /* BLANK FIX: idb:// lives only inside poster phone IndexedDB. If this phone is NOT the poster and meta cloudUrl is also idb/missing, this post would render blank/black on this phone. Skip it - don't show blank card. Poster phone still sees it because owner==me. */
-      try{ if(u.indexOf('idb://')===0){ var _me2=getMe(); var _isMine2=_me2 && String(owner||'').trim().toLowerCase()===String(_me2||'').trim().toLowerCase(); if(!_isMine2){ var _metaTmp=null; try{ _metaTmp=getMeta(u, owner); }catch(e){} var _cuTmp=_metaTmp&&_metaTmp.cloudUrl?String(_metaTmp.cloudUrl):''; if(!_cuTmp || _cuTmp.indexOf('idb://')===0){ return; } } } }catch(e){}
       var del=readJSON('pv_deleted_posts__'+s, []); if(del.indexOf(u)!==-1) return;
       var meta=getMeta(u, owner);
       /* PUBLIC: every Home post na public, like Facebook. No private / friends-only post dey hide for Home. Force audience to public. */
@@ -15038,7 +15093,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       // Facebook feed: thumbnail + big Play button, tap Play to play with native controls (progress, volume, fullscreen). No loop, stops at end. Tap video = play/pause.
       var vid=document.createElement('video'); vid.muted=false; vid.playsInline=true; vid.preload='metadata'; vid.controls=true; vid.disablePictureInPicture=false; vid.loop=false; vid.removeAttribute('muted'); vid.removeAttribute('autoplay'); vid.setAttribute('controls','');
       vid.dataset.pvSrc=url; vid.dataset.pvLoaded='';
-      vid.addEventListener('error', function(){ try{ var _m2=item.meta||getMeta(item.u, item.owner); var _fb=_m2&&_m2.cloudUrl?String(_m2.cloudUrl):''; if(_fb && _fb.indexOf('idb://')!==0 && vid.src!==_fb){ vid.dataset.pvLoaded='1'; vid.src=_fb; } else { /* BLANK FIX: no playable source on this phone - hide black box, keep caption/header so card no be blank */ try{ vid.style.display='none'; }catch(e){} } }catch(_e){} });
+      vid.addEventListener('error', function(){ try{ var _m2=item.meta||getMeta(item.u, item.owner); var _fb=_m2&&_m2.cloudUrl?String(_m2.cloudUrl):''; if(_fb && _fb.indexOf('idb://')!==0 && _fb.indexOf('data:video')!==0 && vid.src!==_fb){ vid.dataset.pvLoaded='1'; vid.src=_fb; } }catch(_e){} });
       media.appendChild(vid);
       var play=document.createElement('div'); play.className='pv-home-play'; var ps=document.createElement('span'); ps.textContent='\u25B6'; play.appendChild(ps); media.appendChild(play);
       vid.addEventListener('play', function(){ try{ play.style.display='none'; }catch(_e){} });
@@ -15307,159 +15362,171 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   function pvFbShowNewPill(n){ try{ _pvFbPendingNew+=n; var pill=document.getElementById('pv-fb-new-pill'); if(!pill){ try{ if(typeof pvFbEnsurePtr==='function') pvFbEnsurePtr(); pill=document.getElementById('pv-fb-new-pill'); }catch(e){} } if(!pill) return; pill.textContent=_pvFbPendingNew+(_pvFbPendingNew===1?' new post':' new posts'); pill.classList.add('pv-show'); }catch(e){} }
   function pvFbClearNewPill(){ try{ _pvFbPendingNew=0; var pill=document.getElementById('pv-fb-new-pill'); if(pill) pill.classList.remove('pv-show'); }catch(e){} }
   var _pvFbPendingSync=false;
-  function pvFbStartRealtime(){ try{ if(_pvFbRealtimeStarted) return; if(typeof EventSource==='undefined') return; _pvFbRealtimeStarted=true; var es=null; try{ es=new EventSource(BASE+'/pro_vibes.json'); }catch(e){ _pvFbRealtimeStarted=false; return; } window._pvFbEventSource=es; function _pvFbOnPush(){ try{ if(typeof navigator!=='undefined' && navigator.onLine===false) return; syncAllHomeFromFirebase(); }catch(e){} } es.addEventListener('put', _pvFbOnPush); es.addEventListener('patch', _pvFbOnPush); es.onmessage=_pvFbOnPush; es.onerror=function(){ try{ es.close(); }catch(e){} _pvFbRealtimeStarted=false; setTimeout(function(){ try{ pvFbStartRealtime(); }catch(e){} }, 2000); };
-    /* FIREBASE VERY ACTIVE: second channel only for feed_push - tiny signal, fires on EVERY post. Even if main channel miss, this one go catch am. */
-    try{ if(!window._pvFbFeedPushES){ var es2=new EventSource(BASE+'/pro_vibes/feed_push.json'); window._pvFbFeedPushES=es2; es2.addEventListener('put', _pvFbOnPush); es2.addEventListener('patch', _pvFbOnPush); es2.onmessage=_pvFbOnPush; es2.onerror=function(){ try{ es2.close(); }catch(e){} window._pvFbFeedPushES=null; setTimeout(function(){ try{ pvFbStartRealtime(); }catch(e){} }, 2000); }; } }catch(e){}
-  }catch(e){} }
-  /* HOME PUBLIC - CONNECTED TO FIREBASE CLOUD - 29 Nov 2026 - User: every Home post na public, must show for others even on another phone.
-     How e dey work:
-     - PUSH already dey work: when you post, composer PUTs to /pro_vibes/posts/<slug>, /pro_vibes/post_metas/<slug>, /pro_vibes/home_text_posts/<slug>.
-     - FETCH na wetin dem delete before. This function fetch ALL users from Firebase and merge into localStorage, so Home collect() go see everybody.
-     - NEVER delete local posts. Only add cloud posts wey no dey local yet. Deleted posts (tombstone) are skipped, so deleted post no go come back.
-     - ALL uploaded profile pictures show in Home, like Facebook. Old and new profile pics each show as Updated their Profile, and also stay in Profile grid.
-     - Likes / comments / views still sync via /pro_vibes/post_stats + /pro_vibes/post_views (already in this file). */
-  /* FACEBOOK PUSH - NOT POLL - 29 Nov 2026 - How Facebook dey push post:
-     Facebook no dey poll every 30s to ask 'new post dey?'. Server dey PUSH new post to your phone instantly.
-     Here: EventSource (pvFbStartRealtime) na the push - Firebase server push new post, Home dey sync at once.
-     Poll na only fallback if EventSource fail. When YOU post, we no wait for poll: we dispatch 'pv-post-pushed',
-     Home dey render at once from cache + sync from Firebase, so your post dey show for everybody Home instantly.
-     Every post na public: audience='public', no follow gate, no login gate. Only delete dey remove am. */
-  try{ document.addEventListener('pv-post-pushed', function(){ try{ queueRender(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} }); }catch(e){}
-  try{ window.addEventListener('storage', function(ev){ try{ if(ev && ev.key && (ev.key.indexOf('pro_vibes_user_posts__')===0 || ev.key.indexOf('pv_post_metas__')===0)) queueRender(); }catch(e){} }); }catch(e){}
-  window.pvFbPushPostToEveryone=function(){ try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ queueRender(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} };
-
-  function syncAllHomeFromFirebase(){
-    if(fetching){ _pvFbPendingSync=true; return Promise.resolve(); } /* PUSH FIX: no drop - queue it, run after current fetch */
-    if(typeof navigator!=='undefined' && navigator.onLine===false) return Promise.resolve();
-    fetching=true;
-    var _pvFbBeforeKeys={}; try{ collect().forEach(function(it){ _pvFbBeforeKeys[postId(it.u, it.owner)]=1; }); }catch(e){}
-    var _pvFbWasFirstSync=_pvHomeFirstSyncDone;
-    return Promise.all([
-      fetchJSON(BASE+'/pro_vibes/posts.json'),
-      fetchJSON(BASE+'/pro_vibes/home_text_posts.json'),
-      fetchJSON(BASE+'/pro_vibes/post_metas.json'),
-      fetchJSON(BASE+'/pro_vibes/avatars.json'),
-      fetchJSON(BASE+'/pro_vibes/avatar_history.json')
-    ]).then(function(results){
-      try{
-        var allPosts=results[0]||{};
-        var allText=results[1]||{};
-        var allMetas=results[2]||{};
-        var allAvatars=results[3]||{};
-        var allHist=results[4]||{};
-        /* ALL Updated Profile - merge history from cloud, never keep only one */
-        try{ Object.keys(allHist).forEach(function(_slg){ try{ var _entry=allHist[_slg]; var _arr=[]; if(Array.isArray(_entry)) _arr=_entry; else if(_entry&&Array.isArray(_entry.history)) _arr=_entry.history; if(!_arr.length) return; var _localH=[]; try{ _localH=JSON.parse(localStorage.getItem('pv_avatar_history__'+_slg)||'[]'); if(!Array.isArray(_localH)) _localH=[]; }catch(e){ _localH=[]; } var _changedH=false; _arr.forEach(function(_hh){ var _uu=typeof _hh==='string'?_hh:(_hh&&_hh.u?_hh.u:''); var _tt=typeof _hh==='object'&&_hh?Number(_hh.ts)||0:0; if(!_uu) return; var _found=false; _localH.forEach(function(_lh){ var _lu=typeof _lh==='string'?_lh:(_lh&&_lh.u?_lh.u:''); if(_lu===_uu) _found=true; }); if(!_found){ _localH.push({u:_uu, ts:_tt||Date.now()}); _changedH=true; } }); if(_changedH){ try{ localStorage.setItem('pv_avatar_history__'+_slg, JSON.stringify(_localH)); }catch(e){} } var _datesH={}; try{ _datesH=JSON.parse(localStorage.getItem('pv_profile_post_dates__'+_slg)||'{}'); }catch(e){ _datesH={}; } _localH.forEach(function(_lh2){ var _u2=typeof _lh2==='string'?_lh2:(_lh2&&_lh2.u?_lh2.u:''); if(!_u2) return; var _pidH=''; try{ _pidH=postId(_u2, _slg); }catch(e){} if(_pidH && !_datesH[_pidH]) _datesH[_pidH]={u:_u2, ts:(typeof _lh2==='object'&&_lh2?Number(_lh2.ts)||Date.now():Date.now())}; }); try{ localStorage.setItem('pv_profile_post_dates__'+_slg, JSON.stringify(_datesH)); }catch(e){} }catch(e){} }); }catch(e){}
-        /* 0) Avatars - fill only, never overwrite newer local avatar */
+  /* HOME PUSH - ROOT FIX (not a patch): same transport as messages.
+     DELETED CAUSES:
+     1) EventSource to BASE + '/pro_vibes.json' - re-downloaded the WHOLE DB (all users' base64 photos/videos)
+        on every connect / reconnect, then stalled.
+     2) syncAllHomeFromFirebase() fetched 5 whole nodes (posts + home_text_posts + post_metas + avatars +
+        avatar_history) every 5 seconds - megabytes every poll, phone never finished, sync never landed.
+     3) Receiver stored the full data: URL (base64) in localStorage. localStorage is ~5MB. After 3-5 posts
+        setItem threw QuotaExceeded (swallowed by catch), so the post never landed locally - that is why
+        e dey for only sender. Sender stores only idb:// pointer (tiny) + blob in IndexedDB.
+     NEW: Firebase SDK WebSocket, ONE listener on pro_vibes/feed, child_added = ONE post delta.
+     Receiver converts that ONE data: URL to Blob -> IndexedDB, and stores ONLY idb:// pointer + tiny meta
+     in localStorage. No full download, no quota blow, no 5s poll. Photos, videos AND text posts all
+     come through this same feed, all public. */
+  function pvFbGetDB(){ try{ if(!window.firebase || !window.firebase.database) return null; if(!window.firebase.apps || !window.firebase.apps.length){ if(typeof firebaseConfig==='undefined') return null; window.firebase.initializeApp(firebaseConfig); } return window.firebase.database(); }catch(e){ return null; } }
+  function pvFbHashStr(str){ try{ var h=5381; for(var i=0;i<str.length;i++){ h=((h*33)+str.charCodeAt(i))>>>0; } return h.toString(36); }catch(e){ return String(Date.now()); } }
+  function pvFbDataUrlToBlob(u){ try{ if(!u || String(u).indexOf('data:')!==0) return null; var parts=String(u).split(','); var mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg'; var raw=parts.slice(1).join(','); var bin=atob(raw); var bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new Blob([bytes], {type:mime}); }catch(e){ return null; } }
+  function pvFbPutBlob(id, blob){ return new Promise(function(res){ try{ var req=indexedDB.open('pv-media-db',1); req.onupgradeneeded=function(){ try{ if(!req.result.objectStoreNames.contains('media')) req.result.createObjectStore('media',{keyPath:'id'}); }catch(e){} }; req.onsuccess=function(){ try{ var db=req.result; var tx=db.transaction(['media'],'readwrite'); var pr=tx.objectStore('media').put({id:id, blob:blob, ts:Date.now()}); pr.onsuccess=function(){ res(true); }; pr.onerror=function(){ res(false); }; }catch(e){ res(false); } }; req.onerror=function(){ res(false); }; }catch(e){ res(false); } }); }
+  function pvFbSaveIncomingPost(p){
+    // Returns Promise<boolean> - true if this phone newly stored it.
+    try{
+      if(!p || !p.owner || !p.mediaId) return Promise.resolve(false);
+      var _slg=slug(p.owner);
+      var _mid=String(p.mediaId);
+      var _cloud=String(p.cloudUrl||p.localPointer||'');
+      if(!_cloud) return Promise.resolve(false);
+      // Big video local-only: cloudUrl is idb:// pointer from sender's phone - receiver has no such blob. Skip, don't show blank card.
+      if(_cloud.indexOf('idb://')===0) return Promise.resolve(false);
+      if(_cloud.indexOf('data:')!==0) return Promise.resolve(false);
+      // Tombstone: deleted post must never come back.
+      try{ var _del=readJSON('pv_deleted_posts__'+_slg, []); if(Array.isArray(_del) && (_del.indexOf(_cloud)!==-1 || _del.indexOf('idb://'+_mid)!==-1 || _del.indexOf(p.localPointer||'')!==-1)) return Promise.resolve(false); }catch(e){}
+      // Dedup: already have this mediaId?
+      try{ var _m0=readJSON('pv_post_metas__'+_slg, {}); if(_m0 && _m0[_mid]) return Promise.resolve(false); }catch(e){}
+      var _pointer='idb://'+_mid;
+      try{ var _posts0=readJSON('pro_vibes_user_posts__'+_slg, []); if(Array.isArray(_posts0) && _posts0.indexOf(_pointer)!==-1) return Promise.resolve(false); }catch(e){}
+      try{ var _txt0=readJSON('pv_home_text_posts__'+_slg, []); if(Array.isArray(_txt0) && _txt0.indexOf(_pointer)!==-1) return Promise.resolve(false); }catch(e){}
+      var _type=String(p.type||'photo');
+      var _blob=pvFbDataUrlToBlob(_cloud);
+      if(!_blob) return Promise.resolve(false);
+      return pvFbPutBlob(_mid, _blob).then(function(){
         try{
-          Object.keys(allAvatars).forEach(function(slg){
-            try{
-              var av=allAvatars[slg];
-              var url=av&&av.avatar?String(av.avatar):(typeof av==='string'?av:'');
-              var at=av&&av.at?Number(av.at)||0:0;
-              if(!url) return;
-              var localAt=0; try{ localAt=parseInt(localStorage.getItem('pv_avatar_at__'+slg)||'0',10)||0; }catch(e){}
-              if(at && at<localAt) return;
-              var cur=''; try{ cur=localStorage.getItem('pro_vibes_avatar__for_'+slg)||''; }catch(e){}
-              if(cur!==url){ try{ localStorage.setItem('pro_vibes_avatar__for_'+slg, url); }catch(e){} try{ localStorage.setItem('pv_avatar_at__'+slg, String(at||Date.now())); }catch(e){} }
-              /* ALL Updated Profile - avatar from cloud goes to history too, not just posts */
-              try{ var _histAv=[]; try{ _histAv=JSON.parse(localStorage.getItem('pv_avatar_history__'+slg)||'[]'); if(!Array.isArray(_histAv)) _histAv=[]; }catch(e){ _histAv=[]; } var _fAv=false; _histAv.forEach(function(_hh){ var _uu=typeof _hh==='string'?_hh:(_hh&&_hh.u?_hh.u:''); if(_uu===url) _fAv=true; }); if(!_fAv){ _histAv.push({u:url, ts:at||Date.now()}); try{ localStorage.setItem('pv_avatar_history__'+slg, JSON.stringify(_histAv)); }catch(e){} } }catch(e){}
-              /* FIX - avatar from cloud must also be a Home post, else Home stays blank on new phone/file */
-              try{ var _postsAv=readJSON('pro_vibes_user_posts__'+slg, []); if(!Array.isArray(_postsAv)) _postsAv=[]; if(_postsAv.indexOf(url)===-1){ _postsAv.push(url); try{ localStorage.setItem('pro_vibes_user_posts__'+slg, JSON.stringify(_postsAv)); }catch(e){} } }catch(e){}
-              try{ var _pdAv={}; try{ _pdAv=readJSON('pv_profile_post_dates__'+slg, {}); }catch(e){ _pdAv={}; } var _pidAv=postId(url, slg); if(!_pdAv[_pidAv]){ _pdAv[_pidAv]={u:url, ts:at||Date.now()}; try{ localStorage.setItem('pv_profile_post_dates__'+slg, JSON.stringify(_pdAv)); }catch(e){} } }catch(e){}
-            }catch(e){}
-          });
+          var _metas=readJSON('pv_post_metas__'+_slg, {}); if(!_metas||typeof _metas!=='object') _metas={};
+          // Store ONLY pointer in localStorage - NEVER the full data: URL. This is what keeps quota safe.
+          _metas[_mid]={caption:p.caption||'', text:p.text||'', tags:Array.isArray(p.tags)?p.tags.slice():[], audience:'public', ts:Number(p.ts)||Date.now(), type:_type, bgId:p.bgId, mediaId:_mid, localPointer:_pointer, cloudUrl:_pointer};
+          try{ localStorage.setItem('pv_post_metas__'+_slg, JSON.stringify(_metas)); }catch(e){}
         }catch(e){}
-        /* 1) Metas FIRST - so dedup by mediaId works when we add posts */
         try{
-          Object.keys(allMetas).forEach(function(slg){
-            try{
-              var cloudMetas=allMetas[slg];
-              if(!cloudMetas||typeof cloudMetas!=='object') return;
-              var localMetas=readJSON('pv_post_metas__'+slg, {});
-              if(!localMetas||typeof localMetas!=='object') localMetas={};
-              var changed=false;
-              Object.keys(cloudMetas).forEach(function(mk){ if(!localMetas[mk]){ localMetas[mk]=cloudMetas[mk]; changed=true; } });
-              if(changed){ try{ localStorage.setItem('pv_post_metas__'+slg, JSON.stringify(localMetas)); }catch(e){} }
-            }catch(e){}
-          });
+          if(_type==='text'){ var _lt=readJSON('pv_home_text_posts__'+_slg, []); if(!Array.isArray(_lt)) _lt=[]; if(_lt.indexOf(_pointer)===-1){ _lt.push(_pointer); try{ localStorage.setItem('pv_home_text_posts__'+_slg, JSON.stringify(_lt)); }catch(e){} } }
+          else { var _lp=readJSON('pro_vibes_user_posts__'+_slg, []); if(!Array.isArray(_lp)) _lp=[]; if(_lp.indexOf(_pointer)===-1){ _lp.push(_pointer); try{ localStorage.setItem('pro_vibes_user_posts__'+_slg, JSON.stringify(_lp)); }catch(e){} } }
         }catch(e){}
-        /* 2) Photo / Video posts - PUBLIC */
-        try{
-          Object.keys(allPosts).forEach(function(slg){
-            try{
-              var entry=allPosts[slg];
-              var arr=[];
-              if(Array.isArray(entry)) arr=entry;
-              else if(entry&&Array.isArray(entry.posts)) arr=entry.posts;
-              else if(entry&&typeof entry==='object'){ Object.keys(entry).forEach(function(k){ if(k!=='owner'&&k!=='slug'&&k!=='updatedAt'&&entry[k]) arr.push(entry[k]); }); }
-              if(!arr.length) return;
-              var del=[]; try{ del=readJSON('pv_deleted_posts__'+slg, []); if(!Array.isArray(del)) del=[]; }catch(e){ del=[]; }
-              var local=readJSON('pro_vibes_user_posts__'+slg, []);
-              if(!Array.isArray(local)) local=[];
-              var changed2=false;
-              arr.forEach(function(u){
-                var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:''));
-                if(!url) return;
-                if(del.indexOf(url)!==-1) return;
-                /* BLANK FIX: cloud posts array may contain idb:// pointer from poster. On this phone that blob no dey, so it would be blank. If meta for this post has real cloudUrl (data: / http), use cloudUrl instead. If no real cloudUrl, skip - don't import blank. */
-                if(url.indexOf('idb://')===0){
-                  try{
-                    var _cms=allMetas[slg]||{};
-                    var _real='';
-                    Object.keys(_cms).forEach(function(_mk){ try{ var _mm=_cms[_mk]; if(_mm && (_mm.localPointer===url || _mm.mediaId && url.indexOf(_mm.mediaId)!==-1)){ var _c=String(_mm.cloudUrl||''); if(_c && _c.indexOf('idb://')!==0) _real=_c; } }catch(e){} });
-                    if(_real){ url=_real; }
-                    else { return; }
-                  }catch(e){ return; }
-                }
-                if(local.indexOf(url)===-1){ local.push(url); changed2=true; }
-              });
-              if(changed2){ try{ localStorage.setItem('pro_vibes_user_posts__'+slg, JSON.stringify(local)); }catch(e){} }
-            }catch(e){}
-          });
-        }catch(e){}
-        /* 3) Text posts - PUBLIC */
-        try{
-          Object.keys(allText).forEach(function(slg){
-            try{
-              var entry2=allText[slg];
-              var arr2=[];
-              if(Array.isArray(entry2)) arr2=entry2;
-              else if(entry2&&Array.isArray(entry2.posts)) arr2=entry2.posts;
-              if(!arr2.length) return;
-              var del2=[]; try{ del2=readJSON('pv_deleted_posts__'+slg, []); if(!Array.isArray(del2)) del2=[]; }catch(e){ del2=[]; }
-              var localT=readJSON('pv_home_text_posts__'+slg, []);
-              if(!Array.isArray(localT)) localT=[];
-              var localC=readJSON('pv_home_text_cloud__'+slg, []);
-              if(!Array.isArray(localC)) localC=[];
-              var changed3=false;
-              arr2.forEach(function(u){
-                var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:''));
-                if(!url) return;
-                if(del2.indexOf(url)!==-1) return;
-                if(localT.indexOf(url)===-1){ localT.push(url); changed3=true; }
-                if(localC.indexOf(url)===-1){ localC.push(url); }
-              });
-              if(changed3){
-                try{ localStorage.setItem('pv_home_text_posts__'+slg, JSON.stringify(localT)); }catch(e){}
-                try{ localStorage.setItem('pv_home_text_cloud__'+slg, JSON.stringify(localC)); }catch(e){}
-              }
-            }catch(e){}
-          });
-        }catch(e){}
-      }catch(e){}
-      fetching=false;
-      if(_pvFbPendingSync){ _pvFbPendingSync=false; setTimeout(function(){ try{ syncAllHomeFromFirebase(); }catch(e){} }, 50); }
-      var _pvFbIsFirst=!_pvFbWasFirstSync;
-      _pvHomeFirstSyncDone=true;
-      try{ pvFbHideSkeleton(); }catch(e){}
-      var _pvFbNewCount=0; try{ collect().forEach(function(it){ var kk=postId(it.u, it.owner); if(!_pvFbBeforeKeys[kk]) _pvFbNewCount++; }); }catch(e){}
-      /* PUSH INSTANT: new post must show at once, even if user dey scroll down. Old code: if scrolled, e no render, only show pill, so user think post no come. Now: always render, pill is extra. */
-      try{ queueRender(); }catch(e){}
-      if(!_pvFbIsFirst && _pvFbNewCount>0){
-        try{ var _hs=document.getElementById('home-screen'); var _atTop=_hs ? _hs.scrollTop<120 : true; if(_atTop){ pvFbClearNewPill(); } else { pvFbShowNewPill(_pvFbNewCount); } }catch(e){}
+        return true;
+      });
+    }catch(e){ return Promise.resolve(false); }
+  }
+  var _pvFbFeedRef=null;
+  var _pvFbMigrating=null;
+  function pvFbStartRealtime(){
+    try{
+      if(_pvFbRealtimeStarted && _pvFbFeedRef) return;
+      var db=pvFbGetDB();
+      if(!db){
+        // SDK not ready yet (defer script) - retry shortly, no EventSource, no poll.
+        setTimeout(function(){ try{ pvFbStartRealtime(); }catch(e){} }, 2000);
+        return;
       }
-      try{ if(typeof window.PVSyncAllVisibleAvatars==='function') window.PVSyncAllVisibleAvatars(); }catch(e){}
-    }).catch(function(){ fetching=false; if(_pvFbPendingSync){ _pvFbPendingSync=false; setTimeout(function(){ try{ syncAllHomeFromFirebase(); }catch(e){} }, 100); } });
+      _pvFbRealtimeStarted=true;
+      try{ if(_pvFbFeedRef) _pvFbFeedRef.off(); }catch(e){}
+      var ref=db.ref('pro_vibes/feed').limitToLast(300);
+      _pvFbFeedRef=ref;
+      window._pvFbFeedRef=ref;
+      var _onAdd=function(snap){
+        try{
+          if(typeof navigator!=='undefined' && navigator.onLine===false) return;
+          var v=snap.val(); if(!v || typeof v!=='object') return;
+          if(!v.mediaId) v.mediaId=String(snap.key||'');
+          var _before=0; try{ _before=collect().length; }catch(e){}
+          pvFbSaveIncomingPost(v).then(function(stored){
+            try{ pvFbHideSkeleton(); }catch(e){}
+            if(!stored){ return; }
+            try{
+              var _hs=document.getElementById('home-screen'); var _atTop=_hs ? _hs.scrollTop<120 : true;
+              if(_atTop){ try{ queueRender(); }catch(e){} pvFbClearNewPill(); }
+              else { pvFbShowNewPill(1); }
+            }catch(e){ try{ queueRender(); }catch(_){} }
+          });
+        }catch(e){}
+      };
+      ref.on('child_added', _onAdd);
+      ref.on('child_changed', _onAdd);
+      ref.on('child_removed', function(snap){
+        try{
+          var _mid=String(snap.key||''); if(!_mid) return;
+          // Delete landed: remove pointer + meta for this mediaId on this phone too.
+          for(var i=0;i<localStorage.length;i++){ try{ var k=localStorage.key(i)||''; if(k.indexOf('pv_post_metas__')!==0) continue; var o=JSON.parse(localStorage.getItem(k)||'{}'); if(o && o[_mid]){ delete o[_mid]; localStorage.setItem(k, JSON.stringify(o)); } }catch(e){} }
+          for(var j=0;j<localStorage.length;j++){ try{ var k2=localStorage.key(j)||''; if(k2.indexOf('pro_vibes_user_posts__')!==0 && k2.indexOf('pv_home_text_posts__')!==0) continue; var arr=JSON.parse(localStorage.getItem(k2)||'[]'); if(!Array.isArray(arr)) continue; var f=arr.filter(function(u){ return u!=='idb://'+_mid; }); if(f.length!==arr.length) localStorage.setItem(k2, JSON.stringify(f)); }catch(e){} }
+          try{ queueRender(); }catch(e){}
+        }catch(e){}
+      });
+      // One-time legacy import for posts written before this fix (old array shape). Runs ONCE, never every 5s.
+      try{ pvFbMigrateLegacyOnce(); }catch(e){}
+    }catch(e){ _pvFbRealtimeStarted=false; }
+  }
+  function pvFbMigrateLegacyOnce(){
+    if(_pvFbMigrating) return _pvFbMigrating;
+    try{ if(localStorage.getItem('pv_home_feed_migrated_to_feed_v1')==='1') return Promise.resolve(); }catch(e){ return Promise.resolve(); }
+    _pvFbMigrating=Promise.all([fetchJSON(BASE+'/pro_vibes/post_metas.json'), fetchJSON(BASE+'/pro_vibes/posts.json'), fetchJSON(BASE+'/pro_vibes/home_text_posts.json')]).then(function(results){
+      var allMetas=results[0]||{}; var allPosts=results[1]||{}; var allText=results[2]||{};
+      var jobs=[];
+      // 1) Metas carry everything (caption/text/tags/ts/type/cloudUrl) - migrate them first.
+      Object.keys(allMetas).forEach(function(slg){
+        try{
+          var mObj=allMetas[slg]; if(!mObj||typeof mObj!=='object') return;
+          Object.keys(mObj).forEach(function(mk){
+            try{
+              var mm=mObj[mk]; if(!mm||typeof mm!=='object') return;
+              var _cloud=String(mm.cloudUrl||mm.localPointer||''); if(_cloud.indexOf('data:')!==0) return;
+              var _mid=String(mm.mediaId||mk);
+              // Skip duplicate keys for same post (composer stored 3 keys per post) - keep one per mediaId.
+              if(jobs.some(function(j){ return j.mediaId===_mid && j.owner===String(mm.owner||''); })) return;
+              jobs.push({owner:String(mm.owner||'').trim()||String(slg).replace(/_/g,' '), slug:slg, mediaId:_mid, type:mm.type||'photo', caption:mm.caption||'', text:mm.text||'', tags:mm.tags||[], ts:mm.ts||0, cloudUrl:_cloud, localPointer:mm.localPointer||_cloud, bgId:mm.bgId});
+            }catch(e){}
+          });
+        }catch(e){}
+      });
+      // 2) Posts array shape (old) - only if no meta covered that URL.
+      var _seenCloud={}; jobs.forEach(function(j){ _seenCloud[String(j.cloudUrl)]=1; });
+      function _pushLegacyArray(entry, isText){
+        try{
+          var arr=[]; if(Array.isArray(entry)) arr=entry; else if(entry&&Array.isArray(entry.posts)) arr=entry.posts; else if(entry&&typeof entry==='object'){
+            // New per-child shape: {mediaId: feedPost} - already covered by feed listener, but import if feed missed it.
+            Object.keys(entry).forEach(function(k){ if(k==='owner'||k==='slug'||k==='updatedAt') return; var v=entry[k]; if(v&&typeof v==='object'&&v.cloudUrl) jobs.push({owner:String(v.owner||entry.owner||''), slug:String(v.slug||entry.slug||''), mediaId:String(v.mediaId||k), type:v.type||(isText?'text':'photo'), caption:v.caption||'', text:v.text||'', tags:v.tags||[], ts:v.ts||0, cloudUrl:String(v.cloudUrl), localPointer:v.localPointer||v.cloudUrl, bgId:v.bgId}); });
+            return;
+          }
+          arr.forEach(function(u){
+            try{
+              var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(!url||String(url).indexOf('data:')!==0) return;
+              if(_seenCloud[String(url)]) return; _seenCloud[String(url)]=1;
+              var _owner=String(entry&&entry.owner||''); var _slg=String(entry&&entry.slug||'');
+              var _mid='pvmedia_legacy_'+pvFbHashStr(String(url).slice(0,500)+'|'+String(url).length);
+              jobs.push({owner:_owner, slug:_slg, mediaId:_mid, type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(url), localPointer:String(url)});
+            }catch(e){}
+          });
+        }catch(e){}
+      }
+      Object.keys(allPosts).forEach(function(slg){ try{ _pushLegacyArray(allPosts[slg], false); }catch(e){} });
+      Object.keys(allText).forEach(function(slg){ try{ _pushLegacyArray(allText[slg], true); }catch(e){} });
+      // Sequential - one blob at a time, so memory + IndexedDB don't blow.
+      var chain=Promise.resolve(); var _storedAny=false;
+      jobs.forEach(function(j){ chain=chain.then(function(){ return pvFbSaveIncomingPost(j).then(function(s){ if(s) _storedAny=true; }); }); });
+      return chain.then(function(){
+        try{ localStorage.setItem('pv_home_feed_migrated_to_feed_v1','1'); }catch(e){}
+        try{ pvFbHideSkeleton(); }catch(e){}
+        try{ queueRender(); }catch(e){}
+      });
+    }).catch(function(){ _pvFbMigrating=null; });
+    return _pvFbMigrating;
+  }
+  try{ document.addEventListener('pv-post-pushed', function(){ try{ queueRender(); }catch(e){} try{ pvFbStartRealtime(); }catch(e){} }); }catch(e){}
+  try{ window.addEventListener('storage', function(ev){ try{ if(ev && ev.key && (ev.key.indexOf('pro_vibes_user_posts__')===0 || ev.key.indexOf('pv_post_metas__')===0)) queueRender(); }catch(e){} }); }catch(e){}
+  window.pvFbPushPostToEveryone=function(){ try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ queueRender(); }catch(e){} try{ pvFbStartRealtime(); }catch(e){} };
+  function syncAllHomeFromFirebase(){
+    // KEPT NAME for callers, NEW MEANING: ensure SDK listener is on + run legacy import ONCE.
+    // No more full-fetch every call, no more 5s poll. Push does the work.
+    try{ pvFbStartRealtime(); }catch(e){}
+    try{ pvFbMigrateLegacyOnce(); }catch(e){}
+    return Promise.resolve();
   }
   function syncOwner(owner){ return syncAllHomeFromFirebase(); }
   /* FACEBOOK INSTANT - Pull-to-refresh calls the NEW sync only. Old pull-refresh code removed. */
@@ -15480,14 +15547,12 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       try{ pvFbStartRealtime(); }catch(e){}
       try{ if(!_pvHomeFirstSyncDone) pvFbShowSkeleton(); }catch(e){}
       document.addEventListener('provibes:entered', function(){ try{ queueRender(); }catch(e){} try{ pvFbStartRealtime(); }catch(e){} try{ syncAllHomeFromFirebase(); }catch(e){} });
-      document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden) syncAllHomeFromFirebase(); }catch(e){} });
+      document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && homeVisible() && !detailVisible()) syncAllHomeFromFirebase(); }catch(e){} });
       window.addEventListener('online', function(){ try{ syncAllHomeFromFirebase(); }catch(e){} });
-      window.addEventListener('focus', function(){ try{ syncAllHomeFromFirebase(); }catch(e){} });
-      /* FIREBASE VERY ACTIVE IN HOME: any touch on Home = check Firebase at once, no wait for 5s poll */
-      try{ var _hsTouch=document.getElementById('home-screen'); if(_hsTouch && !_hsTouch.dataset.pvFbActiveTouch){ _hsTouch.dataset.pvFbActiveTouch='1'; _hsTouch.addEventListener('touchstart', function(){ try{ syncAllHomeFromFirebase(); }catch(e){} }, {passive:true}); } }catch(e){}
       document.addEventListener('click', function(e){ try{ var pill=e.target&&e.target.closest?e.target.closest('#pv-fb-new-pill'):null; if(pill){ pvFbClearNewPill(); try{ _pvFbVisibleCount=Math.max(_pvFbVisibleCount, 10); queueRender(); }catch(_){} try{ var h2=document.getElementById('home-screen'); if(h2) h2.scrollTo({top:0, behavior:'smooth'}); }catch(_){} return; } if(e.target&&e.target.closest&&e.target.closest('.bottom-nav button[data-screen="home-screen"]')){ try{ queueRender(); }catch(_){} try{ syncAllHomeFromFirebase(); }catch(_){} } }catch(err){} });
       try{ var _hs2=document.getElementById('home-screen'); if(_hs2 && !_hs2.dataset.pvFbInstantScroll){ _hs2.dataset.pvFbInstantScroll='1'; _hs2.addEventListener('scroll', function(){ try{ if(detailVisible()) return; if(_hs2.scrollHeight-_hs2.scrollTop-_hs2.clientHeight<600){ _pvFbVisibleCount+=_pvFbPageSize; queueRender(); } }catch(e){} }, {passive:true}); } }catch(e){}
-      setInterval(function(){ try{ if(!document.hidden && typeof navigator!=='undefined' && navigator.onLine!==false){ if(!_pvFbRealtimeStarted) pvFbStartRealtime(); syncAllHomeFromFirebase(); } }catch(e){} }, 3000); /* FIREBASE VERY ACTIVE: 3s, even in background, Home no go sleep */
+      /* NO 5s POLL - DELETED CAUSE: poll re-downloaded whole DB every 5s. SDK push replaces it. Re-attach listener only if it dropped. */
+      setInterval(function(){ try{ if(!_pvFbRealtimeStarted) pvFbStartRealtime(); }catch(e){} }, 30000);
       try{ syncAllHomeFromFirebase(); }catch(e){}
     } }catch(e){}
     try{ var back=document.getElementById('pv-home-post-back-btn'); if(back&&!back.dataset.pvHomeBound){ back.dataset.pvHomeBound='1'; back.addEventListener('click', function(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} closePost(); }); } }catch(e){}
@@ -16816,52 +16881,8 @@ var acts = document.createElement('div');
 </script>
 
 
-<script id="pv-facebook-public-push-fix-29nov">
-/* FACEBOOK PUBLIC + PUSH - 29 Nov 2026
-   1) PUBLIC: On load, force every saved post meta audience to 'public', so no old post dey hide as private/friends-only.
-      This no dey delete anything, e only dey make am public like Facebook.
-   2) PUSH, NOT POLL: When composer saves a post, it already PUTs to Firebase. This script listens for that save
-      and immediately tells Home to re-render + sync (pvFbPushPostToEveryone), instead of waiting for poll.
-      Other phones get am via EventSource push (pvFbStartRealtime) - server push, not poll. */
-(function(){
-  try{
-    for(var i=0;i<localStorage.length;i++){
-      try{
-        var k=localStorage.key(i); if(!k || k.indexOf('pv_post_metas__')!==0) continue;
-        var obj=JSON.parse(localStorage.getItem(k)||'{}'); if(!obj||typeof obj!=='object') continue;
-        var changed=false;
-        Object.keys(obj).forEach(function(mk){ try{ if(obj[mk] && obj[mk].audience && obj[mk].audience!=='public'){ obj[mk].audience='public'; changed=true; } else if(obj[mk] && !obj[mk].audience){ obj[mk].audience='public'; changed=true; } }catch(e){} });
-        if(changed){ try{ localStorage.setItem(k, JSON.stringify(obj)); }catch(e){} }
-      }catch(e){}
-    }
-  }catch(e){}
-  try{
-    var _origSetItem=localStorage.setItem;
-    /* Do NOT override setItem globally - too risky. Instead listen for post saves via events + storage. */
-    document.addEventListener('pv-post-saved', function(){ try{ if(window.pvFbPushPostToEveryone) window.pvFbPushPostToEveryone(); else document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} });
-    /* Composer already fires provibes:entered / queueRender, this is extra push so Home no wait poll */
-    if(window.MutationObserver){
-      try{
-        var _feed=document.getElementById('pv-home-feed');
-        if(_feed){ /* no-op observer, kept for future push hook */ }
-      }catch(e){}
-    }
-  }catch(e){}
-  window.pvFbMakeAllPostsPublic=function(){
-    try{
-      for(var j=0;j<localStorage.length;j++){
-        var kk=localStorage.key(j); if(!kk||kk.indexOf('pv_post_metas__')!==0) continue;
-        var o2=JSON.parse(localStorage.getItem(kk)||'{}'); var ch2=false;
-        Object.keys(o2).forEach(function(m2){ try{ if(o2[m2]){ o2[m2].audience='public'; ch2=true; } }catch(e){} });
-        if(ch2) localStorage.setItem(kk, JSON.stringify(o2));
-      }
-      if(window.pvFbPushPostToEveryone) window.pvFbPushPostToEveryone();
-      else if(window.pvRenderHomeFeed) window.pvRenderHomeFeed();
-      return true;
-    }catch(e){ return false; }
-  };
-})();
-</script>
+<!-- DELETED: pv-facebook-public-push-fix-29nov patch script removed. It only fired a local event, it never pushed to other phones. Real push is now in composer + Home feed SDK listener above. -->
+
 </body>
 
 </html>
