@@ -150,6 +150,21 @@ button{cursor:pointer}
 .login-box{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;flex:none;margin:auto 0;justify-content:center}.login-form-middle{position:static;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:420px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;margin:0}.pv-login-footer{width:100%;max-width:420px;text-align:center;pointer-events:none;padding-top:32px;flex-shrink:0}.pv-login-footer span{color:#22c55e;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 @media (max-height:520px){#login-screen{padding-top:32px}.login-logo{margin-bottom:16px !important}.pv-login-footer{padding-top:16px}}
 .login-logo{font-size:44px;font-weight:800;letter-spacing:2px;line-height:1.1;margin:12px 0 8px;transform:none;padding-top:6px}.login-subtitle{margin:0 0 10px;color:#a0a0a0;font-size:16px;font-weight:500;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}
+.pv-accounts-list{display:flex;flex-direction:column;gap:10px;margin:2px 0 18px;width:100%}
+.pv-accounts-list.hidden{display:none !important}
+.pv-accounts-title{font-size:17px;font-weight:800;color:#fff;margin-bottom:2px}
+.pv-accounts-sub{font-size:13px;color:#a0a0a0;margin-bottom:6px}
+.pv-account-row{display:flex;align-items:center;gap:12px;width:100%;background:#121212;border:1px solid #2a2a2a;border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;color:#fff}
+.pv-account-row:active{border-color:#22c55e;background:#1a1a1a}
+.pv-account-avatar{width:48px;height:48px;min-width:48px;border-radius:50%;background:#22c55e;color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv-account-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-account-name{font-size:16px;font-weight:700;flex:1}
+.pv-account-arrow{color:#888;font-size:18px}
+.pv-back-accounts{display:block;margin:10px auto 0 auto;text-align:center;background:none;border:none;color:#22c55e;font-size:13.5px;font-weight:700;cursor:pointer;padding:6px}
+.pv-auth-toggle{display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 0 0;font-size:14px;color:#a0a0a0}
+.pv-auth-toggle-btn{background:none;border:none;color:#22c55e;font-size:14px;font-weight:800;cursor:pointer;padding:4px}
+.pv-auth-toggle-btn:active{opacity:.7}
+.pv-auth-mode-login .pv-terms-agree{display:none !important} .pv-auth-mode-signup .pv-forgot-pin{display:none !important} .pv-auth-mode-login .pv-forgot-pin{display:block !important}
 .pv-welcome-back{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0 18px}
 .pv-welcome-back.hidden{display:none !important}
 .pv-wb-avatar{width:76px;height:76px;border-radius:50%;background:#22c55e;color:#fff;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 24px rgba(34,197,94,.35);margin-bottom:10px}
@@ -167,14 +182,14 @@ button{cursor:pointer}
 #login-name:focus{border-color:#666 !important}
 .login-name-input::placeholder{color:#888}
 .login-name-input:focus{border-color:#666}
-.pv-google-btn{width:100%;background:#fff;color:#111;border:1px solid #ddd;border-radius:18px;padding:14px 18px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-sizing:border-box;margin-bottom:0;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.pv-google-btn{width:100%;background:#262626;color:#fff;border:1px solid #3a3a3a;border-radius:18px;padding:14px 18px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-sizing:border-box;margin-bottom:0;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .pv-google-btn:active{transform:scale(.98)}
 .pv-google-btn svg{flex-shrink:0}
 .pv-or-divider{display:flex;align-items:center;gap:12px;margin:2px 0 14px;color:#888;font-size:12px;font-weight:700;letter-spacing:1px}
 .pv-or-divider span{flex:1;height:1px;background:#2a2a2a}
 .pv-or-divider em{font-style:normal}
 .pv-terms-agree + .pv-or-divider{margin-top:36px}
-.pv-forgot-pin{display:block;margin:-2px auto 12px auto;text-align:center;background:none;border:none;color:#22c55e;font-size:13px;font-weight:700;cursor:pointer;padding:4px 2px}
+.pv-forgot-pin{display:block;margin:12px auto 0 auto;text-align:center;background:none;border:none;color:#22c55e;font-size:13px;font-weight:700;cursor:pointer;padding:4px 2px}
 .pv-pin-wrap{position:relative !important;width:100% !important;display:block !important}
 .pv-pin-wrap input{padding-right:54px !important}
 .pv-eye-btn{position:absolute !important;right:16px !important;top:50% !important;transform:translateY(-50%) !important;background:none !important;border:none !important;box-shadow:none !important;cursor:pointer !important;color:#9ca3af !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:6px !important;border-radius:0 !important;-webkit-tap-highlight-color:transparent;z-index:10 !important;width:auto !important;height:auto !important;min-width:0 !important}
@@ -196,7 +211,7 @@ button{cursor:pointer}
 .pv-forgot-card input::placeholder{color:#888;text-decoration:none}
 .pv-forgot-card input:not(:placeholder-shown){text-decoration:underline;text-decoration-color:#22c55e;text-decoration-thickness:2px;text-underline-offset:4px}
 .pv-forgot-card input:focus{border-color:#666}
-.pv-forgot-google-btn{width:100%;background:#fff;color:#111;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin-bottom:10px}
+.pv-forgot-google-btn{width:100%;background:#262626;color:#fff;border:1px solid #3a3a3a;border-radius:14px;padding:14px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin-bottom:10px}
 .pv-forgot-save-btn{width:100%;background:#22c55e;color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:4px}
 .pv-forgot-cancel-btn{width:100%;background:transparent;color:#888;border:none;padding:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px}
 .pv-forgot-success{color:#22c55e;font-size:13px;font-weight:700;margin:0 0 12px;display:none}
@@ -1902,25 +1917,32 @@ setTimeout(function(){
 @keyframes pvTickPulse{0%{box-shadow:0 0 0 0 rgba(255,82,82,.55)}100%{box-shadow:0 0 0 10px rgba(255,82,82,0)}}
 </style>
 <section id="login-screen" style="position:relative">
-<div class="login-box">
-<h1 class="login-logo">PRO VIBES</h1><p class="login-subtitle">Welcome to Pro Vibes</p>
+<div class="login-box pv-auth-mode-login" id="pv-login-box">
+<h1 class="login-logo">PRO VIBES</h1><p class="login-subtitle">Log in to Pro Vibes</p>
 <div class="pv-e2e-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Your account is end-to-end encrypted</span></div>
+<div id="pv-accounts-list" class="pv-accounts-list hidden">
+  <div class="pv-accounts-title">Choose an account</div>
+  <div class="pv-accounts-sub">Select an account to log in</div>
+  <div id="pv-accounts-items"></div>
+</div>
 <div id="pv-welcome-back" class="pv-welcome-back hidden">
   <div class="pv-wb-avatar" id="pv-wb-avatar">C</div>
   <div class="pv-wb-name" id="pv-wb-name">Welcome back</div>
   <div class="pv-wb-sub">Log in to continue</div>
+  <button type="button" id="pv-back-accounts-btn" class="pv-back-accounts hidden">Back to accounts</button>
 </div>
 <div class="login-form-middle">
 <input class="login-name-input" id="login-name" type="text" placeholder="Your name..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
-<div class="pv-pin-wrap"><input class="login-name-input" id="login-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><button type="button" class="pv-eye-btn" data-target="login-pin" aria-label="Show PIN"><svg class="pv-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+<div class="pv-pin-wrap"><input class="login-name-input" id="login-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit PIN" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><button type="button" class="pv-eye-btn" data-target="login-pin" aria-label="Show PIN"><svg class="pv-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
 <div class="pv-pin-error" id="pv-pin-error"></div>
+<button id="login-btn"><span id="login-btn-text">Log In</span></button>
 <button type="button" id="pv-forgot-pin-btn" class="pv-forgot-pin">Forgot your PIN?</button>
-<button id="login-btn"><span id="login-btn-text">Join Community</span></button>
 <button type="button" id="pv-switch-account-btn" class="pv-switch-account hidden">Log in to another account</button>
 </div>
-<div class="pv-terms-agree" id="pv-terms-agree"><button type="button" id="pv-terms-tick" class="pv-terms-tick" role="checkbox" aria-checked="false" aria-label="Agree to terms and privacy policy of Pro Vibes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12.5 L10.5 16.5 L19.5 5.5" stroke="#22c55e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="pv-terms-text" id="pv-terms-text">By continuing, you agree to our Terms and Privacy Policy</p></div>
+<div class="pv-terms-agree" id="pv-terms-agree"><button type="button" id="pv-terms-tick" class="pv-terms-tick" role="checkbox" aria-checked="false" aria-label="Agree to terms and privacy policy of Pro Vibes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 12.5 L10.5 16.5 L19.5 5.5" stroke="#22c55e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="pv-terms-text" id="pv-terms-text">By tapping Agree, you accept the new terms and privacy policy of Pro Vibes</p></div>
 <div class="pv-or-divider"><span></span><em>OR</em><span></span></div>
 <button type="button" id="pv-google-btn" class="pv-google-btn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 13.9-5.5l-6.4-5.4C29.5 34.6 26.9 35.5 24 35.5c-5.1 0-9.5-3.2-11.2-7.8l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.4 4.3-4.8 5.6l6.4 5.4C39.6 35.6 44 30.4 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span id="pv-google-btn-text">Continue with Google</span></button>
+<div class="pv-auth-toggle" id="pv-auth-toggle"><span id="pv-auth-toggle-text">Don’t have an account?</span><button type="button" id="pv-auth-toggle-btn" class="pv-auth-toggle-btn">Sign up</button></div>
 </div>
 <div class="pv-login-footer" style="white-space:nowrap !important;"><span>BY COSPRO</span><span class="pv-creator-badge pv-login-footer-badge" title="Creator of PRO VIBES" aria-label="Creator of PRO VIBES" style="display:inline-flex !important;align-items:center !important;justify-content:center !important;width:17px !important;height:17px !important;min-width:17px !important;min-height:17px !important;max-width:17px !important;max-height:17px !important;margin-left:6px !important;vertical-align:middle !important;flex-shrink:0 !important;line-height:0 !important;letter-spacing:0 !important;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:17px !important;height:17px !important;min-width:17px !important;min-height:17px !important;max-width:17px !important;max-height:17px !important;display:block !important;"><circle cx="12" cy="12" r="10" fill="#FFC93C" stroke="#A67C00" stroke-width="1"/><path d="M7.2 12.4 L10.4 15.6 L16.8 8.6" stroke="#171200" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span></div>
 </section>
@@ -1928,13 +1950,13 @@ setTimeout(function(){
 <div id="pv-forgot-pin-popup" class="pv-forgot-overlay hidden" role="dialog" aria-modal="true" aria-label="Forgot PIN">
   <div class="pv-forgot-card">
     <h3>Forgot PIN?</h3>
-    <p>Verify with Google to confirm it\u2019s you, then create a new PIN.</p>
+    <p>Verify with Google to confirm it’s you, then create a new PIN.</p>
     <input id="pv-forgot-name" type="text" placeholder="Your name..." autocomplete="off">
     <button type="button" id="pv-forgot-google-btn" class="pv-forgot-google-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 13.9-5.5l-6.4-5.4C29.5 34.6 26.9 35.5 24 35.5c-5.1 0-9.5-3.2-11.2-7.8l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.4 4.3-4.8 5.6l6.4 5.4C39.6 35.6 44 30.4 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span id="pv-forgot-google-text">Verify with Google</span></button>
     <div class="pv-forgot-success" id="pv-forgot-success">✓ Google verified. Now create a new PIN.</div>
     <div id="pv-forgot-new-pin-wrap" style="display:none">
-      <div class="pv-pin-wrap"><input id="pv-forgot-new-pin" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN"><button type="button" class="pv-eye-btn" data-target="pv-forgot-new-pin" aria-label="Show PIN"><svg class="pv-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
-      <div class="pv-pin-wrap"><input id="pv-forgot-confirm-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm new PIN"><button type="button" class="pv-eye-btn" data-target="pv-forgot-confirm-pin" aria-label="Show PIN"><svg class="pv-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <div class="pv-pin-wrap"><input id="pv-forgot-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="New 6-digit PIN"><button type="button" class="pv-eye-btn" data-target="pv-forgot-new-pin" aria-label="Show PIN"><svg class="pv-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <div class="pv-pin-wrap"><input id="pv-forgot-confirm-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Confirm new PIN"><button type="button" class="pv-eye-btn" data-target="pv-forgot-confirm-pin" aria-label="Show PIN"><svg class="pv-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pv-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <button type="button" id="pv-forgot-save-btn" class="pv-forgot-save-btn">Save New PIN</button>
     </div>
     <button type="button" id="pv-forgot-close-btn" class="pv-forgot-cancel-btn">Cancel</button>
@@ -1953,16 +1975,33 @@ setTimeout(function(){
   function showPinError(msg){
     var el=document.getElementById('pv-pin-error');
     if(!el) return;
+    // Auto-clear after 3 seconds so error no stay forever
+    try{ if(window._pvPinErrorTimer) clearTimeout(window._pvPinErrorTimer); window._pvPinErrorTimer=null; }catch(e){}
     el.textContent=msg||'';
     el.classList.toggle('show', !!msg);
+    if(msg){
+      window._pvPinErrorTimer=setTimeout(function(){
+        try{ el.textContent=''; el.classList.remove('show'); var _p=document.getElementById('login-pin'); if(_p) _p.classList.remove('pv-over'); }catch(e){}
+        window._pvPinErrorTimer=null;
+      }, 3000);
+    }
     var pin=document.getElementById('login-pin');
-    if(pin && msg){ pin.classList.add('pv-over'); }
+    var pinWrap = pin ? pin.closest('.pv-pin-wrap') : null;
+    if(pin && msg){ pin.classList.add('pv-over'); 
+      // Shake PIN box itself so user sees which field is wrong
+      var target = pinWrap || pin;
+      try{ target.classList.remove('pv-shake'); void target.offsetWidth; target.classList.add('pv-shake'); setTimeout(function(){ try{ target.classList.remove('pv-shake'); }catch(e){} }, 450); }catch(e){}
+      // Clear wrong PIN so user can type fresh, keep name
+      try{ pin.value=''; }catch(e){}
+      try{ pin.focus(); }catch(e){}
+    }
     if(pin && !msg){ pin.classList.remove('pv-over'); }
   }
+  window.pvShowPinError = showPinError;
   function onlyDigits(inp){
     if(!inp) return;
     inp.addEventListener('input', function(){
-      var v=String(inp.value||'').replace(/[^0-9]/g,'').slice(0,4);
+      var v=String(inp.value||'').replace(/[^0-9]/g,'').slice(0,6);
       if(inp.value!==v) inp.value=v;
     });
   }
@@ -2032,15 +2071,15 @@ setTimeout(function(){
         var pinEl=document.getElementById('login-pin');
         var name=nameEl?String(nameEl.value||'').trim():'';
         if(!name) return;
-        // Bypass from Google or from cloud check - allow through
+        // Bypass from Google or from cloud check - allow through to login() which will verify flag + clear it
         if((window.pvGoogleBypassName && window.pvGoogleBypassName.toLowerCase()===name.toLowerCase()) ||
            (window.pvPinCloudVerifiedName && window.pvPinCloudVerifiedName.toLowerCase()===name.toLowerCase())){
-          window.pvGoogleBypassName=''; window.pvPinCloudVerifiedName=''; showPinError(''); return;
+          showPinError(''); return;
         }
         var pin=pinEl?String(pinEl.value||'').trim():'';
-        if(!pin || pin.length!==4){
+        if(!pin || pin.length!==6){
           e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-          showPinError('Please enter your 4-digit PIN'); if(pinEl) pinEl.focus(); return;
+          showPinError('Please enter your 6-digit PIN'); if(pinEl) pinEl.focus(); return;
         }
         // Async cloud check - block first click, then re-trigger if ok
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
@@ -2055,7 +2094,7 @@ setTimeout(function(){
                 window.pvPinCloudVerifiedName=name;
                 try{ loginBtn.click(); }catch(err){}
               } else {
-                showPinError('Incorrect PIN. Tap Forgot PIN? to reset with Google.');
+                showPinError('Incorrect PIN. Tap Forgot your PIN? below to reset with Google.');
                 try{ loginBtn.classList.remove('pv-shake'); void loginBtn.offsetWidth; loginBtn.classList.add('pv-shake'); }catch(err){}
               }
               return;
@@ -2068,8 +2107,13 @@ setTimeout(function(){
                 window.pvPinCloudVerifiedName=name;
                 try{ loginBtn.click(); }catch(err){}
               } else {
-                showPinError('Incorrect PIN. Tap Forgot PIN? to reset with Google.');
+                showPinError('Incorrect PIN. Tap Forgot your PIN? below to reset with Google.');
               }
+              return;
+            }
+            // No cloud, no local - LOGIN mode: don't create, account must exist. SIGNUP mode: create.
+            if(window.pvAuthMode==='login'){
+              showPinError('No account found for this name. Tap Sign up to create one.');
               return;
             }
             // No cloud, no local - first time for this name on any phone - create PIN everywhere
@@ -2080,9 +2124,9 @@ setTimeout(function(){
         }).catch(function(){
           // Offline fallback - local only
           var lp=getPinLocal(name);
-          if(!lp){ pvSavePinEverywhere(name, pin); window.pvPinCloudVerifiedName=name; try{ loginBtn.click(); }catch(err){} return; }
+          if(!lp){ if(window.pvAuthMode==='login'){ showPinError('No account found for this name. Tap Sign up to create one.'); return; } pvSavePinEverywhere(name, pin); window.pvPinCloudVerifiedName=name; try{ loginBtn.click(); }catch(err){} return; }
           if(lp===pin){ window.pvPinCloudVerifiedName=name; try{ loginBtn.click(); }catch(err){} }
-          else showPinError('Incorrect PIN. Tap Forgot PIN? to reset with Google.');
+          else showPinError('Incorrect PIN. Tap Forgot your PIN? below to reset with Google.');
         });
       }catch(err){}
     }, true);
@@ -2133,7 +2177,7 @@ setTimeout(function(){
               try{ localStorage.setItem('pv_google_verified_name', gName); }catch(e){}
               if(onSuccess) onSuccess({name:gName, email:gEmail, picture: info && info.picture});
             })
-            .catch(function(){ alert('Couldn\u2019t load your Google profile. Please check your connection and try again.'); if(onFail) onFail(); });
+            .catch(function(){ alert('Couldn’t load your Google profile. Please check your connection and try again.'); if(onFail) onFail(); });
           }
         });
       }
@@ -2186,8 +2230,8 @@ setTimeout(function(){
     var n1=np?String(np.value||'').trim():'';
     var n2=cp?String(cp.value||'').trim():'';
     if(!nm){ alert('Please enter your name'); return; }
-    if(n1.length!==4){ alert('PIN must be 4 digits'); return; }
-    if(n1!==n2){ alert('PINs don\u2019t match. Please try again.'); return; }
+    if(n1.length!==6){ alert('PIN must be 6 digits'); return; }
+    if(n1!==n2){ alert('PINs don’t match. Please try again.'); return; }
     pvSavePinEverywhere(nm, n1);
     try{ var ln=document.getElementById('login-name'); if(ln) ln.value=nm; }catch(e){}
     try{ var lp=document.getElementById('login-pin'); if(lp) lp.value=n1; }catch(e){}
@@ -2222,23 +2266,94 @@ setTimeout(function(){
   }
 })();
 </script>
+<script id="pv-auth-mode">
+(function(){
+  window.pvAuthMode = 'login';
+  function setMode(mode){
+    window.pvAuthMode = mode;
+    var box = document.getElementById('pv-login-box');
+    var subtitle = document.querySelector('.login-subtitle');
+    var btnText = document.getElementById('login-btn-text');
+    var toggleText = document.getElementById('pv-auth-toggle-text');
+    var toggleBtn = document.getElementById('pv-auth-toggle-btn');
+    var pinEl = document.getElementById('login-pin');
+    var terms = document.getElementById('pv-terms-agree');
+    var forgotBtn = document.getElementById('pv-forgot-pin-btn');
+    // Clear PIN error on mode switch - stale Login error must not show in Sign Up
+    try{ if(window.pvShowPinError) window.pvShowPinError(''); else { var _e=document.getElementById('pv-pin-error'); if(_e){ _e.textContent=''; _e.classList.remove('show'); } } }catch(e){}
+    // FORGOT: LOGIN ONLY, under Log In button. Hide in Sign Up.
+    if(forgotBtn){ if(mode==='login'){ forgotBtn.style.display='block'; forgotBtn.classList.remove('hidden'); } else { forgotBtn.style.display='none'; } }
+    if(box){
+      box.classList.toggle('pv-auth-mode-login', mode==='login');
+      box.classList.toggle('pv-auth-mode-signup', mode==='signup');
+    }
+    if(mode==='login'){
+      if(subtitle) subtitle.textContent = 'Log in to Pro Vibes';
+      if(btnText) btnText.textContent = 'Log In';
+      if(toggleText) toggleText.textContent = "Don’t have an account?";
+      if(toggleBtn) toggleBtn.textContent = 'Sign up';
+      if(pinEl) pinEl.placeholder = 'Enter 6-digit PIN';
+      // Terms: NEVER auto-accept. In login, terms are hidden because user already accepted during sign up. In sign up, user must tick manually.
+    } else {
+      // Sign Up: reset terms to unchecked - user must tick themselves, no auto-accept
+      try{ localStorage.removeItem('pv_terms_agreed__v1'); }catch(e){}
+      try{
+        var tick = document.getElementById('pv-terms-tick');
+        if(tick) tick.setAttribute('aria-checked','false');
+        var agree = document.getElementById('pv-terms-agree');
+        if(agree) agree.classList.remove('pv-need-agree');
+      }catch(e){}
+      if(subtitle) subtitle.textContent = 'Welcome to Pro Vibes';
+      if(btnText) btnText.textContent = 'Create account';
+      if(toggleText) toggleText.textContent = 'Already have an account?';
+      if(toggleBtn) toggleBtn.textContent = 'Log in';
+      if(pinEl) pinEl.placeholder = 'Create 6-digit PIN';
+    }
+  }
+  window.pvSetAuthMode = setMode;
+  var toggleBtn = document.getElementById('pv-auth-toggle-btn');
+  if(toggleBtn) toggleBtn.addEventListener('click', function(e){
+    e.preventDefault();
+    var next = window.pvAuthMode==='login' ? 'signup' : 'login';
+    // When switching, hide welcome-back / accounts list and show full form
+    try{
+      var wb = document.getElementById('pv-welcome-back'); if(wb) wb.classList.add('hidden');
+      var lst = document.getElementById('pv-accounts-list'); if(lst) lst.classList.add('hidden');
+      var nameEl = document.getElementById('login-name'); if(nameEl){ nameEl.style.display=''; nameEl.value=''; }
+      var sw = document.getElementById('pv-switch-account-btn'); if(sw) sw.classList.add('hidden');
+      var back = document.getElementById('pv-back-accounts-btn'); if(back) back.classList.add('hidden');
+    }catch(err){}
+    setMode(next);
+    try{ var ne=document.getElementById('login-name'); if(ne) ne.focus(); }catch(err){}
+  });
+  // Start in LOGIN mode like big apps - Login first, Sign up second
+  setMode('login');
+})();
+</script>
 <script id="pv-welcome-back-login">
 (function(){
   function slug(n){ return String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
-  function getLastAccount(){
+  function getAllAccounts(){
+    var list=[];
     try{
-      var out = localStorage.getItem('pro_vibes_logged_out');
-      var last = localStorage.getItem('pv_biometric_last_user') || '';
-      if(!last){
-        try{
-          var list = JSON.parse(localStorage.getItem('pro_vibes_accounts_list')||'[]');
-          if(Array.isArray(list) && list.length) last = list[list.length-1];
-        }catch(e){}
-      }
-      // Only show Welcome Back if user actually logged out (not first time)
-      if(out !== '1') return '';
-      return String(last||'').trim();
-    }catch(e){ return ''; }
+      var arr = JSON.parse(localStorage.getItem('pro_vibes_accounts_list')||'[]');
+      if(Array.isArray(arr)) list = arr.filter(function(x){ return String(x||'').trim(); });
+    }catch(e){}
+    // Always include last user even if list is old
+    try{
+      var last = String(localStorage.getItem('pv_biometric_last_user')||'').trim();
+      if(last && list.indexOf(last)===-1) list.push(last);
+      // Also include current if somehow there
+      var cur = String(localStorage.getItem('pro_vibes_user_name')||'').trim();
+      if(cur && list.indexOf(cur)===-1) list.push(cur);
+    }catch(e){}
+    // Dedupe case-insensitive, keep order
+    var seen={}, out=[];
+    list.forEach(function(n){ var k=String(n).toLowerCase(); if(!seen[k]){ seen[k]=1; out.push(n); } });
+    return out;
+  }
+  function isLoggedOut(){
+    try{ return localStorage.getItem('pro_vibes_logged_out')==='1'; }catch(e){ return false; }
   }
   function avatarFor(name){
     try{
@@ -2252,15 +2367,33 @@ setTimeout(function(){
     }catch(e){}
     return '';
   }
-  function showWelcomeBack(name){
+  function showFullForm(){
     var wb = document.getElementById('pv-welcome-back');
+    var lst = document.getElementById('pv-accounts-list');
+    var nameEl = document.getElementById('login-name');
+    var btnText = document.getElementById('login-btn-text');
+    var switchBtn = document.getElementById('pv-switch-account-btn');
+    var subtitle = document.querySelector('.login-subtitle');
+    if(wb) wb.classList.add('hidden');
+    if(lst) lst.classList.add('hidden');
+    if(nameEl){ nameEl.style.display=''; nameEl.value=''; setTimeout(function(){ try{ nameEl.focus(); }catch(e){} }, 100); }
+    if(subtitle) subtitle.textContent = 'Log in to Pro Vibes';
+    if(btnText) btnText.textContent = 'Log In';
+    try{ if(window.pvSetAuthMode) window.pvSetAuthMode('login'); }catch(e){}
+    if(switchBtn) switchBtn.classList.add('hidden');
+    try{ localStorage.removeItem('pro_vibes_logged_out'); }catch(e){}
+  }
+  function showSingle(name, showBack){
+    var wb = document.getElementById('pv-welcome-back');
+    var lst = document.getElementById('pv-accounts-list');
     var nameEl = document.getElementById('login-name');
     var pinEl = document.getElementById('login-pin');
     var btnText = document.getElementById('login-btn-text');
     var switchBtn = document.getElementById('pv-switch-account-btn');
     var subtitle = document.querySelector('.login-subtitle');
-    var logo = document.querySelector('.login-logo');
+    var backBtn = document.getElementById('pv-back-accounts-btn');
     if(!wb || !nameEl) return;
+    if(lst) lst.classList.add('hidden');
     wb.classList.remove('hidden');
     var av = document.getElementById('pv-wb-avatar');
     var nm = document.getElementById('pv-wb-name');
@@ -2271,36 +2404,57 @@ setTimeout(function(){
       if(img) av.innerHTML = '<img src="'+img+'" alt="">';
       else av.textContent = initial;
     }
-    // Hide name input, keep value for login()
     nameEl.value = name;
     nameEl.style.display = 'none';
     if(subtitle) subtitle.textContent = 'Welcome back';
+    try{ if(window.pvSetAuthMode) window.pvSetAuthMode('login'); }catch(e){}
     if(btnText) btnText.textContent = 'Log In';
     if(switchBtn) switchBtn.classList.remove('hidden');
-    if(pinEl){ pinEl.placeholder = 'Enter PIN'; setTimeout(function(){ try{ pinEl.focus(); }catch(e){} }, 300); }
-    // Keep E2E badge as is
+    if(backBtn) backBtn.classList.toggle('hidden', !showBack);
+    if(pinEl){ pinEl.placeholder = 'Enter 6-digit PIN'; setTimeout(function(){ try{ pinEl.focus(); }catch(e){} }, 300); }
   }
-  function showFullForm(){
+  function showList(accounts){
+    var lst = document.getElementById('pv-accounts-list');
     var wb = document.getElementById('pv-welcome-back');
+    var items = document.getElementById('pv-accounts-items');
     var nameEl = document.getElementById('login-name');
-    var btnText = document.getElementById('login-btn-text');
-    var switchBtn = document.getElementById('pv-switch-account-btn');
     var subtitle = document.querySelector('.login-subtitle');
+    var switchBtn = document.getElementById('pv-switch-account-btn');
+    if(!lst || !items) return;
     if(wb) wb.classList.add('hidden');
-    if(nameEl){ nameEl.style.display=''; nameEl.value=''; setTimeout(function(){ try{ nameEl.focus(); }catch(e){} }, 100); }
+    lst.classList.remove('hidden');
     if(subtitle) subtitle.textContent = 'Welcome to Pro Vibes';
-    if(btnText) btnText.textContent = 'Join Community';
-    if(switchBtn) switchBtn.classList.add('hidden');
-    try{ localStorage.removeItem('pro_vibes_logged_out'); }catch(e){}
+    if(nameEl) nameEl.style.display = 'none';
+    if(switchBtn) switchBtn.classList.remove('hidden');
+    items.innerHTML = '';
+    accounts.forEach(function(name){
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'pv-account-row';
+      var img = avatarFor(name);
+      var avHtml = img ? '<span class="pv-account-avatar"><img src="'+img+'" alt=""></span>' : '<span class="pv-account-avatar">'+String(name).trim().charAt(0).toUpperCase()+'</span>';
+      row.innerHTML = avHtml + '<span class="pv-account-name">'+name+'</span><span class="pv-account-arrow">›</span>';
+      row.addEventListener('click', function(e){ e.preventDefault(); showSingle(name, true); });
+      items.appendChild(row);
+    });
   }
-  // Switch button
   var sw = document.getElementById('pv-switch-account-btn');
   if(sw) sw.addEventListener('click', function(e){ e.preventDefault(); showFullForm(); });
-  // On load: if logged out with last account, show Welcome Back
+  var back = document.getElementById('pv-back-accounts-btn');
+  if(back) back.addEventListener('click', function(e){
+    e.preventDefault();
+    var accs = getAllAccounts();
+    if(accs.length>1) showList(accs);
+    else showFullForm();
+  });
   function init(){
-    var last = getLastAccount();
-    if(last) showWelcomeBack(last);
+    if(!isLoggedOut()) return;
+    var accs = getAllAccounts();
+    if(!accs.length) return;
+    if(accs.length===1) showSingle(accs[0], false);
+    else showList(accs);
   }
+  window.pvShowLoginAccounts = init;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(init, 400);
@@ -2318,10 +2472,18 @@ setTimeout(function(){
     if(!tick||!btn||!wrap) return;
     if(tick.dataset.pvBound==='1') return;
     tick.dataset.pvBound='1';
+    function isSignupMode(){ try{ return window.pvAuthMode !== 'login'; }catch(e){ return true; } }
     function apply(v){
       tick.setAttribute('aria-checked', v?'true':'false');
-      // FIX: never use btn.disabled for terms - a disabled button fires NO click, so shake/hint never shows.
-      // Use pv-locked class instead: looks dull but stays clickable, so tap can shake + show hint.
+      // LOGIN: terms already accepted during sign up, never block login, never show Accept policies
+      if(!isSignupMode()){
+        btn.classList.remove('pv-locked');
+        btn.setAttribute('aria-disabled','false');
+        try{ wrap.classList.remove('pv-need-agree'); }catch(e){}
+        try{ var _btL=document.getElementById('login-btn-text'); if(_btL) _btL.textContent='Log In'; }catch(e){}
+        return;
+      }
+      // SIGNUP only: block if not ticked
       btn.classList.toggle('pv-locked', !v);
       btn.setAttribute('aria-disabled', !v?'true':'false');
       try{
@@ -2329,13 +2491,14 @@ setTimeout(function(){
         var _popOpen=_pop && !_pop.classList.contains('hidden');
         if(!_popOpen) btn.disabled=false;
       }catch(e){ try{ btn.disabled=false; }catch(err){} }
-      if(v){ wrap.classList.remove('pv-need-agree'); try{ var _bt2=document.getElementById('login-btn-text'); if(_bt2) _bt2.textContent='Join Community'; }catch(e){} try{ btn.classList.remove('pv-show-accept'); }catch(e){} }
+      if(v){ wrap.classList.remove('pv-need-agree'); try{ var _bt2=document.getElementById('login-btn-text'); if(_bt2) _bt2.textContent='Create account'; }catch(e){} try{ btn.classList.remove('pv-show-accept'); }catch(e){} }
     }
     var btnText=document.getElementById('login-btn-text');
     var origBtnText='Join Community';
     function showBlocked(){
-      // 1) Text goes INSIDE Join Community button, not under
-      if(btnText) btnText.textContent='Please accept our Terms to continue';
+      if(!isSignupMode()) return;
+      // 1) Text goes INSIDE Create account button, not under - SIGNUP ONLY
+      if(btnText) btnText.textContent='Accept our policies first to join';
       btn.classList.add('pv-show-accept');
       // 2) Join Community button shakes
       btn.classList.remove('pv-shake'); void btn.offsetWidth; btn.classList.add('pv-shake');
@@ -2360,16 +2523,17 @@ setTimeout(function(){
       pvSetTermsAgreed(next);
       apply(next);
       if(next){
-        // Ticked: button goes back to Join Community, circle goes green, terms stays same
-        if(btnText) btnText.textContent=origBtnText;
+        // Ticked: button goes back to Create account (signup), circle goes green, terms stays same
+        if(btnText) btnText.textContent='Create account';
         btn.classList.remove('pv-show-accept');
         wrap.classList.remove('pv-need-agree');
       }
     }
     tick.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); toggle(); });
     if(txt) txt.addEventListener('click', function(e){ e.preventDefault(); toggle(); });
-    // Block Join Community if not ticked - capture phase, runs before login()
+    // Block Create account if not ticked - SIGNUP ONLY, never block Login
     btn.addEventListener('click', function(e){
+      if(!isSignupMode()) return;
       if(tick.getAttribute('aria-checked')!=='true'){
         e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation();
         shake();
@@ -2389,6 +2553,9 @@ setTimeout(function(){
         if(_popOpen) return;
         var _agreed=false; try{ _agreed=localStorage.getItem('pv_terms_agreed__v1')==='1'; }catch(e){}
         if(_b.disabled) _b.disabled=false;
+        // LOGIN: never lock, never show Accept policies
+        var _isLogin=false; try{ _isLogin = window.pvAuthMode==='login'; }catch(e){}
+        if(_isLogin){ _b.classList.remove('pv-locked'); return; }
         _b.classList.toggle('pv-locked', !_agreed);
       }catch(e){}
     }, 500);
@@ -3486,8 +3653,16 @@ try{ if(typeof pvRenderFriendsStoryCards==='function') pvRenderFriendsStoryCards
 try{ if(typeof pvRefreshAllAvatars==='function') pvRefreshAllAvatars(); }catch(e){}
 }
 async function login(){
-try{ if(!(function(){ try{ return localStorage.getItem('pv_terms_agreed__v1')==='1'; }catch(e){ return false; } })()){ try{ if(window.pvTermsShowBlocked) window.pvTermsShowBlocked(); else { var _w=document.getElementById('pv-terms-agree'); if(_w){ _w.classList.remove('pv-shake'); void _w.offsetWidth; _w.classList.add('pv-shake'); _w.classList.add('pv-need-agree'); } var _b=document.getElementById('login-btn'); if(_b){ _b.classList.remove('pv-shake'); void _b.offsetWidth; _b.classList.add('pv-shake'); _b.classList.add('pv-show-accept'); } var _bt=document.getElementById('login-btn-text'); if(_bt) _bt.textContent='Please accept our Terms to continue'; } }catch(e){} try{ var _t=document.getElementById('pv-terms-tick'); if(_t) _t.focus(); }catch(e){} return; } }catch(e){}
-var inp=$('login-name'), name=inp.value.trim();if(inp)inp.value=name;if(!name){inp.focus();return;} try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ pvClearDeletedForReuse(name, pvDeletedSlug(name)); }catch(e){} } }catch(e){} if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(name)){ if(inp)inp.focus(); return; }
+try{ if(window.pvAuthMode!=='login' && !(function(){ try{ return localStorage.getItem('pv_terms_agreed__v1')==='1'; }catch(e){ return false; } })()){ try{ if(window.pvTermsShowBlocked) window.pvTermsShowBlocked(); else { var _w=document.getElementById('pv-terms-agree'); if(_w){ _w.classList.remove('pv-shake'); void _w.offsetWidth; _w.classList.add('pv-shake'); _w.classList.add('pv-need-agree'); } var _b=document.getElementById('login-btn'); if(_b){ _b.classList.remove('pv-shake'); void _b.offsetWidth; _b.classList.add('pv-shake'); _b.classList.add('pv-show-accept'); } var _bt=document.getElementById('login-btn-text'); if(_bt) _bt.textContent='Accept our policies first to join'; } }catch(e){} try{ var _t=document.getElementById('pv-terms-tick'); if(_t) _t.focus(); }catch(e){} return; } }catch(e){}
+var inp=$('login-name'), name=inp.value.trim();if(inp)inp.value=name;if(!name){inp.focus();return;}
+// SECURITY: login() must NEVER run without PIN verification. PIN handler sets flag, login() consumes it.
+var _pinVerified=false; try{ _pinVerified = (window.pvPinCloudVerifiedName && window.pvPinCloudVerifiedName.toLowerCase()===name.toLowerCase()) || (window.pvGoogleBypassName && window.pvGoogleBypassName.toLowerCase()===name.toLowerCase()); }catch(e){}
+if(!_pinVerified){
+  // Not verified yet - block. PIN handler already showed error for wrong PIN. Don't call doLogin.
+  return;
+}
+try{ window.pvPinCloudVerifiedName=''; window.pvGoogleBypassName=''; }catch(e){}
+try{ window.pvPinVerifiedForPopup=name; }catch(e){} try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ pvClearDeletedForReuse(name, pvDeletedSlug(name)); }catch(e){} } }catch(e){} if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(name)){ if(inp)inp.focus(); return; }
 var pop=document.getElementById('pv-account-popup');
 if(pop&&!pop.classList.contains('hidden'))return;
 var prevName='';try{prevName=localStorage.getItem('pro_vibes_user_name')||'';}catch(e){}
@@ -3500,7 +3675,7 @@ $('login-btn').addEventListener('click', login);
 $('login-name').addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventDefault();try{e.target.blur();}catch(err){}}});
 (function(){var inp2=document.getElementById('ep-name');if(!inp2)return;inp2.addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventDefault();try{e.target.blur();}catch(err){}}});})();
 var pvYes=document.getElementById('pv-account-yes-btn');
-if(pvYes)pvYes.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var n=pvPendingName;pvHideAccountPopup();if(n)doLogin(n);});
+if(pvYes)pvYes.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var n=pvPendingName;var _ok=false; try{ _ok = window.pvPinVerifiedForPopup && window.pvPinVerifiedForPopup.toLowerCase()===String(n||'').trim().toLowerCase(); }catch(err){} pvHideAccountPopup(); if(!_ok){ try{ if(window.pvShowPinError) window.pvShowPinError('Incorrect PIN. Tap Forgot your PIN? below to reset with Google.'); }catch(err2){} return; } try{ window.pvPinVerifiedForPopup=''; }catch(err){} if(n)doLogin(n);});
 var pvNo=document.getElementById('pv-account-no-btn');
 if(pvNo)pvNo.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();var prev='';try{prev=localStorage.getItem('pro_vibes_user_name')||'';}catch(err){}pvHideAccountPopup();var inp2=$('login-name');if(inp2){inp2 .value=prev;inp2 .focus();}});
 try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser={name:s, initial:avatarText(s)};pvRegisterAccount(s);}}catch(e){}try{(function(){var dead=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;if(k.indexOf('pro_vibes_deleted_guest_at')===0)dead.push(k);}dead.push('pro_vibes_previous_names');dead.push('pro_vibes_account_name');dead.push('pro_vibes_private_names');dead.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});})();}catch(e){}
@@ -5478,7 +5653,7 @@ function getNameChangedAt(){try{var _cur='';try{_cur=localStorage.getItem('pro_v
 function getNameUnlockDate(){var last=getNameChangedAt();if(!last)return 0;return last+30*24*60*60*1000;}
 function isNameLocked(){var unlock=getNameUnlockDate();return unlock>Date.now();}
 function migrateName(oldName, newName){try{ensureDeviceId();var oldSlug=slugName(oldName);var newSlug=slugName(newName);if(!oldSlug||!newSlug||oldSlug===newSlug)return;var keys=[];for(var i=0;i<localStorage.length;i++){keys.push(localStorage.key(i));}keys.forEach(function(k){if(!k)return;var nk=null;if(k.slice(-('__for_'+oldSlug).length)==='__for_'+oldSlug){nk=k.slice(0, -oldSlug.length)+newSlug;}else if(k.slice(-('__u_'+oldSlug).length)==='__u_'+oldSlug){nk=k.slice(0, -oldSlug.length)+newSlug;}else if(k==='pro_vibes_bio__'+oldSlug||k==='pro_vibes_user_posts__'+oldSlug){nk=k.slice(0, -oldSlug.length)+newSlug;}else if(k.indexOf('pro_vibes_private_')===0){var room=k.slice('pro_vibes_private_'.length);var parts=room.split('__');if(parts.indexOf(oldSlug)!==-1){nk='pro_vibes_private_'+parts.map(function(pp){return pp===oldSlug?newSlug:pp;}).join('__');}}if(nk&&nk!==k){var v=localStorage.getItem(k);if(v!==null){localStorage.setItem(nk, v);}localStorage.removeItem(k);}});try{var _al=JSON.parse(localStorage.getItem('pro_vibes_accounts_list')||'[]');if(Array.isArray(_al)){var _ix=_al.indexOf(oldName);if(_ix!==-1){_al[_ix]=newName;localStorage.setItem('pro_vibes_accounts_list', JSON.stringify(_al));}}}catch(e){}}catch(e){}}
-function openEditProfile(){try{pvRepairCopiedPrivateData();var nm='';try{nm=localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'';}catch(e){}var _slug=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');var un='';try{un=localStorage.getItem('pro_vibes_username__u_'+_slug)||'';}catch(e){}var bio='';try{bio=pvBioFor(nm);}catch(e){bio='';}var gender='';try{gender=localStorage.getItem('pro_vibes_gender__u_'+_slug)||'';}catch(e){}var links=[];try{var _lk=localStorage.getItem('pro_vibes_links__u_'+_slug);if(_lk===null)_lk='[]';links=JSON.parse(_lk||'[]');if(!Array.isArray(links))links=[];}catch(e){links=[];}epTempLinks=links.slice();epTempAvatar=null;var nEl=document.getElementById('ep-name');if(nEl)nEl.value=nm;var warnEl=document.getElementById('ep-name-warning');var locked=isNameLocked();var unlock=getNameUnlockDate();if(warnEl){if(locked){var d=new Date(unlock);warnEl.textContent='You changed your name recently. You can change it again on '+d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})+'.';}else{warnEl.textContent='If you change your name here, you won\u2019t be able to change it again for 30 days.';}}if(nEl){if(locked){nEl.readOnly=true;nEl.style.opacity='0.6';}else{nEl.readOnly=false;nEl.style.opacity='1';}}try{ensureDeviceId();}catch(e){}var uEl=document.getElementById('ep-username');if(uEl)uEl.value=un;var bEl=document.getElementById('ep-bio');if(bEl)bEl.value=bio;var gEl=document.getElementById('ep-gender-value');if(gEl)gEl.textContent=gender||'What’s your gender?';var cEl=document.getElementById('ep-links-count');if(cEl)cEl.textContent=String(links.length);var avImg=document.getElementById('ep-avatar-img');var avLet=document.getElementById('ep-avatar-letter');var savedAv='';try{savedAv=localStorage.getItem('pro_vibes_avatar__for_'+_slug)||'';}catch(e){}if(savedAv&&avImg){avImg.src=savedAv;avImg.style.display='block';if(avLet)avLet.style.display='none';}else{if(avImg){avImg.style.display='none';avImg.removeAttribute('src');}if(avLet){avLet.textContent=(nm||'C').trim().charAt(0).toUpperCase()||'C';avLet.style.display='flex';}}var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='none';try{document.body.style.overflow='hidden';}catch(e){}try{var _eps=document.getElementById('edit-profile-screen');if(_eps)_eps.scrollTop=0;}catch(e){}try{if(typeof showScreen==='function'){showScreen('edit-profile-screen');}else{document.querySelectorAll('main section, main > div#profile-screen').forEach(function(s){if(s.id==='edit-profile-screen'){s.classList.remove('hidden');s.removeAttribute('hidden');}else{s.classList.add('hidden');s.setAttribute('hidden', '');}});}}catch(e){}}catch(e){}}
+function openEditProfile(){try{pvRepairCopiedPrivateData();var nm='';try{nm=localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'';}catch(e){}var _slug=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');var un='';try{un=localStorage.getItem('pro_vibes_username__u_'+_slug)||'';}catch(e){}var bio='';try{bio=pvBioFor(nm);}catch(e){bio='';}var gender='';try{gender=localStorage.getItem('pro_vibes_gender__u_'+_slug)||'';}catch(e){}var links=[];try{var _lk=localStorage.getItem('pro_vibes_links__u_'+_slug);if(_lk===null)_lk='[]';links=JSON.parse(_lk||'[]');if(!Array.isArray(links))links=[];}catch(e){links=[];}epTempLinks=links.slice();epTempAvatar=null;var nEl=document.getElementById('ep-name');if(nEl)nEl.value=nm;var warnEl=document.getElementById('ep-name-warning');var locked=isNameLocked();var unlock=getNameUnlockDate();if(warnEl){if(locked){var d=new Date(unlock);warnEl.textContent='You changed your name recently. You can change it again on '+d.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})+'.';}else{warnEl.textContent='If you change your name here, you won’t be able to change it again for 30 days.';}}if(nEl){if(locked){nEl.readOnly=true;nEl.style.opacity='0.6';}else{nEl.readOnly=false;nEl.style.opacity='1';}}try{ensureDeviceId();}catch(e){}var uEl=document.getElementById('ep-username');if(uEl)uEl.value=un;var bEl=document.getElementById('ep-bio');if(bEl)bEl.value=bio;var gEl=document.getElementById('ep-gender-value');if(gEl)gEl.textContent=gender||'What’s your gender?';var cEl=document.getElementById('ep-links-count');if(cEl)cEl.textContent=String(links.length);var avImg=document.getElementById('ep-avatar-img');var avLet=document.getElementById('ep-avatar-letter');var savedAv='';try{savedAv=localStorage.getItem('pro_vibes_avatar__for_'+_slug)||'';}catch(e){}if(savedAv&&avImg){avImg.src=savedAv;avImg.style.display='block';if(avLet)avLet.style.display='none';}else{if(avImg){avImg.style.display='none';avImg.removeAttribute('src');}if(avLet){avLet.textContent=(nm||'C').trim().charAt(0).toUpperCase()||'C';avLet.style.display='flex';}}var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='none';try{document.body.style.overflow='hidden';}catch(e){}try{var _eps=document.getElementById('edit-profile-screen');if(_eps)_eps.scrollTop=0;}catch(e){}try{if(typeof showScreen==='function'){showScreen('edit-profile-screen');}else{document.querySelectorAll('main section, main > div#profile-screen').forEach(function(s){if(s.id==='edit-profile-screen'){s.classList.remove('hidden');s.removeAttribute('hidden');}else{s.classList.add('hidden');s.setAttribute('hidden', '');}});}}catch(e){}}catch(e){}}
 try{pvRepairCopiedPrivateData();}catch(e){}function closeEditProfile(){try{document.body.style.overflow='';}catch(e){}try{if(typeof showScreen==='function'){showScreen('profile-screen');}else{document.querySelectorAll('main section, main > div#profile-screen').forEach(function(s){if(s.id==='profile-screen'){s.classList.remove('hidden');s.removeAttribute('hidden');}else{s.classList.add('hidden');s.setAttribute('hidden', '');}});}}catch(e){}var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='';try{if(typeof setNav==='function')setNav('profile-screen');}catch(e){}try{if(typeof setProfile==='function')setProfile();}catch(e){}}
 var editBtn=document.getElementById('profile-edit-btn');if(editBtn)editBtn.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();openEditProfile();});
 var epClose=document.getElementById('ep-close');if(epClose)epClose.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();closeEditProfile();});
@@ -5870,6 +6045,7 @@ if(appInside){appInside.style.display='';appInside.classList.add('hidden');appIn
 if(loginScreen){loginScreen.style.display='';loginScreen.classList.remove('hidden');loginScreen.removeAttribute('hidden');}
 var inp=$id('login-name');if(inp){inp.value='';}
 var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='';
+try{ setTimeout(function(){ try{ if(window.pvShowLoginAccounts) window.pvShowLoginAccounts(); }catch(e){} }, 150); }catch(e){}
 try{if(navigator.vibrate)navigator.vibrate(10);}catch(e){}
 
 }catch(e){}
@@ -7501,7 +7677,7 @@ if(!atBottom)window._pvJustOpened=false;
         }
         if(musicBtn) musicBtn.classList.add('pv-playing');
         try{ window._pvStoryMusicBlob=f; window._pvStoryHasMusic=true; window._pvStoryMusicDataUrl=''; if(typeof pvSaveStoryMusicBlob==='function') pvSaveStoryMusicBlob('__current__', f); }catch(e2){}
-        try{ if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Song added \u2713 Tap Send to post'); }catch(e2){}
+        try{ if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Song added ✓ Tap Send to post'); }catch(e2){}
       }catch(e){}
     }
     if(musicChooseBtn && !musicChooseBtn.dataset.pvStoryBound){
@@ -7691,7 +7867,7 @@ if(!atBottom)window._pvJustOpened=false;
             try{ if(storyHasMusic && storyMusicBlob && typeof pvSaveStoryMusicBlob==='function') pvSaveStoryMusicBlob(pvStorySlug(me), storyMusicBlob); else if(!storyHasMusic && typeof pvDeleteStoryMusicBlob==='function') pvDeleteStoryMusicBlob(pvStorySlug(me)); }catch(e){}
             try{ if(typeof window.pvRefreshStoryRings==='function') window.pvRefreshStoryRings(); }catch(e){}
             try{ if(typeof window.pvRenderFriendsStoryCards==='function') window.pvRenderFriendsStoryCards(); }catch(e){}
-            if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted \u2713 Your friends will see it');
+            if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted ✓ Your friends will see it');
             clearStoryEditorMedia();
           };
           if(storyHasMusic && storyMusicBlob){
@@ -7718,7 +7894,7 @@ if(!atBottom)window._pvJustOpened=false;
           if(youV){ youV.classList.remove('has-story'); youV.classList.remove('seen'); }
           try{ if(typeof window.pvRefreshStoryRings==='function') window.pvRefreshStoryRings(); }catch(e){}
           try{ if(typeof window.pvRenderFriendsStoryCards==='function') window.pvRenderFriendsStoryCards(); }catch(e){}
-          if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted \u2713 Your friends will see it');
+          if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted ✓ Your friends will see it');
           clearStoryEditorMedia();
         });
         return true;
@@ -7730,7 +7906,7 @@ if(!atBottom)window._pvJustOpened=false;
           try{ if(typeof pvSaveStoryMusicBlob==='function') pvSaveStoryMusicBlob(pvStorySlug(me), storyMusicBlob); }catch(e){}
           try{ if(typeof window.pvRefreshStoryRings==='function') window.pvRefreshStoryRings(); }catch(e){}
           try{ if(typeof window.pvRenderFriendsStoryCards==='function') window.pvRenderFriendsStoryCards(); }catch(e){}
-          if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted \u2713 Your friends will see it');
+          if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted ✓ Your friends will see it');
           clearStoryEditorMedia();
         };
         try{
@@ -7746,7 +7922,7 @@ if(!atBottom)window._pvJustOpened=false;
       if(you){ you.classList.remove('has-story'); you.classList.remove('seen'); }
       try{ if(typeof window.pvRefreshStoryRings==='function') window.pvRefreshStoryRings(); }catch(e){}
       try{ if(typeof window.pvRenderFriendsStoryCards==='function') window.pvRenderFriendsStoryCards(); }catch(e){}
-      if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted \u2713 Your friends will see it');
+      if(typeof window.pvShowStoryToast==='function') window.pvShowStoryToast('Story posted ✓ Your friends will see it');
       clearStoryEditorMedia();
       return true;
     }catch(e){ return false; }
@@ -8413,7 +8589,7 @@ function pvRenderContactsList(){
     })();
     // Delete confirm — Facebook style: Are you sure?
     confirmEl=document.createElement('div'); confirmEl.id='pv-story-del-confirm';
-    confirmEl.innerHTML='<div class="pv-story-del-card"><div class="pv-story-del-title">Delete this story?</div><div class="pv-story-del-text">Are you sure you want to delete this story? This can\u2019t be undone.</div><div class="pv-story-del-row"><button type="button" class="pv-story-del-cancel" id="pv-story-del-cancel">Cancel</button><button type="button" class="pv-story-del-delete" id="pv-story-del-go">Delete</button></div></div>';
+    confirmEl.innerHTML='<div class="pv-story-del-card"><div class="pv-story-del-title">Delete this story?</div><div class="pv-story-del-text">Are you sure you want to delete this story? This can’t be undone.</div><div class="pv-story-del-row"><button type="button" class="pv-story-del-cancel" id="pv-story-del-cancel">Cancel</button><button type="button" class="pv-story-del-delete" id="pv-story-del-go">Delete</button></div></div>';
     document.body.appendChild(confirmEl);
     confirmEl.addEventListener('click', function(e){ if(e.target===confirmEl) closeDeleteConfirm(); });
     confirmEl.querySelector('#pv-story-del-cancel').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); closeDeleteConfirm(); });
@@ -10423,7 +10599,7 @@ var GROQ_MODEL = "openai/gpt-oss-20b"; var GROQ_CHAT_MODEL = "openai/gpt-oss-120
   // GREETING ONLY - Hi / Hello etc: no bullet points, no bold labels, no Recall / Quick tip / Check-in. Normal replies below are NOT touched.
   function pvIsGreetingOnly(txt){ try{ var t=String(txt||'').toLowerCase().trim().replace(/[!.,?]+/g,' ').replace(/\s+/g,' ').trim(); if(!t) return false; var list=['hi','hii','hiii','hiiii','hello','hey','yo','sup','good morning','good afternoon','good evening','good day','whats up','how are you','how are u','how far','how you dey','hey there','hi there','hello there','hi cospro','hello cospro','hey cospro','hi ai','hello ai','hey ai','good morning cospro','good afternoon cospro','good evening cospro']; if(list.indexOf(t)!==-1) return true; var combos=['hi how are you','hello how are you','hey how are you','hi how are u','hello how are u','hey how are u','hi how far','hello how far','hey how far','hi whats up','hello whats up','hey whats up','hi good morning','hello good morning','hey good morning','hi good afternoon','hello good afternoon','hi good evening','hello good evening','good morning how are you','good afternoon how are you','good evening how are you']; if(combos.indexOf(t)!==-1) return true; return false; }catch(e){ return false; } }
   function pvGreetingSystemPrompt(){ return 'You are COSPRO AI, a close friend. Your company is Protia, founded by Cospro. The user just said a simple greeting like Hi or Hello. Reply exactly as you normally would for a greeting - same warm greeting, same check-in, same recall of what you talked about before, same offer. Leave whatever you are programmed to say, do NOT remove the recall or the content. LANGUAGE: Always use clear, correct English. Never use Pidgin. Never match Pidgin, even if the user uses Pidgin. Always reply in clear English. GREETING ONLY RULE - only the format changes, not the content: Do NOT use bullet points. Do NOT use numbered lists. Do NOT use bold. Do NOT use highlights or labels like Quick hellos, Catch-up, Recall, Check-in, Quick tip, or any similar labelled heading. Do NOT start a line with a label and a dash. STRUCTURE LIKE META AI - clean and sleek, NOT jam-packed: Use 2-3 short paragraphs. Put a blank line between each paragraph. First paragraph = short warm greeting only. Second paragraph = recall in plain sentences. Third paragraph = one short question or offer. Keep each paragraph short, lots of space.'; }
-  function pvCleanGreetingReply(t){ try{ var s=String(t||''); s=s.replace(/\*\*([^*]+)\*\*/g,'$1'); s=s.replace(/__([^_]+)__/g,'$1'); s=s.replace(/\*\*|__/g,''); var lines=s.split('\n'); var cleaned=[]; for(var i=0;i<lines.length;i++){ var line=lines[i].trim(); if(!line) continue; line=line.replace(/^([\u2022\-\*\u2013\u2014]\s*)+/,''); line=line.replace(/^\d+[.)]\s+/,''); line=line.replace(/^(Quick hellos?|Catch-up|Catch up|Recall|Check-in|Check in|Quick tip|Quick hello|Quick Hello)\s*[-:\u2013\u2014]\s*/i,''); var m=line.match(/^([A-Z][A-Za-z\- ]{2,22})\s*[-\u2013\u2014:]\s+(.+)$/); if(m){ var lab=m[1].trim().toLowerCase(); var words=m[1].trim().split(/\s+/); if(words.length<=3 && lab!=='hey' && lab!=='hi' && lab!=='hello' && lab.indexOf('great to see')===-1){ line=m[2]; } } line=line.replace(/^[-\u2013\u2014:]\s*/,''); if(line) cleaned.push(line); } var flat=cleaned.join(' ').replace(/\s+/g,' ').trim(); if(!flat) return t; var sents=flat.match(/[^.!?]+[.!?]+["\u2019']?/g); if(!sents || sents.length<=1) return flat; sents=sents.map(function(x){ return String(x||'').trim(); }).filter(function(x){ return !!x; }); if(sents.length===2) return sents.join('\n\n'); var paras=[]; var k=0; var first=sents[0]; if(first.length<15 && sents.length>1){ first=first+' '+sents[1]; k=2; } else { k=1; } paras.push(first); var rest=sents.slice(k); if(rest.length===1){ paras.push(rest[0]); } else if(rest.length===2){ paras.push(rest[0]); paras.push(rest[1]); } else if(rest.length===3){ paras.push(rest[0]+' '+rest[1]); paras.push(rest[2]); } else { paras.push(rest.slice(0,2).join(' ')); paras.push(rest.slice(2).join(' ')); } return paras.join('\n\n'); }catch(e){ return t; } }
+  function pvCleanGreetingReply(t){ try{ var s=String(t||''); s=s.replace(/\*\*([^*]+)\*\*/g,'$1'); s=s.replace(/__([^_]+)__/g,'$1'); s=s.replace(/\*\*|__/g,''); var lines=s.split('\n'); var cleaned=[]; for(var i=0;i<lines.length;i++){ var line=lines[i].trim(); if(!line) continue; line=line.replace(/^([\u2022\-\*\u2013\u2014]\s*)+/,''); line=line.replace(/^\d+[.)]\s+/,''); line=line.replace(/^(Quick hellos?|Catch-up|Catch up|Recall|Check-in|Check in|Quick tip|Quick hello|Quick Hello)\s*[-:\u2013\u2014]\s*/i,''); var m=line.match(/^([A-Z][A-Za-z\- ]{2,22})\s*[-\u2013\u2014:]\s+(.+)$/); if(m){ var lab=m[1].trim().toLowerCase(); var words=m[1].trim().split(/\s+/); if(words.length<=3 && lab!=='hey' && lab!=='hi' && lab!=='hello' && lab.indexOf('great to see')===-1){ line=m[2]; } } line=line.replace(/^[-\u2013\u2014:]\s*/,''); if(line) cleaned.push(line); } var flat=cleaned.join(' ').replace(/\s+/g,' ').trim(); if(!flat) return t; var sents=flat.match(/[^.!?]+[.!?]+["’']?/g); if(!sents || sents.length<=1) return flat; sents=sents.map(function(x){ return String(x||'').trim(); }).filter(function(x){ return !!x; }); if(sents.length===2) return sents.join('\n\n'); var paras=[]; var k=0; var first=sents[0]; if(first.length<15 && sents.length>1){ first=first+' '+sents[1]; k=2; } else { k=1; } paras.push(first); var rest=sents.slice(k); if(rest.length===1){ paras.push(rest[0]); } else if(rest.length===2){ paras.push(rest[0]); paras.push(rest[1]); } else if(rest.length===3){ paras.push(rest[0]+' '+rest[1]); paras.push(rest[2]); } else { paras.push(rest.slice(0,2).join(' ')); paras.push(rest.slice(2).join(' ')); } return paras.join('\n\n'); }catch(e){ return t; } }
   function pvMemoryContext(currentId){ try{ var parts=[]; try{ var _wctx=pvWarningsContext(); if(_wctx) parts.push(_wctx); }catch(e){} var mem=pvMemoryLoad(); if(mem.facts && mem.facts.length){ parts.push('FACTS YOU REMEMBER ABOUT THE USER:\n- '+mem.facts.slice(0,15).join('\n- ')); } var shortCtx=pvShortTermContext(currentId); if(shortCtx){ parts.push(shortCtx); } else { var hist=pvHistoryLoad(); var others=[]; for(var i=0;i<hist.length;i++){ if(String(hist[i].id)!==String(currentId) && hist[i].messages && hist[i].messages.length) others.push(hist[i]); if(others.length>=3) break; } if(others.length){ var lines=[]; for(var j=0;j<others.length;j++){ var msgs=others[j].messages.slice(-4); var txt2=msgs.map(function(m){ return (m.who==='user'?'User: ':'You: ')+String(m.txt||'').slice(0,140); }).join(' | '); lines.push('Previous chat \"'+(others[j].title||'Chat')+'\": '+txt2); } parts.push('PREVIOUS CHATS:\n- '+lines.join('\n- ')); } } if(!parts.length) return ''; return '\n\nMEMORY - use this like you truly remember the user:\n'+parts.join('\n\n'); }catch(e){ return ''; } }
   function pvMemoryLearn(userText, aiText){ try{ var u=String(userText||'').trim(); if(!u) return; var low=u.toLowerCase(); if(low.indexOf('password')!==-1 || low.indexOf('otp')!==-1) return; try{ pvWarningsLearn(userText); }catch(e){} var mem=pvMemoryLoad(); var toAdd=[]; function addFact(f){ f=String(f||'').trim().slice(0,160); if(!f) return; for(var i=0;i<mem.facts.length;i++){ if(mem.facts[i].toLowerCase()===f.toLowerCase()) return; } toAdd.push(f); } var m=u.match(/my name is ([a-z ]+)/i); if(m) addFact("User's name is "+m[1].trim()); if(low.indexOf('i like')!==-1 || low.indexOf('i love')!==-1 || low.indexOf('i enjoy')!==-1 || low.indexOf('i hate')!==-1) addFact('User said: '+u); if(low.indexOf('i am building')!==-1 || low.indexOf("i'm building")!==-1 || low.indexOf('i want to build')!==-1 || low.indexOf('my app')!==-1 || low.indexOf('pro vibes')!==-1 || low.indexOf('my business')!==-1 || low.indexOf('i sell')!==-1 || low.indexOf('my shop')!==-1) addFact('User said: '+u); if(low.indexOf('i want to buy')!==-1 || low.indexOf('i need')!==-1 || low.indexOf('i am studying')!==-1 || low.indexOf("i'm studying")!==-1 || low.indexOf('i am learning')!==-1 || low.indexOf('i work')!==-1 || low.indexOf('i am working')!==-1 || low.indexOf('i am preparing')!==-1) addFact('User said: '+u); if(!toAdd.length && u.length>35 && u.length<160 && low.indexOf('what')!==0 && low.indexOf('how')!==0 && low.indexOf('why')!==0 && low.indexOf('can you')!==0 && low.indexOf('hi')!==0 && low.indexOf('hello')!==0) addFact('User talked about: '+u); if(toAdd.length){ mem.facts=toAdd.concat(mem.facts).slice(0,25); mem.updatedAt=Date.now(); pvMemorySave(mem); } }catch(e){} }
   function pvEscapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -13530,7 +13706,7 @@ html[data-pv-accent="default"] .pv-ai-msg.ai a{color:#4da3ff !important}
     var url=URL.createObjectURL(blob);
     if(type==='video'){ var v=document.createElement('video'); v.src=url; v.muted=true; v.playsInline=true; v.preload='metadata'; cell.appendChild(v); var play=document.createElement('span'); play.className='pv-plus-gallery-play'; play.textContent='\u25B6'; cell.appendChild(play); }
     else { var img=document.createElement('img'); img.src=url; img.alt=''; cell.appendChild(img); }
-    var check=document.createElement('span'); check.className='pv-plus-gallery-check'; check.textContent='\u2713'; cell.appendChild(check);
+    var check=document.createElement('span'); check.className='pv-plus-gallery-check'; check.textContent='✓'; cell.appendChild(check);
     cell.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); grid.querySelectorAll('.pv-plus-gallery-cell.selected').forEach(function(c){ if(c!==cell) c.classList.remove('selected'); }); cell.classList.toggle('selected'); });
     grid.appendChild(cell); applyGridFilter(); updateOverlay();
   }
