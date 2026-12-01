@@ -2094,7 +2094,7 @@ setTimeout(function(){
       var email = String(payload.email).toLowerCase().trim();
       var name = payload.name || "";
       var sub = payload.sub || "";
-      window.pvGoogleEmail = email;
+      window.pvGoogleEmail = email; window.pvGoogleFreshForSignup = true;
       window.pvGoogleName = name;
       window.pvGoogleSub = sub;
       try{
@@ -3522,8 +3522,8 @@ function _clearErr(){ try{ if(_errEl){ _errEl.textContent=''; _errEl.classList.r
  // Sign up: Google + Gmail rules must pass. This covers both new accounts and securing old accounts.
  if(_mode==='signup'){
    var _gEmail = "";
-   try{ _gEmail = (window.pvGoogleEmail || localStorage.getItem('pv_google_email__v1') || "").toLowerCase().trim(); }catch(e){}
-   if(!_gEmail){ _showErr("Please tap Continue with Google first to secure your account."); return; }
+   try{ _gEmail = String(window.pvGoogleEmail||"").toLowerCase().trim(); }catch(e){}
+   if(!_gEmail || !window.pvGoogleFreshForSignup){ _showErr("Please tap Continue with Google first to secure your account. Terms alone cannot create an account without Gmail."); return; }
    try{
      if(typeof window.pvCheckSignupGoogleRules === 'function'){
        var _ruleErr = window.pvCheckSignupGoogleRules(name, _gEmail);
@@ -3535,6 +3535,7 @@ function _clearErr(){ try{ if(_errEl){ _errEl.textContent=''; _errEl.classList.r
    try{ if(typeof window.pvIsAppLockOn==='function' && window.pvIsAppLockOn()){ var _bioOk=false; try{ if(typeof window.pvRequireAccountFingerprint==='function') _bioOk=await window.pvRequireAccountFingerprint(); else if(typeof window.pvBioAuthenticate==='function'){ await window.pvBioAuthenticate(); _bioOk=true; } }catch(e){ _bioOk=false; } if(!_bioOk) return; } }catch(e){ return; }
    // Fingerprint passed (or Biometrics OFF) - link this account to this Gmail, then enter. Old data is kept - doLogin does not wipe it.
    try{ if(typeof window.pvLinkAccountToGmail === 'function') window.pvLinkAccountToGmail(name, _gEmail); }catch(e){}
+   try{ window.pvGoogleFreshForSignup=false; }catch(e){}
    _clearErr(); doLogin(name); return;
  }
  _clearErr(); doLogin(name); return;
@@ -3543,7 +3544,7 @@ $('login-btn').addEventListener('click', login);
 
 $('login-name').addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventDefault();try{e.target.blur();}catch(err){}}});
 (function(){var inp2=document.getElementById('ep-name');if(!inp2)return;inp2.addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventDefault();try{e.target.blur();}catch(err){}}});})();
-try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser={name:s, initial:avatarText(s)};pvRegisterAccount(s);}}catch(e){}try{(function(){var dead=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;if(k.indexOf('pro_vibes_deleted_guest_at')===0)dead.push(k);}dead.push('pro_vibes_previous_names');dead.push('pro_vibes_account_name');dead.push('pro_vibes_private_names');dead.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});})();}catch(e){}
+try{var s=localStorage.getItem('pro_vibes_user_name');if(s){ var _gmA={}; try{ _gmA=JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); }catch(e){} if(!_gmA[String(s||'').trim().toLowerCase()]){ try{ localStorage.removeItem('pro_vibes_user_name'); localStorage.setItem('pro_vibes_logged_out','1'); window.ProVibesUser=null; }catch(e){} } else { window.ProVibesUser={name:s, initial:avatarText(s)};pvRegisterAccount(s); } }}catch(e){}try{(function(){var dead=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;if(k.indexOf('pro_vibes_deleted_guest_at')===0)dead.push(k);}dead.push('pro_vibes_previous_names');dead.push('pro_vibes_account_name');dead.push('pro_vibes_private_names');dead.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});})();}catch(e){}
 })();
 </script>
 <script id="pv-auth-mode">
@@ -3581,6 +3582,7 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser=
       if(swBtn) swBtn.textContent='Sign up';
     } else {
       setMq(SIGNUP_MQ);
+      try{ window.pvGoogleFreshForSignup=false; window.pvGoogleEmail=null; localStorage.removeItem('pv_google_email__v1'); }catch(e){}
       try{ var _ls2=document.getElementById('login-screen'); if(_ls2){ _ls2.classList.add('pv-mode-signup'); _ls2.classList.remove('pv-mode-login'); } var _mqEl2=document.querySelector('.pv-login-marquee'); if(_mqEl2){ _mqEl2.style.display=''; _mqEl2.style.marginTop='-10px'; } }catch(e){}
       // SIGN UP order: Your Name -> Join Community -> Terms -> Google -> Already have an account? Log in. No saved accounts, no See more, no Gmail in Sign up. Account creation only in Sign up.
       var _gmailWrapSignup=el('pv-signup-gmail-wrap'); if(_gmailWrapSignup) _gmailWrapSignup.setAttribute('hidden','');
@@ -3657,7 +3659,7 @@ var pvLastUsersReg = 0;
 function pvGetCachedUsers(){try{var a=JSON.parse(localStorage.getItem('pro_vibes_known_users')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
 function pvCacheUsers(names){try{var _delMap=pvGetDeletedSlugsLocal(); names=(names||[]).filter(function(n){ return !pvIsDeletedName(n); }); var cur=pvGetCachedUsers(); cur=cur.filter(function(n){ return !pvIsDeletedName(n); });var map={};cur.forEach(function(n){if(n)map[String(n).trim().toLowerCase()]=String(n).trim();});(names||[]).forEach(function(n){if(n)map[String(n).trim().toLowerCase()]=String(n).trim();});var out=Object.keys(map).map(function(k){return map[k];});try{localStorage.setItem('pro_vibes_known_users', JSON.stringify(out.slice(0,500)));}catch(e){}return out;}catch(e){return[];}}
 function pvRegisterSelfInUsers(name){try{var me=String(name||localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me||false)return;try{ if(pvIsDeletedName(me)){ try{ pvClearDeletedForReuse(me, pvDeletedSlug(me)); }catch(e){} } }catch(e){}if(typeof pvIsSystemName==='function'&&pvIsSystemName(me))return;var slug=pvSlug(me);if(!slug)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;var now=Date.now();var hadJoined=0;try{hadJoined=parseInt(localStorage.getItem('pro_vibes_joined_at__'+slug)||'0',10)||0;}catch(e){}var alreadyBroadcast=false;try{alreadyBroadcast=localStorage.getItem('pv_join_broadcasted__'+slug)==='1';}catch(e){}var joined=hadJoined||now;if(!hadJoined){try{localStorage.setItem('pro_vibes_joined_at__'+slug, String(joined));}catch(e){}}var putUser=function(){try{fetch(base+'/prochat/users/'+slug+'.json',{method:'PUT',body:JSON.stringify({name:me,slug:slug,lastSeen:now,joinedAt:joined})}).catch(function(){});}catch(e){}};if(hadJoined||alreadyBroadcast){putUser();return;}fetch(base+'/prochat/users/'+slug+'.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(existing){var existsInCloud=!!(existing&&existing.name);try{localStorage.setItem('pv_join_broadcasted__'+slug,'1');}catch(e){}if(!existsInCloud){try{fetch(base+'/prochat/joins/'+slug+'.json',{method:'PUT',body:JSON.stringify({name:me,slug:slug,ts:now,joinedAt:now})}).catch(function(){});}catch(e){}}putUser();}).catch(function(){putUser();});}catch(e){}}
-function pvFetchJoinedNotifs(){try{var me=String(localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;if(window._pvJoinsLastFetch&&Date.now()-window._pvJoinsLastFetch<10000)return;window._pvJoinsLastFetch=Date.now();fetch(base+'/prochat/joins.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){try{if(!data||typeof data!=='object')return;var meLow=me.toLowerCase();var seenInit=false;try{seenInit=localStorage.getItem('pv_joins_seen_init')==='1';}catch(e){}var seen=[];try{seen=JSON.parse(localStorage.getItem('pv_joins_seen')||'[]');if(!Array.isArray(seen))seen=[];}catch(e){seen=[];}var seenSet={};seen.forEach(function(k){seenSet[k]=1;});var changedSeen=false;Object.keys(data).forEach(function(slug){try{var j=data[slug]||{};var nm=String(j.name||slug||'').trim();if(!nm)return;if(nm.toLowerCase()===meLow)return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(nm))return;try{ if(pvIsDeletedName(nm)){ try{ fetch(base+'/prochat/joins/'+String(slug).toLowerCase()+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ pvPurgeDeletedUserLocal(nm, pvDeletedSlug(nm)); }catch(e){} return; } }catch(e){}var ts=Number(j.ts||j.joinedAt||0)||0;if(!ts)return;if(Date.now()-ts>30*24*60*60*1000)return;var key=slug+'|'+ts;if(seenSet[key])return;seen.push(key);seenSet[key]=1;changedSeen=true;if(!seenInit&&Date.now()-ts>10*60*1000)return;if(typeof window.pvAddNotif==='function')window.pvAddNotif(me,{id:'join_'+slug+'_'+ts,owner:me,from:nm,type:'joined',text:'Joined PRO VIBES',caption:'',ts:ts,read:false});}catch(e){}});if(changedSeen){try{localStorage.setItem('pv_joins_seen',JSON.stringify(seen.slice(-500)));}catch(e){}}if(!seenInit){try{localStorage.setItem('pv_joins_seen_init','1');}catch(e){}}}catch(e){}}).catch(function(){});}catch(e){}}
+function pvFetchJoinedNotifs(){try{var me=String(localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;if(window._pvJoinsLastFetch&&Date.now()-window._pvJoinsLastFetch<10000)return;window._pvJoinsLastFetch=Date.now();fetch(base+'/prochat/joins.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){try{if(!data||typeof data!=='object')return;var meLow=me.toLowerCase();var seenInit=false;try{seenInit=localStorage.getItem('pv_joins_seen_init')==='1';}catch(e){}var seen=[];try{seen=JSON.parse(localStorage.getItem('pv_joins_seen')||'[]');if(!Array.isArray(seen))seen=[];}catch(e){seen=[];}var seenSet={};seen.forEach(function(k){seenSet[k]=1;});var changedSeen=false;Object.keys(data).forEach(function(slug){try{var j=data[slug]||{};var nm=String(j.name||slug||'').trim();if(!nm)return;if(nm.toLowerCase()===meLow)return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(nm))return;try{ if(pvIsDeletedName(nm)){ try{ fetch(base+'/prochat/joins/'+String(slug).toLowerCase()+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ pvPurgeDeletedUserLocal(nm, pvDeletedSlug(nm)); }catch(e){} try{ if(typeof pvDeleteUserFromFirebase==='function') pvDeleteUserFromFirebase(nm, pvDeletedSlug(nm)); }catch(e){} return; } }catch(e){}var ts=Number(j.ts||j.joinedAt||0)||0;if(!ts)return;if(Date.now()-ts>30*24*60*60*1000)return;var key=slug+'|'+ts;if(seenSet[key])return;seen.push(key);seenSet[key]=1;changedSeen=true;if(!seenInit&&Date.now()-ts>10*60*1000)return;if(typeof window.pvAddNotif==='function')window.pvAddNotif(me,{id:'join_'+slug+'_'+ts,owner:me,from:nm,type:'joined',text:'Joined PRO VIBES',caption:'',ts:ts,read:false});}catch(e){}});if(changedSeen){try{localStorage.setItem('pv_joins_seen',JSON.stringify(seen.slice(-500)));}catch(e){}}if(!seenInit){try{localStorage.setItem('pv_joins_seen_init','1');}catch(e){}}}catch(e){}}).catch(function(){});}catch(e){}}
 window.PVFetchJoinedNotifs=pvFetchJoinedNotifs;window.pvFetchJoinedNotifs=pvFetchJoinedNotifs;try{if(!window._pvJoinsInterval){window._pvJoinsInterval=setInterval(function(){try{pvFetchJoinedNotifs();}catch(e){}try{pvFetchDeletedUsersAndPurge();}catch(e){}},15000); try{ pvFetchDeletedUsersAndPurge(); }catch(e){} try{ setTimeout(function(){ try{ pvFetchDeletedUsersAndPurge(); }catch(e){} }, 3000); }catch(e){}}}catch(e){}
 function pvFetchUsersDirectory(){try{var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;var me=String(localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();var meLow=me.toLowerCase();fetch(base+'/prochat/users.json').then(function(r){return r.json();}).then(function(data){try{var names=[];var seenSlugs={};if(data&&typeof data==='object'){Object.keys(data).forEach(function(k){try{var v=data[k]||{};var nm=String((v&& (v.name||v.user))||'').trim();if(!nm||false)return;try{ if(typeof pvIsPushId==='function'&&pvIsPushId(nm)) return; }catch(e){} if(nm.charAt(0)==='-') return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(nm))return;if(nm.toLowerCase()===meLow)return;try{ if(pvIsDeletedName(nm)){ try{ fetch(base+'/prochat/users/'+String(k).toLowerCase()+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ pvPurgeDeletedUserLocal(nm, pvDeletedSlug(nm)); }catch(e){} return; } }catch(e){}seenSlugs[String(k).toLowerCase()]=1;names.push(nm);}catch(e){}});}if(names.length){pvCacheUsers(names);}try{if(typeof pvFetchJoinedNotifs==='function')pvFetchJoinedNotifs();}catch(e){}// Fallback: presence = old users who never registered in /users yet (before this update)
 try{fetch(base+'/prochat/presence.json').then(function(r2){return r2.json();}).then(function(pdata){try{if(!pdata||typeof pdata!=='object')return;var names2=[];Object.keys(pdata).forEach(function(slug){try{if(seenSlugs[String(slug).toLowerCase()])return;var disp=String(slug||'').replace(/_/g,' ').trim();if(!disp)return;disp=disp.replace(/\b\w/g,function(c){return c.toUpperCase();});if(!disp||false)return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(disp))return;if(disp.toLowerCase()===meLow)return;names2.push(disp);}catch(e){}});if(names2.length){pvCacheUsers(names2);} }catch(e){}}).catch(function(){});}catch(e){}}catch(e){}}).catch(function(){});}catch(e){}}
@@ -5858,8 +5860,22 @@ function pvPurgeDeletedUserLocal(name, slug){
       var keys=[]; for(var i=0;i<localStorage.length;i++){ try{ keys.push(localStorage.key(i)); }catch(e){} }
       keys.forEach(function(k){
         if(!k) return;
-        if(k==='pro_vibes_accounts_list'||k==='pro_vibes_deleted_forever_list'||k==='pv_deleted_users_global'||k.indexOf('pro_vibes_deleted_forever__')===0) return;
+        if(k==='pro_vibes_deleted_forever_list'||k==='pv_deleted_users_global'||k.indexOf('pro_vibes_deleted_forever__')===0) return;
         var lk=String(k).toLowerCase();
+        // Login accounts everywhere - delete the name from saved login accounts, not just this phone
+        if(k==='pro_vibes_accounts_list'){
+          try{ var _al=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(_al)){ var _ka=_al.filter(function(nm){ return String(nm||'').trim().toLowerCase()!==low; }); if(_ka.length!==_al.length) localStorage.setItem(k, JSON.stringify(_ka)); } }catch(e){}
+          return;
+        }
+        // Gmail maps - free the Gmail so the name can be reused fresh, and the old link is gone forever
+        if(k==='pv_account_to_gmail__v1'){
+          try{ var _ag=JSON.parse(localStorage.getItem(k)||'{}'); if(_ag && _ag[low]){ delete _ag[low]; localStorage.setItem(k, JSON.stringify(_ag)); } }catch(e){}
+          return;
+        }
+        if(k==='pv_gmail_to_accounts__v1'){
+          try{ var _gm=JSON.parse(localStorage.getItem(k)||'{}'); if(_gm && typeof _gm==='object'){ var _changed=false; Object.keys(_gm).forEach(function(gk){ if(Array.isArray(_gm[gk])){ var _gl=_gm[gk].filter(function(nm){ return String(nm||'').trim().toLowerCase()!==low; }); if(_gl.length!==_gm[gk].length){ _changed=true; if(_gl.length) _gm[gk]=_gl; else delete _gm[gk]; } } }); if(_changed) localStorage.setItem(k, JSON.stringify(_gm)); } }catch(e){}
+          return;
+        }
         // Any key that belongs to the deleted account itself
         if(lk.indexOf('__'+sl)!==-1||lk.indexOf('_u_'+sl)!==-1||lk.indexOf('_for_'+sl)!==-1||lk.indexOf('__for_'+sl)!==-1||lk.indexOf('__u_'+sl)!==-1||lk.slice(-(sl.length+2))===('__'+sl)||lk===('pro_vibes_account_record_'+sl)){ try{ localStorage.removeItem(k); }catch(e){} return; }
         // Notifications for OTHER people that came FROM the deleted account - delete them, don't keep them hidden
@@ -5877,13 +5893,14 @@ function pvPurgeDeletedUserLocal(name, slug){
           try{ var a2=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(a2)){ var ka=a2.filter(function(v){ var nm2=String((v&&v.name)||v||'').trim().toLowerCase(); return nm2!==low; }); if(ka.length!==a2.length) localStorage.setItem(k, JSON.stringify(ka)); } }catch(e){}
           return;
         }
-        // Joins seen - delete so it never re-creates a Joined notification
+        // Joined - KEEP pv_joins_seen, do NOT delete it. Keeping slug|ts in seen stops Joined PRO VIBES from ever being re-created. Deleting seen would let it come back. DELETE the notification itself, not the seen marker.
         if(k==='pv_joins_seen'){
-          try{ var js=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(js)){ var kj=js.filter(function(x){ return String(x||'').split('|')[0]!==sl; }); if(kj.length!==js.length) localStorage.setItem(k, JSON.stringify(kj)); } }catch(e){}
           return;
         }
       });
     }catch(e){}
+    // If deleted was the current user, clear its Google session - next Sign Up must tap Google again
+    try{ var _curDel=String(localStorage.getItem('pro_vibes_user_name')||'').trim().toLowerCase(); if(_curDel===low){ try{ window.pvGoogleFreshForSignup=false; window.pvGoogleEmail=null; }catch(e){} ['pv_google_email__v1','pv_google_name__v1','pv_google_sub__v1','pv_google_connected__v1','pv_google_credential__v1'].forEach(function(gk){ try{ localStorage.removeItem(gk); }catch(e){} }); } }catch(e){}
     // Also delete DMs / inbox previews that are ONLY with the deleted account: remove the room data
     try{
       var dmKeys=[]; for(var j=0;j<localStorage.length;j++){ try{ dmKeys.push(localStorage.key(j)); }catch(e){} }
@@ -6012,6 +6029,7 @@ try{if(navigator.vibrate)navigator.vibrate(10);}catch(e){}
 }catch(e){}
 }
 function doSwitch(name){
+try{ var _gmS={}; try{ _gmS=JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); }catch(e){} if(!_gmS[String(name||'').trim().toLowerCase()]){ try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); }catch(e){} try{ if(typeof window.pvSetAuthMode==='function') window.pvSetAuthMode('signup'); }catch(e){} return; } }catch(e){}
 closeAll();
 try{
 var prev=getCurrent();
