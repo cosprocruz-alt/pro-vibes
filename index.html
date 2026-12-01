@@ -2186,6 +2186,17 @@ setTimeout(function(){
   function checkRules(name, gmail){
     var n = normName(name); var k = keyName(name); var g = String(gmail||"").toLowerCase().trim();
     if(!n || !g) return "Please tap Continue with Google first to secure your account.";
+    // SADA / PITE FIX - Deleted frees its Gmail slot, DELETE not hide. Only this block added, nothing else touched.
+    // If Pite was deleted, it must NOT count for "1 Gmail = max 2" and must NOT be mentioned again when Sada tries to enter.
+    // Clean deleted names out of Gmail maps right here, so even if purge was missed (offline / old account without Gmail), Sada is never blocked by a deleted ghost.
+    try{
+      if(typeof pvIsDeletedName==='function'){
+        var _gmC = getGmailMap(); var _acC = getAccountToGmail(); var _chg = false;
+        try{ Object.keys(_acC||{}).forEach(function(_ak){ try{ if(pvIsDeletedName(_ak)){ delete _acC[_ak]; _chg = true; } }catch(e){} }); }catch(e){}
+        try{ Object.keys(_gmC||{}).forEach(function(_gk){ try{ var _lst = _gmC[_gk]||[]; if(Array.isArray(_lst)){ var _kept = _lst.filter(function(_nm){ try{ return !pvIsDeletedName(_nm); }catch(e){ return true; } }); if(_kept.length!==_lst.length){ _gmC[_gk] = _kept; _chg = true; } if(_kept.length===0) delete _gmC[_gk]; } }catch(e){} }); }catch(e){}
+        if(_chg){ try{ saveGmailMap(_gmC); }catch(e){} try{ saveAccountToGmail(_acC); }catch(e){} }
+      }
+    }catch(e){}
     try{
       var _isOld = false;
       try{ if(typeof pvAccountExists==='function') _isOld = !!pvAccountExists(n); }catch(e){}
