@@ -156,7 +156,7 @@ button{cursor:pointer}
 .pv-auth-switch{margin:20px 0 0;text-align:center;font-size:14px;color:#a0a0a0;line-height:1.5}
 .pv-auth-switch button{background:none;border:none;color:#22c55e;font-size:14px;font-weight:800;cursor:pointer;padding:0 2px}
 .pv-auth-switch button:active{opacity:.7}
-.pv-auth-error{display:none;text-align:center;color:#ff5252;font-size:13px;font-weight:600;line-height:1.4;margin:12px 0 0}
+.pv-auth-error{display:none;text-align:center;color:#9a9a9a;font-size:13px;font-weight:600;line-height:1.4;margin:12px 0 0}
 .pv-auth-error.show{display:block}
 .pv-google-btn{display:flex;justify-content:center;align-items:center;min-height:44px;margin:86px auto 14px;box-sizing:border-box}
 .pv-google-connected{text-align:center;color:#22c55e;font-size:13px;font-weight:700;line-height:1.4;margin:0 0 14px}
@@ -166,9 +166,9 @@ button{cursor:pointer}
 .pv-terms-agree + .pv-or-divider{margin-top:36px}
 .pv-terms-agree + .pv-or-divider + .pv-google-btn{margin-bottom:0}
 
-.login-char-warning{text-align:right;color:#ff5252;font-size:12px;font-weight:600;min-height:16px;margin:-8px 4px 8px;opacity:0;transition:opacity .15s}
+.login-char-warning{text-align:right;color:#9a9a9a;font-size:12px;font-weight:600;min-height:16px;margin:-8px 4px 8px;opacity:0;transition:opacity .15s}
 .login-char-warning.show{opacity:1}
-.login-name-input.pv-over{border-color:#ff5252}
+.login-name-input.pv-over{border-color:#555}
 #login-btn{width:100%;background:#22c55e;color:#fff;border:none;padding:14px;border-radius:16px;font-size:16px;font-weight:800;box-shadow:0 10px 28px rgba(34,197,94,.35);letter-spacing:.2px}
 #login-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
 #home-screen{background:#000;display:flex;flex-direction:column;height:100dvh;height:100svh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:72px;box-sizing:border-box}
@@ -1856,14 +1856,14 @@ setTimeout(function(){
 #login-btn.pv-locked{opacity:.45;box-shadow:none !important;cursor:pointer}#login-btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 .pv-terms-agree.pv-shake{animation:pvTermsShake .38s ease}
 @keyframes pvTermsShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.pv-terms-agree.pv-need-agree .pv-terms-tick{border-color:#ff5252}
+.pv-terms-agree.pv-need-agree .pv-terms-tick{border-color:#888}
 .pv-terms-agree.pv-need-agree .pv-terms-text{color:#9a9a9a}
 
 #login-btn.pv-shake{animation:pvBtnShake .4s ease}
 #login-btn.pv-show-accept #login-btn-text{font-size:15px;line-height:1.25;letter-spacing:.1px}#login-btn.pv-locked.pv-show-accept{opacity:.45}
 @keyframes pvBtnShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .pv-terms-tick.pv-pulse{animation:pvTickPulse .5s ease}
-@keyframes pvTickPulse{0%{box-shadow:0 0 0 0 rgba(255,82,82,.55)}100%{box-shadow:0 0 0 10px rgba(255,82,82,0)}}
+@keyframes pvTickPulse{0%{box-shadow:0 0 0 0 rgba(154,154,154,.55)}100%{box-shadow:0 0 0 10px rgba(154,154,154,0)}}
 </style>
 <style id="pv-login-accounts-style">
 /* LOGIN ONLY - saved accounts under End to End Encrypted. In normal flow, no overlap, no cutoff. */
@@ -3538,7 +3538,26 @@ function _clearErr(){ try{ if(_errEl){ _errEl.textContent=''; _errEl.classList.r
    try{
      if(typeof window.pvCheckSignupGoogleRules === 'function'){
        var _ruleErr = window.pvCheckSignupGoogleRules(name, _gEmail);
-       if(_ruleErr){ _showErr(_ruleErr); return; }
+       if(_ruleErr){
+         // COSPRO/YAHWEH FIX - Only this block for "already secures 2" - nothing else touched.
+         // Screenshot still showed "Cospro and Yahweh" because this phone had not yet fetched deleted_users, so local tombstone said Yahweh is NOT deleted. Check Firebase deleted_users LIVE before blocking.
+         if(String(_ruleErr||'').indexOf('already secures 2 accounts')!==-1){
+           try{
+             var _m = String(_ruleErr).match(/accounts:\s*(.+?)\s*\.\s*Please/);
+             var _pair = _m ? _m[1].split(' and ') : [];
+             var _base = ''; try{ if(typeof getBase==='function'&&getBase()) _base=getBase(); }catch(e){} try{ if(!_base&&typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) _base=FIREBASE_URL; }catch(e){} if(!_base) _base='https://prochat2026-default-rtdb.firebaseio.com';
+             var _slugFn = function(s){ try{ return String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }catch(e){ return ''; } };
+             var _delSlugs = {};
+             try{ var _r1 = await fetch(_base+'/pro_vibes/deleted_users.json',{cache:'no-store'}); var _d1 = await _r1.json(); if(_d1&&typeof _d1==='object') Object.keys(_d1).forEach(function(k){ _delSlugs[String(k).toLowerCase()]=1; }); }catch(e){}
+             try{ var _r2 = await fetch(_base+'/prochat/deleted_users.json',{cache:'no-store'}); var _d2 = await _r2.json(); if(_d2&&typeof _d2==='object') Object.keys(_d2).forEach(function(k){ _delSlugs[String(k).toLowerCase()]=1; }); }catch(e){}
+             var _freed = false;
+             _pair.forEach(function(_nm){ var _sl = _slugFn(_nm); if(_sl && _delSlugs[_sl]){ try{ if(typeof pvMarkDeletedLocal==='function') pvMarkDeletedLocal(_nm, _sl); }catch(e){} try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(_nm, _sl); }catch(e){} _freed = true; } });
+             if(_freed){ var _retryErr = window.pvCheckSignupGoogleRules(name, _gEmail); if(!_retryErr){ _ruleErr = null; } else { _showErr(_retryErr); return; } }
+             else { _showErr(_ruleErr); return; }
+           }catch(e){ _showErr(_ruleErr); return; }
+           if(_ruleErr){ _showErr(_ruleErr); return; }
+         } else { _showErr(_ruleErr); return; }
+       }
      }
    }catch(e){}
    // All checks passed - Google + Gmail rules passed.
