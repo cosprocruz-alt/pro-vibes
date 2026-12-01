@@ -149,7 +149,7 @@ button{cursor:pointer}
 #login-screen{min-height:100vh;min-height:100dvh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;padding:20px 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .login-box{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;flex:none;margin:auto 0;justify-content:center}.login-form-middle{position:static;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:420px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;margin:50px 0 0}.pv-login-footer{width:100%;max-width:420px;text-align:center;pointer-events:none;padding-top:32px;flex-shrink:0}.pv-login-footer span{color:#22c55e;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 @media (max-height:520px){#login-screen{padding-top:28px}.login-logo{margin-bottom:16px !important}.pv-login-footer{padding-top:16px}}
-.login-logo{font-size:44px;font-weight:800;letter-spacing:2px;line-height:1;margin:0 0 8px;transform:none}.pv-login-marquee{width:100%;max-width:420px;box-sizing:border-box;overflow:hidden;margin:0 0 14px;color:#FFE600;font-size:13px;font-weight:600;line-height:1.5;text-align:left;position:relative;z-index:5}.pv-marquee-track{display:flex;width:max-content;white-space:nowrap;animation:pv-marquee-scroll 22s linear infinite;will-change:transform}.pv-marquee-text{display:inline-block;padding-right:48px;white-space:nowrap}@keyframes pv-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}.login-subtitle{margin:0 0 10px;color:#a0a0a0;font-size:16px;font-weight:500;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}.pv-login-e2e{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 26px;color:#25D366;font-size:13px;font-weight:700;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}.pv-login-e2e svg{width:14px;height:14px;flex-shrink:0;display:block}
+.login-logo{font-size:44px;font-weight:800;letter-spacing:2px;line-height:1;margin:0 0 8px;transform:none}.pv-login-marquee{width:100%;max-width:420px;box-sizing:border-box;overflow:hidden;margin:-10px 0 14px;color:#FFE600;font-size:13px;font-weight:600;line-height:1.5;text-align:left;position:relative;z-index:5}#login-screen.pv-mode-login .pv-login-marquee{position:relative;top:-80px;margin-top:0;}#login-screen.pv-mode-login .login-logo,#login-screen.pv-mode-login .login-subtitle,#login-screen.pv-mode-login .pv-login-e2e{position:relative;top:-60px;}.pv-marquee-track{display:flex;width:max-content;white-space:nowrap;animation:pv-marquee-scroll 22s linear infinite;will-change:transform}.pv-marquee-text{display:inline-block;padding-right:48px;white-space:nowrap}@keyframes pv-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}.login-subtitle{margin:0 0 10px;color:#a0a0a0;font-size:16px;font-weight:500;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}.pv-login-e2e{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 26px;color:#25D366;font-size:13px;font-weight:700;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}.pv-login-e2e svg{width:26px;height:26px;flex-shrink:0;display:block}
 .login-name-input{width:100%;background:#121212;border:1px solid #2a2a2a;border-radius:16px;padding:14px 16px;color:#fff;font-size:15px;outline:none;box-sizing:border-box;margin-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,.35)}
 .login-name-input::placeholder{color:#888}
 .login-name-input:focus{border-color:#666}
@@ -1958,8 +1958,8 @@ setTimeout(function(){
     // EXACT PLAN - Saved account tap is blocked. Show Facebook-style note, do not log in.
     // BIOMETRICS ACCOUNT ENTRY - If Biometrics is ON, Android fingerprint must come up first. If OFF, no fingerprint.
     try{ if(typeof window.pvIsAppLockOn==='function' && window.pvIsAppLockOn()){ var _ok=false; try{ if(typeof window.pvRequireAccountFingerprint==='function') _ok=await window.pvRequireAccountFingerprint(); else if(typeof window.pvBioAuthenticate==='function'){ await window.pvBioAuthenticate(); _ok=true; } }catch(e){ _ok=false; } if(!_ok) return; } }catch(e){ return; }
-    try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); }catch(e){}
-    return;
+    var _isVerDL = false; try{ var _mDL = JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); if(_mDL && _mDL[String(name||'').trim().toLowerCase()]) _isVerDL = true; }catch(e){}
+    if(!_isVerDL){ try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); }catch(e){} return; }
     try{ localStorage.setItem('pro_vibes_user_name', name); }catch(err){}
     try{ localStorage.setItem('pv_biometric_last_user', name); }catch(err){}
     try{ localStorage.removeItem('pro_vibes_logged_out'); }catch(err){}
@@ -2186,6 +2186,17 @@ setTimeout(function(){
   function checkRules(name, gmail){
     var n = normName(name); var k = keyName(name); var g = String(gmail||"").toLowerCase().trim();
     if(!n || !g) return "Please tap Continue with Google first to secure your account.";
+    try{
+      var _isOld = false;
+      try{ if(typeof pvAccountExists==='function') _isOld = !!pvAccountExists(n); }catch(e){}
+      if(!_isOld){ try{ var _al = JSON.parse(localStorage.getItem('pro_vibes_accounts_list')||'[]'); if(Array.isArray(_al)){ for(var _ai=0;_ai<_al.length;_ai++){ if(String(_al[_ai]||"").trim().toLowerCase()===k){ _isOld=true; break; } } } }catch(e){} }
+      if(_isOld){
+        var _gm0 = getGmailMap();
+        var _pickedList0 = [];
+        try{ var _keys0 = Object.keys(_gm0||{}); for(var _j0=0;_j0<_keys0.length;_j0++){ if(String(_keys0[_j0]||"").toLowerCase().trim()===g){ _pickedList0 = _gm0[_keys0[_j0]]||[]; break; } } }catch(e){}
+        if(Array.isArray(_pickedList0) && _pickedList0.length===1 && String(_pickedList0[0]||"").trim().toLowerCase()!==k){ return null; }
+      }
+    }catch(e){}
     var acctToGmail = getAccountToGmail();
     var gmailMap = getGmailMap();
     if(acctToGmail[k]){
@@ -2227,6 +2238,21 @@ setTimeout(function(){
     if(!n || !g) return;
     var acctToGmail = getAccountToGmail();
     var gmailMap = getGmailMap();
+    try{
+      var _oldG = String(acctToGmail[k]||"").toLowerCase().trim();
+      if(_oldG && _oldG!==g){
+        var _oldKeys = Object.keys(gmailMap||{});
+        for(var _oi=0;_oi<_oldKeys.length;_oi++){
+          if(String(_oldKeys[_oi]||"").toLowerCase().trim()===_oldG){
+            var _oldList = gmailMap[_oldKeys[_oi]]||[];
+            var _newOldList = [];
+            for(var _oj=0;_oj<_oldList.length;_oj++){ if(String(_oldList[_oj]||"").trim().toLowerCase()!==k) _newOldList.push(_oldList[_oj]); }
+            gmailMap[_oldKeys[_oi]] = _newOldList;
+            break;
+          }
+        }
+      }
+    }catch(e){}
     var gKey = g; try{ var ks = Object.keys(gmailMap||{}); for(var i=0;i<ks.length;i++){ if(String(ks[i]||"").toLowerCase().trim() === g){ gKey = ks[i]; break; } } }catch(e){}
     var list = gmailMap[gKey];
     if(!Array.isArray(list)) list = [];
@@ -2248,7 +2274,7 @@ setTimeout(function(){
     wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.68);padding:16px;box-sizing:border-box;';
     wrap.innerHTML =
       '<div style="width:100%;max-width:380px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:18px;padding:22px 20px;box-sizing:border-box;color:#fff;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,0.5);">'
-      + '<div style="font-size:28px;line-height:1;text-align:center;">\uD83D\uDD12</div>'
+      + '<div style="display:flex;justify-content:center;align-items:center;margin:2px 0 0;"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>'
       + '<div style="font-size:20px;font-weight:800;text-align:center;margin:12px 0 8px;">Secure your account</div>'
       + '<p style="font-size:14px;line-height:1.55;color:#d6d6d6;text-align:center;margin:0 0 6px;">For your security, everyone must sign up again \u2014 old and new.</p>'
       + '<p style="font-size:14px;line-height:1.55;color:#d6d6d6;text-align:center;margin:0 0 6px;">Please tap <b style="color:#fff;">Sign up</b>, sign in with your <b style="color:#fff;">Google account</b>, and accept our <b style="color:#fff;">Terms</b> to continue with your same name.</p>'
@@ -2278,6 +2304,7 @@ setTimeout(function(){
   }
   function hideNote(){ try{ if(modal) modal.style.display = 'none'; }catch(e){} }
   function showNote(name){
+    try{ var _vk = String(name||'').trim().toLowerCase(); var _vm = JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); if(_vm && _vm[_vk]){ try{ if(modal) modal.style.display='none'; }catch(e){} return; } }catch(e){}
     pendingName = normName(name||"");
     var m = ensureModal();
     try{
@@ -3491,7 +3518,7 @@ var _errEl=document.getElementById('pv-auth-error');
 function _showErr(msg){ try{ if(_errEl){ _errEl.textContent=msg; _errEl.classList.add('show'); } }catch(e){} }
 function _clearErr(){ try{ if(_errEl){ _errEl.textContent=''; _errEl.classList.remove('show'); } }catch(e){} }
 // EXACT PLAN - Login never lets anyone in. Sign up secures old + new with Google + Terms.
- if(_mode==='login'){ _showErr("Please tap Sign up to secure your account with Google and accept our Terms. Log in is no longer used."); try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); }catch(e){} return; }
+ if(_mode==='login'){ var _isVerL = false; try{ var _mL = JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); if(_mL && _mL[String(name||'').trim().toLowerCase()]) _isVerL = true; }catch(e){} if(_isVerL){ _clearErr(); doLogin(name); return; } _showErr("Please tap Sign up to secure your account with Google and accept our Terms. Log in is no longer used."); try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); }catch(e){} return; }
  // Sign up: Google + Gmail rules must pass. This covers both new accounts and securing old accounts.
  if(_mode==='signup'){
    var _gEmail = "";
@@ -3542,6 +3569,7 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser=
     var SIGNUP_MQ="Welcome to Pro Vibes. Due to a new security policy by COSPRO, everyone needs to sign up again and agree to our Terms. Create your account with your name.";
     if(mode==='login'){
       setMq(LOGIN_MQ);
+      try{ var _ls=document.getElementById('login-screen'); if(_ls){ _ls.classList.add('pv-mode-login'); _ls.classList.remove('pv-mode-signup'); } var _mqEl=document.querySelector('.pv-login-marquee'); if(_mqEl){ var _hasVer=false; try{ var _mm=JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); _hasVer=_mm && Object.keys(_mm).length>0; }catch(e){} _mqEl.style.display=_hasVer?'none':''; _mqEl.style.marginTop=''; } }catch(e){}
       // LOG IN order: Saved accounts -> Log in. No Gmail, no Terms, no Google, no account creation in Log in.
       var _gmailWrapLogin=el('pv-signup-gmail-wrap'); if(_gmailWrapLogin) _gmailWrapLogin.setAttribute('hidden','');
       var _googleLogin=el('pv-google-btn'); if(_googleLogin) _googleLogin.style.display='none'; var _googleConnLogin=el('pv-google-connected'); if(_googleConnLogin) _googleConnLogin.setAttribute('hidden','');
@@ -3553,6 +3581,7 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser=
       if(swBtn) swBtn.textContent='Sign up';
     } else {
       setMq(SIGNUP_MQ);
+      try{ var _ls2=document.getElementById('login-screen'); if(_ls2){ _ls2.classList.add('pv-mode-signup'); _ls2.classList.remove('pv-mode-login'); } var _mqEl2=document.querySelector('.pv-login-marquee'); if(_mqEl2){ _mqEl2.style.display=''; _mqEl2.style.marginTop='-10px'; } }catch(e){}
       // SIGN UP order: Your Name -> Join Community -> Terms -> Google -> Already have an account? Log in. No saved accounts, no See more, no Gmail in Sign up. Account creation only in Sign up.
       var _gmailWrapSignup=el('pv-signup-gmail-wrap'); if(_gmailWrapSignup) _gmailWrapSignup.setAttribute('hidden','');
       var _googleSignup=el('pv-google-btn'); if(_googleSignup) _googleSignup.style.display=''; var _googleConnSignup=el('pv-google-connected'); if(_googleConnSignup && window.pvGoogleEmail) _googleConnSignup.removeAttribute('hidden');
@@ -3564,6 +3593,7 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser=
       if(swBtn) swBtn.textContent='Log in';
     }
     clearErr();
+    try{ if(typeof window.pvLoginRenderAccounts==='function') window.pvLoginRenderAccounts(); }catch(e){}
     try{ var inp=el('login-name'); if(inp) inp.focus(); }catch(e){}
   }
   window.pvSetAuthMode=setMode;
@@ -3593,7 +3623,8 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser=
         var prev=''; try{ prev=localStorage.getItem('pro_vibes_user_name')||''; }catch(err){}
         var exists=false; try{ if(typeof pvAccountExists==='function') exists=!!pvAccountExists(name); }catch(err){}
         if(mode==='login'){
-          // EXACT PLAN - Login never lets anyone in. Show Facebook-style note, do not log in.
+          var _isVerG = false; try{ var _mG = JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); if(_mG && _mG[String(name||'').trim().toLowerCase()]) _isVerG = true; }catch(e){}
+          if(_isVerG){ clearErr(); return; }
           e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
           try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); else showErr("Please tap Sign up to secure your account with Google and accept our Terms. Log in is no longer used."); }catch(err){}
           try{ if(inp) inp.focus(); }catch(err){}
@@ -5973,6 +6004,8 @@ var loginScreen=$id('login-screen');
 if(appInside){appInside.style.display='';appInside.classList.add('hidden');appInside.setAttribute('hidden', '');}
 if(loginScreen){loginScreen.style.display='';loginScreen.classList.remove('hidden');loginScreen.removeAttribute('hidden');}
 var inp=$id('login-name');if(inp){inp.value='';}
+try{ if(typeof window.pvSetAuthMode==='function') window.pvSetAuthMode('login'); }catch(e){}
+try{ if(typeof window.pvLoginRenderAccounts==='function') window.pvLoginRenderAccounts(); }catch(e){}
 var nav=document.querySelector('.bottom-nav');if(nav)nav.style.display='';
 try{if(navigator.vibrate)navigator.vibrate(10);}catch(e){}
 
