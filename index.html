@@ -226,7 +226,6 @@
 <!-- FIREBASE SDK - WebSocket realtime (replaces polling / EventSource) -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <!-- PRO VIBES - ONE FILE FRONTEND PREVIEW - WORKING APP -->
 <!-- Inside, every file is still separate. Each CSS is its own STYLE block, each JS is its own SCRIPT block. Nothing is mixed. -->
@@ -5033,10 +5032,10 @@ function pvSavePostsToFirebase(owner){
         var m=metas[k]; if(!m||typeof m!=='object') return;
         if(m.type==='text') return; // text goes via composer feed, not here
         var mid=String(m.mediaId||''); if(!mid || seen[mid]) return; seen[mid]=1;
-        var cloud=String(m.cloudUrl||''); if(cloud.indexOf('data:')!==0 && cloud.indexOf('https://')!==0) return; // idb:// / blob: = local-only, can't send - https:// or legacy data: only
-        var feedPost={owner:o, slug:slug, mediaId:mid, type:m.type||(m.isProfile?'profile':'photo'), caption:m.caption||'', text:m.text||'', tags:Array.isArray(m.tags)?m.tags.slice():[], audience:'public', ts:Number(m.ts)||Date.now(), cloudUrl:cloud, posterUrl:String(m.posterUrl||''), localPointer:'', bgId:m.bgId};
+        var cloud=String(m.cloudUrl||''); if(cloud.indexOf('data:')!==0) return; // idb:// pointer = local-only, can't send
+        var feedPost={owner:o, slug:slug, mediaId:mid, type:m.type||(m.isProfile?'profile':'photo'), caption:m.caption||'', text:m.text||'', tags:Array.isArray(m.tags)?m.tags.slice():[], audience:'public', ts:Number(m.ts)||Date.now(), cloudUrl:cloud, localPointer:m.localPointer||('idb://'+mid), bgId:m.bgId};
         writeOne('pro_vibes/feed/'+mid, feedPost);
-        (function(){ try{ var _cm2={}; Object.keys(m||{}).forEach(function(_k){ _cm2[_k]=m[_k]; }); _cm2.localPointer=''; _cm2.cloudUrl=cloud; writeOne('pro_vibes/post_metas/'+slug+'/'+mid, _cm2); }catch(e){} })();
+        writeOne('pro_vibes/post_metas/'+slug+'/'+mid, m);
         writeOne('pro_vibes/posts/'+slug+'/'+mid, feedPost);
       }catch(e){}
     });
@@ -14474,45 +14473,6 @@ try{
   function fmtMB(b){if(!b&&b!==0)return '0 MB';var mb=b/1024/1024;if(mb>=1)return mb.toFixed(1)+' MB';return Math.max(1,Math.round(b/1024))+' KB';}
   function postIdFor(img,owner){try{var s=slug(owner);var u=String(img||'');var key=s+'|'+u.slice(0,500)+'|'+u.length+'|'+u.slice(-100);var h=5381;for(var i=0;i<key.length;i++){h=((h*33)+key.charCodeAt(i))>>>0;}return s+'_'+h.toString(36);}catch(e){return 'post_'+Date.now();}}
   function toast(m){try{var t=document.getElementById('pv-composer-toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},2600);}catch(e){}}
-  /* ===== CLOUD-FIRST LIKE FACEBOOK / INSTAGRAM - ROOT FIX, NOT A PATCH =====
-     Facebook / Instagram NEVER send blob:, idb:// or base64 data: as the post.
-     1) File -> Cloud Storage (Firebase Storage, same project, bucket prochat2026.firebasestorage.app)
-     2) Storage returns a public https:// download URL
-     3) ONLY that https:// URL + posterUrl go into Realtime Database feed.
-     Local idb:// / blob: / data: NEVER leave this phone. That was the cause:
-     idb:// only exists on the poster phone, blob: dies when the tab closes,
-     data:video base64 is too big for RTDB and gets truncated -> black box on other phones.
-     Post is NOT published until Storage upload succeeds. If upload fails, no broken shell is published. */
-  function pvCloudIsUrl(u){ try{ return typeof u==='string' && u.indexOf('https://')===0; }catch(e){ return false; } }
-  function pvCloudStorage(){ try{ if(!window.firebase || !window.firebase.storage) return null; if(!window.firebase.apps || !window.firebase.apps.length){ if(typeof firebaseConfig!=='undefined') window.firebase.initializeApp(firebaseConfig); } return window.firebase.storage(); }catch(e){ return null; } }
-  function pvCloudUpload(blob, path){
-    return new Promise(function(resolve, reject){
-      try{
-        var st = pvCloudStorage(); if(!st){ reject(new Error('storage-unavailable')); return; }
-        var ref = st.ref(path);
-        var task = ref.put(blob);
-        task.then(function(){ return ref.getDownloadURL(); }).then(function(url){ resolve(url); }).catch(function(e){ reject(e||new Error('upload-failed')); });
-      }catch(e){ reject(e); }
-    });
-  }
-  function pvCloudExtFor(blob, type){
-    try{ var t = String((blob&&blob.type)||''); if(t.indexOf('video')===0){ if(t.indexOf('webm')!==-1) return 'webm'; if(t.indexOf('quicktime')!==-1||t.indexOf('mov')!==-1) return 'mov'; return 'mp4'; } if(t.indexOf('image')===0){ if(t.indexOf('png')!==-1) return 'png'; if(t.indexOf('webp')!==-1) return 'webp'; return 'jpg'; } }catch(e){}
-    return (type==='video'?'mp4':'jpg');
-  }
-  function pvMakeVideoPoster(blob){
-    return new Promise(function(resolve){
-      try{
-        var url = URL.createObjectURL(blob); var v = document.createElement('video');
-        v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
-        var done = function(){ try{ URL.revokeObjectURL(url); }catch(e){} };
-        v.onloadedmetadata = function(){ try{ v.currentTime = Math.min(0.5, Math.max(0, (v.duration||1)*0.1)); }catch(e){ done(); resolve(null); } };
-        v.onseeked = function(){ try{ var w = v.videoWidth||640, h = v.videoHeight||360; var sc = Math.min(1, 720/Math.max(w,h)); var cw = Math.max(2, Math.round(w*sc)), ch = Math.max(2, Math.round(h*sc)); var c = document.createElement('canvas'); c.width = cw; c.height = ch; var ctx = c.getContext('2d'); ctx.drawImage(v,0,0,cw,ch); c.toBlob(function(b){ done(); resolve(b||null); }, 'image/jpeg', 0.82); }catch(e){ done(); resolve(null); } };
-        v.onerror = function(){ done(); resolve(null); };
-        setTimeout(function(){ try{ if(!v.videoWidth){ done(); resolve(null); } }catch(e){ resolve(null); } }, 8000);
-      }catch(e){ resolve(null); }
-    });
-  }
-
 
   // ---------- IndexedDB for media - like FB/WhatsApp, NOT localStorage (5MB limit) ----------
   function pvMediaDB(){
@@ -14836,27 +14796,43 @@ try{
           var mediaId = 'pvmedia_' + Date.now() + '_' + Math.floor(Math.random()*1000000000);
           var pointer = 'idb://' + mediaId;
           var blob = it.compressedBlob || it.file;
-          /* FACEBOOK / INSTAGRAM CLOUD-FIRST: file goes to Storage first, ONLY https URL goes to Database. No idb://, no blob:, no data:video in cloud. */
-          var cloudUrl = ''; /* NEVER data: / blob: as cloudUrl - Storage https only, set inside _saveEntry */
-          var _saveEntry = function(){
-            /* CLOUD-FIRST: upload file to Storage, get https URL, THEN save. No data:, no blob:, no idb: in cloud. */
-            var _slugForPath = slug(me);
-            var _ext = pvCloudExtFor(blob, it.type);
-            var _path = 'posts/' + _slugForPath + '/' + mediaId + '.' + _ext;
-            var _posterPromise = Promise.resolve(null);
-            if(it.type==='video'){ _posterPromise = pvMakeVideoPoster(blob).then(function(pb){ if(!pb) return null; return pvCloudUpload(pb, 'posts/' + _slugForPath + '/' + mediaId + '_thumb.jpg').then(function(u){ return u; }).catch(function(){ return null; }); }).catch(function(){ return null; }); }
-            return Promise.all([pvCloudUpload(blob, _path), _posterPromise]).then(function(res){
-              var _cloudUrl = res[0]; var _posterUrl = res[1]||'';
-              if(!pvCloudIsUrl(_cloudUrl)) throw new Error('upload-failed');
-              return pvMediaPut(mediaId, blob).then(function(){
-                entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:_cloudUrl, posterUrl:_posterUrl});
-              }).catch(function(){
-                entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:_cloudUrl, posterUrl:_posterUrl});
-              });
+          /* HOME PUBLIC - 29 Nov 2026 - User: every Home post must show on another phone.
+             Photos already use dataUrl cloudUrl if <1.5MB. Videos now do the SAME, so small videos go public too.
+             Big videos (>1.5MB) still stay idb:// pointer only - dataUrl for big video go truncate for localStorage/Firebase and play black, as before.
+             To make big videos public, need file storage (Firebase Storage / Cloudinary) - RTDB alone no fit carry am. */
+          var cloudUrl = '';
+          if(it.compressedUrl && String(it.compressedUrl).indexOf('data:')===0) cloudUrl = it.compressedUrl;
+          else if(it.compressedUrl && String(it.compressedUrl).indexOf('blob:')===0) cloudUrl = it.compressedUrl;
+          var _saveEntry = function(finalCloud){
+            return pvMediaPut(mediaId, blob).then(function(){
+              entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:finalCloud});
+            }).catch(function(){
+              entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:finalCloud});
             });
           };
-          /* No FileReader data: conversion here - that was the cause. Blob goes straight to Storage. */
-          return _saveEntry();
+          if(cloudUrl && String(cloudUrl).indexOf('blob:')===0){
+            var _b = blob;
+            return new Promise(function(_res){
+              try{
+                var _fr = new FileReader();
+                _fr.onload = function(){ try{ var _d = String(_fr.result||''); if(_d.indexOf('data:')===0) cloudUrl = _d; }catch(e){} _saveEntry(cloudUrl).then(_res).catch(_res); };
+                _fr.onerror = function(){ _saveEntry(cloudUrl).then(_res).catch(_res); };
+                _fr.readAsDataURL(_b);
+              }catch(e){ _saveEntry(cloudUrl).then(_res).catch(_res); }
+            });
+          }
+          if(!cloudUrl && blob){
+            var _b2 = blob;
+            return new Promise(function(_res2){
+              try{
+                var _fr2 = new FileReader();
+                _fr2.onload = function(){ try{ var _d2 = String(_fr2.result||''); if(_d2.indexOf('data:')===0) cloudUrl = _d2; }catch(e){} _saveEntry(cloudUrl).then(_res2).catch(_res2); };
+                _fr2.onerror = function(){ _saveEntry(cloudUrl).then(_res2).catch(_res2); };
+                _fr2.readAsDataURL(_b2);
+              }catch(e){ _saveEntry(cloudUrl).then(_res2).catch(_res2); }
+            });
+          }
+          return _saveEntry(cloudUrl);
         });
       });
       return chain.then(function(){ return entries; });
@@ -14883,13 +14859,8 @@ try{
         var mediaId2 = 'pvmedia_' + Date.now() + '_' + Math.floor(Math.random()*1000000000);
         var pointer2 = 'idb://' + mediaId2;
         return pvDataUrlToBlob(tu).then(function(blob){
-          if(!blob) return [{item:{type:'text', originalSize:0, compressedSize:0}, mediaId:mediaId2, pointer:pointer2, cloudUrl:tu, bgId:_composerBgId}];
-          var _tp = 'posts/' + slug(me) + '/' + mediaId2 + '.jpg';
-          return pvCloudUpload(blob, _tp).then(function(_https){
-            return pvMediaPut(mediaId2, blob).catch(function(){}).then(function(){ return [{item:{type:'text', originalSize:0, compressedSize:Math.round(tu.length*0.75)}, mediaId:mediaId2, pointer:pointer2, cloudUrl:_https, posterUrl:'', bgId:_composerBgId}]; });
-          }).catch(function(){
-            return pvMediaPut(mediaId2, blob).catch(function(){}).then(function(){ return [{item:{type:'text', originalSize:0, compressedSize:Math.round(tu.length*0.75)}, mediaId:mediaId2, pointer:pointer2, cloudUrl:tu, bgId:_composerBgId}]; });
-          });
+          if(blob) return pvMediaPut(mediaId2, blob).catch(function(){}).then(function(){ return [{item:{type:'text', originalSize:0, compressedSize:Math.round(tu.length*0.75)}, mediaId:mediaId2, pointer:pointer2, cloudUrl:tu, bgId:_composerBgId}]; });
+          return [{item:{type:'text', originalSize:0, compressedSize:0}, mediaId:mediaId2, pointer:pointer2, cloudUrl:tu, bgId:_composerBgId}];
         }).catch(function(){
           return [{item:{type:'text', originalSize:0, compressedSize:0}, mediaId:mediaId2, pointer:pointer2, cloudUrl:tu}];
         });
@@ -14920,7 +14891,7 @@ try{
             if(posts.indexOf(en.pointer) === -1) posts.push(en.pointer);
             if(firebasePosts.indexOf(en.cloudUrl) === -1) firebasePosts.push(en.cloudUrl);
           }
-          var meta = {caption:(en.item.type==='text'?'':caption), text:(en.item.type==='text'?caption:''), tags:state.tags.slice(), audience:'public', ts:Date.now(), type:en.item.type, bgId:(en.item.type==='text' && en.bgId!==undefined ? en.bgId : (en.bgId!==undefined ? en.bgId : undefined)), originalSize:en.item.originalSize || 0, compressedSize:en.item.compressedSize || 0, mediaId:en.mediaId, localPointer:en.pointer, cloudUrl:en.cloudUrl, posterUrl:(en.posterUrl||'')};
+          var meta = {caption:(en.item.type==='text'?'':caption), text:(en.item.type==='text'?caption:''), tags:state.tags.slice(), audience:'public', ts:Date.now(), type:en.item.type, bgId:(en.item.type==='text' && en.bgId!==undefined ? en.bgId : (en.bgId!==undefined ? en.bgId : undefined)), originalSize:en.item.originalSize || 0, compressedSize:en.item.compressedSize || 0, mediaId:en.mediaId, localPointer:en.pointer, cloudUrl:en.cloudUrl};
           try{ if(en.item.type==='text' && en.bgId!==undefined && window.pvSaveLastTextColor) window.pvSaveLastTextColor(me, en.bgId); }catch(e){}
           metas[en.mediaId] = meta;
           try{ metas[postIdFor(en.pointer, me)] = meta; }catch(e){}
@@ -14946,7 +14917,7 @@ try{
         try{ localStorage.setItem('pv_posts_at__' + s, String(Date.now())); }catch(e){}
         finishSave(posts, metas, firebasePosts, entries);
       }catch(e){ state.posting = false; updatePostBtn(); setProgress(null); toast('Could not post — try again'); }
-    }).catch(function(err){ state.posting = false; updatePostBtn(); setProgress(null); try{ if(err && String(err.message||'').indexOf('upload')!==-1) toast('Upload failed - check internet / Storage rules, post not published'); else toast('Could not post - try again'); }catch(e){ toast('Could not post - try again'); } });
+    }).catch(function(){ state.posting = false; updatePostBtn(); setProgress(null); toast('Could not post — try again'); });
     function finishSave(posts, metas, firebasePosts, entries){
       try{
         // HOME PUSH - ROOT FIX (not a patch): one post = one child, via Firebase SDK WebSocket - SAME as messages.
@@ -14971,11 +14942,11 @@ try{
             try{
               var _m = metas[en.mediaId] || {};
               var _isText = (en.item && en.item.type==='text') || _m.type==='text';
-              var _feedPost = {owner:me, slug:s, mediaId:en.mediaId, type:_isText?'text':(en.item?en.item.type:(_m.type||'photo')), caption:_isText?'':caption, text:_isText?caption:'', tags:(state.tags||[]).slice(), audience:'public', ts:_m.ts||Date.now(), cloudUrl:en.cloudUrl, posterUrl:(en.posterUrl||_m.posterUrl||''), localPointer:'', bgId:(_m.bgId!==undefined?_m.bgId:undefined)};
+              var _feedPost = {owner:me, slug:s, mediaId:en.mediaId, type:_isText?'text':(en.item?en.item.type:(_m.type||'photo')), caption:_isText?'':caption, text:_isText?caption:'', tags:(state.tags||[]).slice(), audience:'public', ts:_m.ts||Date.now(), cloudUrl:en.cloudUrl, localPointer:en.pointer, bgId:(_m.bgId!==undefined?_m.bgId:undefined)};
               // 1) Flat feed - ONE place Home listens to. Server pushes this child to everyone in ms.
               _pvWriteOne('pro_vibes/feed/'+en.mediaId, _feedPost);
-              // 2) Per-post meta - NOT whole metas object. Cloud copy has NO localPointer (idb/blob/data never leave phone).
-              (function(){ try{ var _cm = {}; Object.keys(_m||{}).forEach(function(_k){ _cm[_k]=_m[_k]; }); _cm.localPointer=''; _cm.cloudUrl=en.cloudUrl; _cm.posterUrl=(en.posterUrl||_m.posterUrl||''); _pvWriteOne('pro_vibes/post_metas/'+s+'/'+en.mediaId, _cm); }catch(e){} })();
+              // 2) Per-post meta - NOT whole metas object.
+              _pvWriteOne('pro_vibes/post_metas/'+s+'/'+en.mediaId, _m);
               // 3) Per-post content - NOT whole array. Text -> home_text_posts, photo/video -> posts.
               if(_isText) _pvWriteOne('pro_vibes/home_text_posts/'+s+'/'+en.mediaId, _feedPost);
               else _pvWriteOne('pro_vibes/posts/'+s+'/'+en.mediaId, _feedPost);
@@ -15856,15 +15827,16 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
     return list;
   }
   function displayUrl(item){
-    /* FACEBOOK / INSTAGRAM: viewer streams from cloud https URL. Never from another phone's idb://. */
+    // NEW - OLD REMOVED: Old version returned data:video cloudUrl (base64) which gets truncated in localStorage/Firebase and plays as black box.
+    // Video always comes from IndexedDB blob (idb://). Images can still use cloudUrl.
     var u=item.u; var meta=item.meta||getMeta(u, item.owner);
-    try{
-      var _cu2 = meta ? String(meta.cloudUrl||'') : '';
-      if(_cu2.indexOf('https://')===0) return _cu2;
-      if(String(u||'').indexOf('https://')===0) return String(u);
-      if(_cu2.indexOf('data:')===0) return _cu2;
-      if(String(u||'').indexOf('data:')===0) return String(u);
-    }catch(e){}
+    if(u.indexOf('idb://')!==0) return u;
+    if(meta&&meta.type==='video'){ if(meta&&meta.cloudUrl&&String(meta.cloudUrl).indexOf('idb://')!==0&&String(meta.cloudUrl).indexOf('data:video')===0) return String(meta.cloudUrl); return u; } /* PUSH FIX: other phone has no idb blob, so small video must use cloudUrl */
+    if(meta&&meta.cloudUrl&&String(meta.cloudUrl).indexOf('idb://')!==0&&String(meta.cloudUrl)){
+      var _cu=String(meta.cloudUrl);
+      if(_cu.indexOf('data:video')===0) return u;
+      return _cu;
+    }
     return u;
   }
   function resolveIdb(u, cb){
@@ -15964,7 +15936,6 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
       // FACEBOOK VIDEO - 29 Nov 2026 - NOT Instagram. Old Instagram style removed: no autoplay muted, no loop, no bottom-right volume button.
       // Facebook feed: thumbnail + big Play button, tap Play to play with native controls (progress, volume, fullscreen). No loop, stops at end. Tap video = play/pause.
       var vid=document.createElement('video'); vid.muted=false; vid.playsInline=true; vid.preload='metadata'; vid.controls=true; vid.disablePictureInPicture=false; vid.loop=false; vid.removeAttribute('muted'); vid.removeAttribute('autoplay'); vid.setAttribute('controls','');
-      try{ var _poster=(item.meta&&item.meta.posterUrl)?String(item.meta.posterUrl):''; if(_poster && (_poster.indexOf('https://')===0 || _poster.indexOf('data:image')===0)) vid.poster=_poster; }catch(e){}
       vid.dataset.pvSrc=url; vid.dataset.pvLoaded='';
       vid.addEventListener('error', function(){ try{ var _m2=item.meta||getMeta(item.u, item.owner); var _fb=_m2&&_m2.cloudUrl?String(_m2.cloudUrl):''; if(_fb && _fb.indexOf('idb://')!==0 && _fb.indexOf('data:video')!==0 && vid.src!==_fb){ vid.dataset.pvLoaded='1'; vid.src=_fb; } }catch(_e){} });
       media.appendChild(vid);
@@ -16253,37 +16224,20 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   function pvFbDataUrlToBlob(u){ try{ if(!u || String(u).indexOf('data:')!==0) return null; var parts=String(u).split(','); var mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg'; var raw=parts.slice(1).join(','); var bin=atob(raw); var bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new Blob([bytes], {type:mime}); }catch(e){ return null; } }
   function pvFbPutBlob(id, blob){ return new Promise(function(res){ try{ var req=indexedDB.open('pv-media-db',1); req.onupgradeneeded=function(){ try{ if(!req.result.objectStoreNames.contains('media')) req.result.createObjectStore('media',{keyPath:'id'}); }catch(e){} }; req.onsuccess=function(){ try{ var db=req.result; var tx=db.transaction(['media'],'readwrite'); var pr=tx.objectStore('media').put({id:id, blob:blob, ts:Date.now()}); pr.onsuccess=function(){ res(true); }; pr.onerror=function(){ res(false); }; }catch(e){ res(false); } }; req.onerror=function(){ res(false); }; }catch(e){ res(false); } }); }
   function pvFbSaveIncomingPost(p){
-    /* FACEBOOK / INSTAGRAM RECEIVER - ROOT FIX: sender's file lives in Cloud Storage, receiver streams https URL. No blob download, no idb copy needed. */
+    // Returns Promise<boolean> - true if this phone newly stored it.
     try{
       if(!p || !p.owner || !p.mediaId) return Promise.resolve(false);
       var _slg=slug(p.owner);
       var _mid=String(p.mediaId);
-      var _cloud=String(p.cloudUrl||'');
-      var _poster=String(p.posterUrl||p.poster||'');
+      var _cloud=String(p.cloudUrl||p.localPointer||'');
       if(!_cloud) return Promise.resolve(false);
-      if(_cloud.indexOf('idb://')===0 || _cloud.indexOf('blob:')===0) return Promise.resolve(false);
-      if(_cloud.indexOf('https://')!==0 && _cloud.indexOf('data:')!==0) return Promise.resolve(false);
-      /* HTTPS path - like FB/IG: store https URL directly, do NOT download blob, do NOT convert to idb:// */
-      if(_cloud.indexOf('https://')===0){
-        try{ var _delH=readJSON('pv_deleted_posts__'+_slg, []); if(Array.isArray(_delH) && (_delH.indexOf(_cloud)!==-1 || _delH.indexOf('idb://'+_mid)!==-1)) return Promise.resolve(false); }catch(e){}
-        try{ var _mH=readJSON('pv_post_metas__'+_slg, {}); if(_mH && _mH[_mid] && String(_mH[_mid].cloudUrl||'')===_cloud) return Promise.resolve(false); }catch(e){}
-        var _typeH=String(p.type||'photo');
-        try{
-          var _metasH=readJSON('pv_post_metas__'+_slg, {}); if(!_metasH||typeof _metasH!=='object') _metasH={};
-          _metasH[_mid]={caption:p.caption||'', text:p.text||'', tags:Array.isArray(p.tags)?p.tags.slice():[], audience:'public', ts:Number(p.ts)||Date.now(), type:_typeH, bgId:p.bgId, mediaId:_mid, localPointer:_cloud, cloudUrl:_cloud, posterUrl:_poster};
-          try{ localStorage.setItem('pv_post_metas__'+_slg, JSON.stringify(_metasH)); }catch(e){}
-        }catch(e){}
-        try{
-          if(_typeH==='text'){ var _ltH=readJSON('pv_home_text_posts__'+_slg, []); if(!Array.isArray(_ltH)) _ltH=[]; if(_ltH.indexOf(_cloud)===-1){ _ltH.push(_cloud); try{ localStorage.setItem('pv_home_text_posts__'+_slg, JSON.stringify(_ltH)); }catch(e){} } }
-          else { var _lpH=readJSON('pro_vibes_user_posts__'+_slg, []); if(!Array.isArray(_lpH)) _lpH=[]; if(_lpH.indexOf(_cloud)===-1){ _lpH.push(_cloud); try{ localStorage.setItem('pro_vibes_user_posts__'+_slg, JSON.stringify(_lpH)); }catch(e){} } }
-        }catch(e){}
-        return Promise.resolve(true);
-      }
-      /* LEGACY data: path - old posts only, kept so old posts still show. New posts never use this. */
+      // Big video local-only: cloudUrl is idb:// pointer from sender's phone - receiver has no such blob. Skip, don't show blank card.
+      if(_cloud.indexOf('idb://')===0) return Promise.resolve(false);
+      if(_cloud.indexOf('data:')!==0) return Promise.resolve(false);
       // Tombstone: deleted post must never come back.
       try{ var _del=readJSON('pv_deleted_posts__'+_slg, []); if(Array.isArray(_del) && (_del.indexOf(_cloud)!==-1 || _del.indexOf('idb://'+_mid)!==-1 || _del.indexOf(p.localPointer||'')!==-1)) return Promise.resolve(false); }catch(e){}
-      // Dedup: already have this exact cloudUrl?
-      try{ var _m0=readJSON('pv_post_metas__'+_slg, {}); if(_m0 && _m0[_mid] && String(_m0[_mid].cloudUrl||'')===_cloud) return Promise.resolve(false); }catch(e){}
+      // Dedup: already have this mediaId?
+      try{ var _m0=readJSON('pv_post_metas__'+_slg, {}); if(_m0 && _m0[_mid]) return Promise.resolve(false); }catch(e){}
       var _pointer='idb://'+_mid;
       try{ var _posts0=readJSON('pro_vibes_user_posts__'+_slg, []); if(Array.isArray(_posts0) && _posts0.indexOf(_pointer)!==-1) return Promise.resolve(false); }catch(e){}
       try{ var _txt0=readJSON('pv_home_text_posts__'+_slg, []); if(Array.isArray(_txt0) && _txt0.indexOf(_pointer)!==-1) return Promise.resolve(false); }catch(e){}
@@ -16294,7 +16248,7 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
         try{
           var _metas=readJSON('pv_post_metas__'+_slg, {}); if(!_metas||typeof _metas!=='object') _metas={};
           // Store ONLY pointer in localStorage - NEVER the full data: URL. This is what keeps quota safe.
-          _metas[_mid]={caption:p.caption||'', text:p.text||'', tags:Array.isArray(p.tags)?p.tags.slice():[], audience:'public', ts:Number(p.ts)||Date.now(), type:_type, bgId:p.bgId, mediaId:_mid, localPointer:_pointer, cloudUrl:_cloud, posterUrl:_poster};
+          _metas[_mid]={caption:p.caption||'', text:p.text||'', tags:Array.isArray(p.tags)?p.tags.slice():[], audience:'public', ts:Number(p.ts)||Date.now(), type:_type, bgId:p.bgId, mediaId:_mid, localPointer:_pointer, cloudUrl:_pointer};
           try{ localStorage.setItem('pv_post_metas__'+_slg, JSON.stringify(_metas)); }catch(e){}
         }catch(e){}
         try{
@@ -16366,11 +16320,11 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
           Object.keys(mObj).forEach(function(mk){
             try{
               var mm=mObj[mk]; if(!mm||typeof mm!=='object') return;
-              var _cloud=String(mm.cloudUrl||''); if(_cloud.indexOf('data:')!==0 && _cloud.indexOf('https://')!==0) return;
+              var _cloud=String(mm.cloudUrl||mm.localPointer||''); if(_cloud.indexOf('data:')!==0) return;
               var _mid=String(mm.mediaId||mk);
               // Skip duplicate keys for same post (composer stored 3 keys per post) - keep one per mediaId.
               if(jobs.some(function(j){ return j.mediaId===_mid && j.owner===String(mm.owner||''); })) return;
-              jobs.push({owner:String(mm.owner||'').trim()||String(slg).replace(/_/g,' '), slug:slg, mediaId:_mid, type:mm.type||'photo', caption:mm.caption||'', text:mm.text||'', tags:mm.tags||[], ts:mm.ts||0, cloudUrl:_cloud, posterUrl:String(mm.posterUrl||''), localPointer:'', bgId:mm.bgId});
+              jobs.push({owner:String(mm.owner||'').trim()||String(slg).replace(/_/g,' '), slug:slg, mediaId:_mid, type:mm.type||'photo', caption:mm.caption||'', text:mm.text||'', tags:mm.tags||[], ts:mm.ts||0, cloudUrl:_cloud, localPointer:mm.localPointer||_cloud, bgId:mm.bgId});
             }catch(e){}
           });
         }catch(e){}
@@ -16381,12 +16335,12 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
         try{
           var arr=[]; if(Array.isArray(entry)) arr=entry; else if(entry&&Array.isArray(entry.posts)) arr=entry.posts; else if(entry&&typeof entry==='object'){
             // New per-child shape: {mediaId: feedPost} - already covered by feed listener, but import if feed missed it.
-            Object.keys(entry).forEach(function(k){ if(k==='owner'||k==='slug'||k==='updatedAt') return; var v=entry[k]; if(v&&typeof v==='object'&&v.cloudUrl) jobs.push({owner:String(v.owner||entry.owner||''), slug:String(v.slug||entry.slug||''), mediaId:String(v.mediaId||k), type:v.type||(isText?'text':'photo'), caption:v.caption||'', text:v.text||'', tags:v.tags||[], ts:v.ts||0, cloudUrl:String(v.cloudUrl), posterUrl:String(v.posterUrl||''), localPointer:'', bgId:v.bgId}); });
+            Object.keys(entry).forEach(function(k){ if(k==='owner'||k==='slug'||k==='updatedAt') return; var v=entry[k]; if(v&&typeof v==='object'&&v.cloudUrl) jobs.push({owner:String(v.owner||entry.owner||''), slug:String(v.slug||entry.slug||''), mediaId:String(v.mediaId||k), type:v.type||(isText?'text':'photo'), caption:v.caption||'', text:v.text||'', tags:v.tags||[], ts:v.ts||0, cloudUrl:String(v.cloudUrl), localPointer:v.localPointer||v.cloudUrl, bgId:v.bgId}); });
             return;
           }
           arr.forEach(function(u){
             try{
-              var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(!url||(String(url).indexOf('data:')!==0 && String(url).indexOf('https://')!==0)) return;
+              var url=typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(!url||String(url).indexOf('data:')!==0) return;
               if(_seenCloud[String(url)]) return; _seenCloud[String(url)]=1;
               var _owner=String(entry&&entry.owner||''); var _slg=String(entry&&entry.slug||'');
               var _mid='pvmedia_legacy_'+pvFbHashStr(String(url).slice(0,500)+'|'+String(url).length);
@@ -16427,11 +16381,11 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
                   try{
                     var entry = obj[slg]; if(!entry || typeof entry!=='object') return;
                     if(Array.isArray(entry)){
-                      entry.forEach(function(u){ try{ var _u = typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(_u && (String(_u).indexOf('data:')===0 || String(_u).indexOf('https://')===0)) _jobs.push({owner:String(slg).replace(/_/g,' '), slug:slg, mediaId:'pvmedia_'+slg+'_'+_hash(_u), type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(_u), localPointer:String(_u)}); }catch(e){} });
+                      entry.forEach(function(u){ try{ var _u = typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(_u && String(_u).indexOf('data:')===0) _jobs.push({owner:String(slg).replace(/_/g,' '), slug:slg, mediaId:'pvmedia_'+slg+'_'+_hash(_u), type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(_u), localPointer:String(_u)}); }catch(e){} });
                       return;
                     }
                     if(Array.isArray(entry.posts)){
-                      entry.posts.forEach(function(u){ try{ var _u2 = typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(_u2 && (String(_u2).indexOf('data:')===0 || String(_u2).indexOf('https://')===0)) _jobs.push({owner:String(entry.owner||slg).replace(/_/g,' '), slug:slg, mediaId:'pvmedia_'+slg+'_'+_hash(_u2), type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(_u2), localPointer:String(_u2)}); }catch(e){} });
+                      entry.posts.forEach(function(u){ try{ var _u2 = typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(_u2 && String(_u2).indexOf('data:')===0) _jobs.push({owner:String(entry.owner||slg).replace(/_/g,' '), slug:slg, mediaId:'pvmedia_'+slg+'_'+_hash(_u2), type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(_u2), localPointer:String(_u2)}); }catch(e){} });
                       return;
                     }
                     Object.keys(entry).forEach(function(k){
@@ -16439,8 +16393,8 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
                         if(k==='owner' || k==='slug' || k==='updatedAt') return;
                         var v = entry[k]; if(!v || typeof v!=='object') return;
                         var _c = String(v.cloudUrl||v.localPointer||'');
-                        if(_c.indexOf('data:')!==0 && _c.indexOf('https://')!==0) return;
-                        _jobs.push({owner:String(v.owner||entry.owner||slg).replace(/_/g,' '), slug:String(v.slug||slg), mediaId:String(v.mediaId||k), type:v.type||(isText?'text':'photo'), caption:v.caption||'', text:v.text||'', tags:v.tags||[], ts:v.ts||0, cloudUrl:_c, posterUrl:String(v.posterUrl||''), localPointer:'', bgId:v.bgId});
+                        if(_c.indexOf('data:')!==0) return;
+                        _jobs.push({owner:String(v.owner||entry.owner||slg).replace(/_/g,' '), slug:String(v.slug||slg), mediaId:String(v.mediaId||k), type:v.type||(isText?'text':'photo'), caption:v.caption||'', text:v.text||'', tags:v.tags||[], ts:v.ts||0, cloudUrl:_c, localPointer:v.localPointer||_c, bgId:v.bgId});
                       }catch(e){}
                     });
                   }catch(e){}
@@ -16455,10 +16409,10 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
                   Object.keys(mObj).forEach(function(mk){
                     try{
                       var mm = mObj[mk]; if(!mm || typeof mm!=='object') return;
-                      var _cc = String(mm.cloudUrl||mm.localPointer||''); if(_cc.indexOf('data:')!==0 && _cc.indexOf('https://')!==0) return;
+                      var _cc = String(mm.cloudUrl||mm.localPointer||''); if(_cc.indexOf('data:')!==0) return;
                       var _mmid = String(mm.mediaId||mk);
                       if(_jobs.some(function(j){ return j.mediaId===_mmid && j.slug===slg; })) return;
-                      _jobs.push({owner:String(mm.owner||'').trim()||String(slg).replace(/_/g,' '), slug:slg, mediaId:_mmid, type:mm.type||'photo', caption:mm.caption||'', text:mm.text||'', tags:mm.tags||[], ts:mm.ts||0, cloudUrl:_cc, posterUrl:String(mm.posterUrl||''), localPointer:'', bgId:mm.bgId});
+                      _jobs.push({owner:String(mm.owner||'').trim()||String(slg).replace(/_/g,' '), slug:slg, mediaId:_mmid, type:mm.type||'photo', caption:mm.caption||'', text:mm.text||'', tags:mm.tags||[], ts:mm.ts||0, cloudUrl:_cc, localPointer:mm.localPointer||_cc, bgId:mm.bgId});
                     }catch(e){}
                   });
                 }catch(e){}
