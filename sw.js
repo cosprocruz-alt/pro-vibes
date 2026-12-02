@@ -1,6 +1,6 @@
 // PRO VIBES PWA SW V19 - Cache + FCM Background Push - VAPID in index.html, FCM handled here
 const CACHE = 'pro-vibes-v19';
-const CORE = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).catch(function(){}));
   self.skipWaiting();
@@ -21,7 +21,7 @@ self.addEventListener('fetch', function(e){
       caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
       return res;
     }).catch(function(){
-      return caches.match(e.request).then(function(m){ return m || caches.match('/index.html'); });
+      return caches.match(e.request).then(function(m){ return m || caches.match('./index.html'); });
     })
   );
 });
@@ -43,8 +43,8 @@ try{
     const title = (payload.notification && payload.notification.title) || 'PRO VIBES';
     const options = {
       body: (payload.notification && payload.notification.body) || (payload.data && payload.data.body) || 'New message in PRO VIBES',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
       data: payload.data || {}
     };
     return self.registration.showNotification(title, options);
@@ -53,7 +53,7 @@ try{
     e.notification.close();
     e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
       for(var i=0;i<list.length;i++){ if('focus' in list[i]) return list[i].focus(); }
-      if(clients.openWindow) return clients.openWindow('/');
+      if(clients.openWindow) return clients.openWindow('./index.html');
     }));
   });
 }catch(e){}
