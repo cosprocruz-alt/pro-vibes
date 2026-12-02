@@ -3487,7 +3487,7 @@ if(you){you.addEventListener('click', pvOpenAddStory);you.addEventListener('keyd
         var url=URL.createObjectURL(file);
         img.onload=function(){
           try{
-            var attempts=[{max:1080,q:0.82},{max:1080,q:0.72},{max:960,q:0.65},{max:720,q:0.60},{max:640,q:0.55}];
+            var attempts=[{max:1080,q:0.85},{max:1080,q:0.75},{max:1080,q:0.65},{max:960,q:0.62},{max:720,q:0.60},{max:640,q:0.55},{max:480,q:0.52},{max:320,q:0.48},{max:240,q:0.45}];
             var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
             var tryOne=function(ix){
               if(ix>=attempts.length){ try{URL.revokeObjectURL(url);}catch(e){} resolve(file); return; }
@@ -3495,10 +3495,10 @@ if(you){you.addEventListener('click', pvOpenAddStory);you.addEventListener('keyd
               var scale=Math.min(1, maxSide/Math.max(w,h));
               var cw=Math.max(1, Math.round(w*scale)), ch=Math.max(1, Math.round(h*scale));
               var c=document.createElement('canvas'); c.width=cw; c.height=ch;
-              var ctx=c.getContext('2d'); ctx.fillStyle='#000'; ctx.fillRect(0,0,cw,ch); ctx.drawImage(img,0,0,cw,ch);
+              var ctx=c.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cw,ch); ctx.drawImage(img,0,0,cw,ch);
               c.toBlob(function(blob){
-                if(blob && blob.size<=300000){ try{URL.revokeObjectURL(url);}catch(e){} resolve(blob); }
-                else if(blob && ix===attempts.length-1){ try{URL.revokeObjectURL(url);}catch(e){} resolve(blob); }
+                if(!blob){ tryOne(ix+1); return; }
+                if(blob.size<=300000 || ix===attempts.length-1 || blob.size<=1200000){ try{URL.revokeObjectURL(url);}catch(e){} resolve(blob); }
                 else tryOne(ix+1);
               }, 'image/jpeg', q);
             };
@@ -3511,49 +3511,72 @@ if(you){you.addEventListener('click', pvOpenAddStory);you.addEventListener('keyd
     });
   }
   function pvCompressVideoFile(file){
-    /* FACEBOOK / WHATSAPP VIDEO - 29 Nov 2026 - User: compress exactly like Facebook / WhatsApp.
-       WhatsApp: 720p max, 30fps, ~1Mbps, H.264 + AAC. Facebook feed: 720p, ~1-2Mbps.
-       BEFORE: if video <4MB e dey keep original, no compress - na why small 1080p video still heavy for Home.
-       NOW: compress EVERY video wey dey over 720p or over 1MB, no matter how small. Only keep original if e already small (<=1MB) AND already <=720p.
-       Bitrate by length: <=30s = 720p / 1Mbps, 30-90s = 640p / 800kbps, >90s = 480p / 600kbps. Max 5 mins. Never fail post. */
     return new Promise(function(resolve){
       try{
         if(!file || !file.type || file.type.indexOf('video/')!==0){ resolve(file); return; }
         if(typeof MediaRecorder==='undefined' || !document.createElement('canvas').captureStream){ resolve(file); return; }
         var url=''; try{ url=URL.createObjectURL(file); }catch(e){ resolve(file); return; }
-        var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.src=url;
-        var finished=false; var finish=function(out){ if(finished) return; finished=true; try{ URL.revokeObjectURL(url); }catch(e){} try{ if(vid){ vid.pause(); vid.removeAttribute('src'); } }catch(e){} resolve(out||file); };
-        vid.onloadedmetadata=function(){
-          try{
-            if(!vid.duration || vid.duration>300){ finish(file); return; }
-            var vw=vid.videoWidth||0, vh=vid.videoHeight||0; if(!vw||!vh){ finish(file); return; }
-            if((file.size||0) <= 1000000 && Math.max(vw,vh) <= 720){ finish(file); return; }
-            var maxSide=720, bitrate=1000000;
-            if(vid.duration>90){ maxSide=480; bitrate=600000; }
-            else if(vid.duration>30){ maxSide=640; bitrate=800000; }
-            var sc=Math.min(1, maxSide/Math.max(vw,vh));
-            var cw=Math.max(2, Math.round(vw*sc/2)*2), ch=Math.max(2, Math.round(vh*sc/2)*2);
-            var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d');
-            var canvasStream=cv.captureStream(30);
-            var tracks=canvasStream.getVideoTracks().slice();
-            try{ if(typeof vid.captureStream==='function'){ var os=vid.captureStream(); var at=os.getAudioTracks(); if(at&&at.length) tracks.push(at[0]); } else if(typeof vid.mozCaptureStream==='function'){ var os2=vid.mozCaptureStream(); var at2=os2.getAudioTracks(); if(at2&&at2.length) tracks.push(at2[0]); } }catch(e){}
-            var combined=new MediaStream(tracks);
-            var mime=''; ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; });
-            var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:bitrate}:{videoBitsPerSecond:bitrate}); }catch(e){ finish(file); return; }
-            var chunks=[]; rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
-            rec.onstop=function(){ try{ var blob=new Blob(chunks, {type: mime||'video/webm'}); if(!blob.size || blob.size>=file.size){ finish(file); return; } try{ var outFile=new File([blob], file.name||'video.mp4', {type: blob.type||'video/mp4'}); finish(outFile); }catch(e2){ finish(blob); } }catch(e){ finish(file); } };
-            /* NO TOAST / NO STATUS for compress - 29 Nov 2026 - User: No toast for that pls. Compress silent like Facebook / WhatsApp, just draw frames. */
-            var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
-            vid.onended=function(){ try{ rec.stop(); }catch(e){ finish(file); } };
-            vid.onerror=function(){ finish(file); };
-            var started=false; var startRec=function(){ if(started) return; started=true; try{ ctx.drawImage(vid,0,0,cw,ch); }catch(e){} try{ rec.start(250); }catch(e){ finish(file); return; } draw(); try{ var pp=vid.play(); if(pp&&pp.catch) pp.catch(function(){ finish(file); }); }catch(e){ finish(file); } setTimeout(function(){ try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(e){} try{ vid.pause(); }catch(e){} }, (vid.duration*1000)+5000); };
-            try{ vid.currentTime=0; }catch(e){}
-            vid.onseeked=function(){ setTimeout(startRec, 120); };
-            setTimeout(function(){ if(!started) startRec(); }, 800);
-          }catch(e){ finish(file); }
+        var ladder=[{maxSide:720,br:1000000,fps:30},{maxSide:640,br:700000,fps:30},{maxSide:480,br:500000,fps:24},{maxSide:360,br:350000,fps:24},{maxSide:240,br:220000,fps:20}];
+        var smallestBlob=null;
+        var tryPass=function(passIdx, duration, vw, vh){
+          if(passIdx>=ladder.length){
+            try{URL.revokeObjectURL(url);}catch(e){}
+            if(smallestBlob){ try{ var outFile=new File([smallestBlob], file.name||'video.mp4', {type: smallestBlob.type||'video/mp4'}); resolve(outFile); }catch(e2){ resolve(smallestBlob); } return; }
+            resolve(file); return;
+          }
+          var step=ladder[passIdx];
+          var capByDuration=Math.floor(1200000*8/Math.max(1,duration))*0.92;
+          var bitrate=Math.min(step.br, Math.max(120000, Math.floor(capByDuration)));
+          var sc=Math.min(1, step.maxSide/Math.max(vw,vh));
+          var cw=Math.max(2, Math.round(vw*sc/2)*2), ch=Math.max(2, Math.round(vh*sc/2)*2);
+          var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.src=url;
+          var finished=false;
+          var finishPass=function(outBlob){
+            if(finished) return; finished=true;
+            try{ vid.pause(); vid.removeAttribute('src'); }catch(e){}
+            if(!outBlob || !outBlob.size){ tryPass(passIdx+1, duration, vw, vh); return; }
+            if(!smallestBlob || outBlob.size < smallestBlob.size) smallestBlob=outBlob;
+            if(outBlob.size<=1200000){
+              try{URL.revokeObjectURL(url);}catch(e){}
+              try{ var outFile=new File([outBlob], file.name||'video.mp4', {type: outBlob.type||'video/mp4'}); resolve(outFile); }catch(e2){ resolve(outBlob); }
+              return;
+            }
+            tryPass(passIdx+1, duration, vw, vh);
+          };
+          vid.onloadedmetadata=function(){
+            try{
+              var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d');
+              var canvasStream=cv.captureStream(step.fps);
+              var tracks=canvasStream.getVideoTracks().slice();
+              try{ if(typeof vid.captureStream==='function'){ var os=vid.captureStream(); var at=os.getAudioTracks(); if(at&&at.length) tracks.push(at[0]); } else if(typeof vid.mozCaptureStream==='function'){ var os2=vid.mozCaptureStream(); var at2=os2.getAudioTracks(); if(at2&&at2.length) tracks.push(at2[0]); } }catch(e){}
+              var combined=new MediaStream(tracks);
+              var mime=''; ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; });
+              var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:bitrate, audioBitsPerSecond:64000}:{videoBitsPerSecond:bitrate}); }catch(e){ finishPass(null); return; }
+              var chunks=[]; rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
+              rec.onstop=function(){ try{ var blob=new Blob(chunks, {type: mime||'video/webm'}); finishPass(blob); }catch(e){ finishPass(null); } };
+              var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
+              vid.onended=function(){ try{ rec.stop(); }catch(e){ finishPass(null); } };
+              vid.onerror=function(){ finishPass(null); };
+              var started=false; var startRec=function(){ if(started) return; started=true; try{ ctx.drawImage(vid,0,0,cw,ch); }catch(e){} try{ rec.start(250); }catch(e){ finishPass(null); return; } draw(); try{ var pp=vid.play(); if(pp&&pp.catch) pp.catch(function(){ finishPass(null); }); }catch(e){ finishPass(null); } setTimeout(function(){ try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(e){} try{ vid.pause(); }catch(e){} }, (duration*1000)+5000); };
+              try{ vid.currentTime=0; }catch(e){}
+              vid.onseeked=function(){ setTimeout(startRec, 120); };
+              setTimeout(function(){ if(!started) startRec(); }, 800);
+            }catch(e){ finishPass(null); }
+          };
+          vid.onerror=function(){ finishPass(null); };
         };
-        vid.onerror=function(){ finish(file); };
-        setTimeout(function(){ finish(file); }, 95000);
+        var probe=document.createElement('video'); probe.muted=true; probe.playsInline=true; probe.preload='auto'; probe.src=url;
+        probe.onloadedmetadata=function(){
+          try{
+            var dur=probe.duration||0; var vw=probe.videoWidth||0; var vh=probe.videoHeight||0;
+            try{ probe.pause(); probe.removeAttribute('src'); }catch(e){}
+            if(!dur || dur>300 || !vw || !vh){ try{URL.revokeObjectURL(url);}catch(e){} resolve(file); return; }
+            if((file.size||0)<=1200000 && Math.max(vw,vh)<=720){ try{URL.revokeObjectURL(url);}catch(e){} resolve(file); return; }
+            tryPass(0, dur, vw, vh);
+          }catch(e){ try{URL.revokeObjectURL(url);}catch(_e){} resolve(file); }
+        };
+        probe.onerror=function(){ try{URL.revokeObjectURL(url);}catch(e){} resolve(file); };
+        setTimeout(function(){ try{URL.revokeObjectURL(url);}catch(e){} resolve(file); }, 95000);
       }catch(e){ resolve(file); }
     });
   }
@@ -14579,14 +14602,16 @@ try{
   function loadImageFromFile(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file);var img=new Image();img.onload=function(){URL.revokeObjectURL(url);res(img);};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('image'));};img.src=url;});}
   function compressImageFile(file){
     return loadImageFromFile(file).then(function(img){
-      /* FACEBOOK / WHATSAPP PHOTO - 29 Nov 2026: max 1080px, JPEG, target <=300KB like FB feed / WhatsApp. */
       var attempts = [
-        {max:1080, q:0.82},
-        {max:1080, q:0.72},
-        {max:960, q:0.65},
+        {max:1080, q:0.85},
+        {max:1080, q:0.75},
+        {max:1080, q:0.65},
+        {max:960, q:0.62},
         {max:720, q:0.60},
         {max:640, q:0.55},
-        {max:480, q:0.52}
+        {max:480, q:0.52},
+        {max:320, q:0.48},
+        {max:240, q:0.45}
       ];
       var best = null;
       for(var a=0; a<attempts.length; a++){
@@ -14600,57 +14625,133 @@ try{
         var c = document.createElement('canvas');
         c.width = cw; c.height = ch;
         var ctx = c.getContext('2d');
-        ctx.fillStyle = '#000'; ctx.fillRect(0,0,cw,ch);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,cw,ch);
         ctx.drawImage(img, 0, 0, cw, ch);
         var out = c.toDataURL('image/jpeg', q);
         var approx = Math.round(out.length * 0.75);
         best = {dataUrl:out, size:approx};
         if(approx <= 300000) break;
+        if(approx <= 1200000 && a>=2) break;
       }
       return best;
     });
   }
   function readAsDataURL(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(r.error||new Error('read'));};r.readAsDataURL(file);});}
   function compressVideoFile(file){
-    // FACEBOOK / WHATSAPP VIDEO FOR HOME POSTS - 29 Nov 2026 - User: compress exactly like Facebook / WhatsApp.
-    // WhatsApp: 720p, 30fps, ~1Mbps. Facebook feed: 720p. BEFORE: small videos <4MB keep original, no compress. NOW: compress every video over 720p or over 1MB.
     return new Promise(function(resolve){
+      var blobToDataUrl = function(blob, cb){
+        try{
+          var fr = new FileReader();
+          fr.onload = function(){ try{ cb(String(fr.result||'')); }catch(e){ cb(''); } };
+          fr.onerror = function(){ cb(''); };
+          fr.readAsDataURL(blob);
+        }catch(e){ cb(''); }
+      };
+      var doneData = function(blob){
+        try{
+          var sz = blob ? (blob.size||0) : 0;
+          blobToDataUrl(blob, function(dUrl){
+            resolve({dataUrl:dUrl||'', size:sz, kept:true, blob:blob});
+          });
+        }catch(e){ resolve({dataUrl:'', size:0, kept:true, blob:blob}); }
+      };
       try{
         if(!file){ resolve({dataUrl:'', size:0, kept:true, blob:file}); return; }
-        var done=function(blob, size){ try{ var pv=''; try{ pv=URL.createObjectURL(blob); }catch(e){ pv=''; } resolve({dataUrl:pv, size:size||blob.size||0, kept:true, blob:blob}); }catch(e){ resolve({dataUrl:'', size:file.size||0, kept:true, blob:file}); } };
-        if((file.size||0) < 200000){ done(file, file.size||0); return; } /* tiny file, no need compress */
-        if(typeof MediaRecorder==='undefined' || !document.createElement('canvas').captureStream){ done(file, file.size||0); return; }
-        var url=''; try{ url=URL.createObjectURL(file); }catch(e){ done(file, file.size||0); return; }
-        var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.src=url;
-        var finished=false; var finish=function(outBlob){ if(finished) return; finished=true; try{ URL.revokeObjectURL(url); }catch(e){} try{ if(vid){ vid.pause(); vid.removeAttribute('src'); } }catch(e){} if(!outBlob || outBlob.size>=file.size) done(file, file.size||0); else done(outBlob, outBlob.size); };
-        vid.onloadedmetadata=function(){
-          try{
-            if(!vid.duration || vid.duration>300){ finish(null); return; } /* max 5 mins, like WhatsApp */
-            var vw=vid.videoWidth||0, vh=vid.videoHeight||0; if(!vw||!vh){ finish(null); return; }
-            if((file.size||0) <= 1000000 && Math.max(vw,vh) <= 720){ finish(null); return; } /* already WhatsApp-small */
-            var maxSide=720, _br=1000000; if(vid.duration>90){ maxSide=480; _br=600000; } else if(vid.duration>30){ maxSide=640; _br=800000; } var sc=Math.min(1, maxSide/Math.max(vw,vh));
-            var cw=Math.max(2, Math.round(vw*sc/2)*2), ch=Math.max(2, Math.round(vh*sc/2)*2);
-            var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d');
-            var canvasStream=cv.captureStream(30); /* 30fps like FB / WhatsApp */
-            var tracks=canvasStream.getVideoTracks().slice();
-            try{ if(typeof vid.captureStream==='function'){ var os=vid.captureStream(); var at=os.getAudioTracks(); if(at&&at.length) tracks.push(at[0]); } else if(typeof vid.mozCaptureStream==='function'){ var os2=vid.mozCaptureStream(); var at2=os2.getAudioTracks(); if(at2&&at2.length) tracks.push(at2[0]); } }catch(e){}
-            var combined=new MediaStream(tracks);
-            var mime=''; ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m; }); /* Prefer MP4 H.264 like FB / WhatsApp */
-            var rec=null; try{ rec=new MediaRecorder(combined, mime?{mimeType:mime, videoBitsPerSecond:_br}:{videoBitsPerSecond:_br}); }catch(e){ finish(null); return; }
-            var chunks=[]; rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
-            rec.onstop=function(){ try{ var blob=new Blob(chunks, {type: mime||'video/webm'}); if(!blob.size){ finish(null); return; } try{ var outFile=new File([blob], file.name||'video.webm', {type: blob.type||'video/webm'}); finish(outFile); }catch(e2){ finish(blob); } }catch(e){ finish(null); } };
-            /* NO TOAST / NO STATUS for compress - silent like Facebook / WhatsApp, just draw frames. */
-            var draw=function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
-            vid.onended=function(){ try{ rec.stop(); }catch(e){ finish(null); } };
-            vid.onerror=function(){ finish(null); };
-            var started=false; var startRec=function(){ if(started) return; started=true; try{ ctx.drawImage(vid,0,0,cw,ch); }catch(e){} try{ rec.start(250); }catch(e){ finish(null); return; } draw(); try{ var pp=vid.play(); if(pp&&pp.catch) pp.catch(function(){ finish(null); }); }catch(e){ finish(null); } setTimeout(function(){ try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(e){} try{ vid.pause(); }catch(e){} }, (vid.duration*1000)+5000); };
-            try{ vid.currentTime=0; }catch(e){}
-            vid.onseeked=function(){ setTimeout(startRec, 120); };
-            setTimeout(function(){ if(!started) startRec(); }, 800);
-          }catch(e){ finish(null); }
+        if((file.size||0) < 200000){ doneData(file); return; }
+        if(typeof MediaRecorder==='undefined' || !document.createElement('canvas').captureStream){
+          if((file.size||0) <= 1200000){ doneData(file); return; }
+          resolve({dataUrl:'', size:file.size||0, kept:false, blob:file}); return;
+        }
+        var srcUrl = ''; try{ srcUrl = URL.createObjectURL(file); }catch(e){ doneData(file); return; }
+        var ladder = [
+          {maxSide:720, br:1000000, fps:30},
+          {maxSide:640, br:700000, fps:30},
+          {maxSide:480, br:500000, fps:24},
+          {maxSide:360, br:350000, fps:24},
+          {maxSide:240, br:220000, fps:20}
+        ];
+        var smallestBlob = null;
+        var tryPass = function(passIdx, duration, vw, vh){
+          if(passIdx >= ladder.length){
+            try{ URL.revokeObjectURL(srcUrl); }catch(e){}
+            if(smallestBlob){ doneData(smallestBlob); return; }
+            if((file.size||0) <= 1200000){ doneData(file); return; }
+            resolve({dataUrl:'', size:file.size||0, kept:false, blob:file}); return;
+          }
+          var step = ladder[passIdx];
+          var capByDuration = Math.floor(1200000 * 8 / Math.max(1, duration)) * 0.92;
+          var br = Math.min(step.br, Math.max(120000, Math.floor(capByDuration)));
+          var sc = Math.min(1, step.maxSide / Math.max(vw, vh));
+          var cw = Math.max(2, Math.round(vw * sc / 2) * 2);
+          var ch = Math.max(2, Math.round(vh * sc / 2) * 2);
+          var vid = document.createElement('video');
+          vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.src = srcUrl;
+          var finished = false;
+          var finishPass = function(outBlob){
+            if(finished) return; finished = true;
+            try{ vid.pause(); vid.removeAttribute('src'); }catch(e){}
+            if(!outBlob || !outBlob.size){ tryPass(passIdx + 1, duration, vw, vh); return; }
+            if(!smallestBlob || outBlob.size < smallestBlob.size) smallestBlob = outBlob;
+            if(outBlob.size <= 1200000){ try{ URL.revokeObjectURL(srcUrl); }catch(e){} doneData(outBlob); return; }
+            tryPass(passIdx + 1, duration, vw, vh);
+          };
+          vid.onloadedmetadata = function(){
+            try{
+              var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+              var ctx = cv.getContext('2d');
+              var canvasStream = cv.captureStream(step.fps);
+              var tracks = canvasStream.getVideoTracks().slice();
+              try{
+                if(typeof vid.captureStream==='function'){ var os = vid.captureStream(); var at = os.getAudioTracks(); if(at && at.length) tracks.push(at[0]); }
+                else if(typeof vid.mozCaptureStream==='function'){ var os2 = vid.mozCaptureStream(); var at2 = os2.getAudioTracks(); if(at2 && at2.length) tracks.push(at2[0]); }
+              }catch(e){}
+              var combined = new MediaStream(tracks);
+              var mime = '';
+              ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].forEach(function(m){ if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m; });
+              var rec = null;
+              try{ rec = new MediaRecorder(combined, mime ? {mimeType:mime, videoBitsPerSecond:br, audioBitsPerSecond:64000} : {videoBitsPerSecond:br}); }catch(e){ finishPass(null); return; }
+              var chunks = [];
+              rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+              rec.onstop = function(){
+                try{
+                  var blob = new Blob(chunks, {type: mime || 'video/webm'});
+                  if(!blob.size){ finishPass(null); return; }
+                  finishPass(blob);
+                }catch(e){ finishPass(null); }
+              };
+              var draw = function(){ try{ if(vid.readyState>=2 && !vid.paused && !vid.ended){ ctx.drawImage(vid,0,0,cw,ch); } }catch(e){} if(!vid.ended && !finished) requestAnimationFrame(draw); };
+              vid.onended = function(){ try{ rec.stop(); }catch(e){ finishPass(null); } };
+              vid.onerror = function(){ finishPass(null); };
+              var started = false;
+              var startRec = function(){
+                if(started) return; started = true;
+                try{ ctx.drawImage(vid,0,0,cw,ch); }catch(e){}
+                try{ rec.start(250); }catch(e){ finishPass(null); return; }
+                draw();
+                try{ var pp = vid.play(); if(pp && pp.catch) pp.catch(function(){ finishPass(null); }); }catch(e){ finishPass(null); }
+                setTimeout(function(){ try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(e){} try{ vid.pause(); }catch(e){} }, (duration*1000)+5000);
+              };
+              try{ vid.currentTime = 0; }catch(e){}
+              vid.onseeked = function(){ setTimeout(startRec, 120); };
+              setTimeout(function(){ if(!started) startRec(); }, 800);
+            }catch(e){ finishPass(null); }
+          };
+          vid.onerror = function(){ finishPass(null); };
         };
-        vid.onerror=function(){ finish(null); };
-        setTimeout(function(){ finish(null); }, 95000);
+        var probe = document.createElement('video');
+        probe.muted = true; probe.playsInline = true; probe.preload = 'auto'; probe.src = srcUrl;
+        probe.onloadedmetadata = function(){
+          try{
+            var dur = probe.duration || 0;
+            var vw = probe.videoWidth || 0; var vh = probe.videoHeight || 0;
+            try{ probe.pause(); probe.removeAttribute('src'); }catch(e){}
+            if(!dur || dur > 300 || !vw || !vh){ doneData(file); return; }
+            if((file.size||0) <= 1200000 && Math.max(vw, vh) <= 720){ try{ URL.revokeObjectURL(srcUrl); }catch(e){} doneData(file); return; }
+            tryPass(0, dur, vw, vh);
+          }catch(e){ doneData(file); }
+        };
+        probe.onerror = function(){ doneData(file); };
+        setTimeout(function(){ try{ probe.pause(); }catch(e){} }, 95000);
       }catch(e){ resolve({dataUrl:'', size:file.size||0, kept:true, blob:file}); }
     });
   }
@@ -14699,13 +14800,39 @@ try{
              Photos already use dataUrl cloudUrl if <1.5MB. Videos now do the SAME, so small videos go public too.
              Big videos (>1.5MB) still stay idb:// pointer only - dataUrl for big video go truncate for localStorage/Firebase and play black, as before.
              To make big videos public, need file storage (Firebase Storage / Cloudinary) - RTDB alone no fit carry am. */
-          var cloudUrl = pointer;
-          if(it.compressedUrl && it.compressedSize && it.compressedSize < 1500000) cloudUrl = it.compressedUrl;
-          return pvMediaPut(mediaId, blob).then(function(){
-            entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:cloudUrl});
-          }).catch(function(){
-            entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:cloudUrl});
-          });
+          var cloudUrl = '';
+          if(it.compressedUrl && String(it.compressedUrl).indexOf('data:')===0) cloudUrl = it.compressedUrl;
+          else if(it.compressedUrl && String(it.compressedUrl).indexOf('blob:')===0) cloudUrl = it.compressedUrl;
+          var _saveEntry = function(finalCloud){
+            return pvMediaPut(mediaId, blob).then(function(){
+              entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:finalCloud});
+            }).catch(function(){
+              entries.push({item:it, mediaId:mediaId, pointer:pointer, cloudUrl:finalCloud});
+            });
+          };
+          if(cloudUrl && String(cloudUrl).indexOf('blob:')===0){
+            var _b = blob;
+            return new Promise(function(_res){
+              try{
+                var _fr = new FileReader();
+                _fr.onload = function(){ try{ var _d = String(_fr.result||''); if(_d.indexOf('data:')===0) cloudUrl = _d; }catch(e){} _saveEntry(cloudUrl).then(_res).catch(_res); };
+                _fr.onerror = function(){ _saveEntry(cloudUrl).then(_res).catch(_res); };
+                _fr.readAsDataURL(_b);
+              }catch(e){ _saveEntry(cloudUrl).then(_res).catch(_res); }
+            });
+          }
+          if(!cloudUrl && blob){
+            var _b2 = blob;
+            return new Promise(function(_res2){
+              try{
+                var _fr2 = new FileReader();
+                _fr2.onload = function(){ try{ var _d2 = String(_fr2.result||''); if(_d2.indexOf('data:')===0) cloudUrl = _d2; }catch(e){} _saveEntry(cloudUrl).then(_res2).catch(_res2); };
+                _fr2.onerror = function(){ _saveEntry(cloudUrl).then(_res2).catch(_res2); };
+                _fr2.readAsDataURL(_b2);
+              }catch(e){ _saveEntry(cloudUrl).then(_res2).catch(_res2); }
+            });
+          }
+          return _saveEntry(cloudUrl);
         });
       });
       return chain.then(function(){ return entries; });
@@ -16239,10 +16366,65 @@ body.pv-home-post-open .bottom-nav{transform:translateY(110%);pointer-events:non
   try{ window.addEventListener('storage', function(ev){ try{ if(ev && ev.key && (ev.key.indexOf('pro_vibes_user_posts__')===0 || ev.key.indexOf('pv_post_metas__')===0)) queueRender(); }catch(e){} }); }catch(e){}
   window.pvFbPushPostToEveryone=function(){ try{ document.dispatchEvent(new CustomEvent('pv-post-pushed')); }catch(e){} try{ queueRender(); }catch(e){} try{ pvFbStartRealtime(); }catch(e){} };
   function syncAllHomeFromFirebase(){
-    // KEPT NAME for callers, NEW MEANING: ensure SDK listener is on + run legacy import ONCE.
-    // No more full-fetch every call, no more 5s poll. Push does the work.
     try{ pvFbStartRealtime(); }catch(e){}
     try{ pvFbMigrateLegacyOnce(); }catch(e){}
+    try{
+      if(navigator.onLine!==false && typeof fetchJSON==='function' && typeof pvFbSaveIncomingPost==='function'){
+        Promise.all([fetchJSON(BASE+'/pro_vibes/posts.json'), fetchJSON(BASE+'/pro_vibes/post_metas.json'), fetchJSON(BASE+'/pro_vibes/home_text_posts.json')]).then(function(results){
+          try{
+            var _allPosts = results[0]||{}; var _allMetas = results[1]||{}; var _allText = results[2]||{};
+            var _jobs = [];
+            var _hash = function(s){ var h=5381; var str=String(s||''); for(var i=0;i<str.length;i++){ h=((h*33)+str.charCodeAt(i))>>>0; } return h.toString(36); };
+            var _collect = function(obj, isText){
+              try{
+                Object.keys(obj||{}).forEach(function(slg){
+                  try{
+                    var entry = obj[slg]; if(!entry || typeof entry!=='object') return;
+                    if(Array.isArray(entry)){
+                      entry.forEach(function(u){ try{ var _u = typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(_u && String(_u).indexOf('data:')===0) _jobs.push({owner:String(slg).replace(/_/g,' '), slug:slg, mediaId:'pvmedia_'+slg+'_'+_hash(_u), type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(_u), localPointer:String(_u)}); }catch(e){} });
+                      return;
+                    }
+                    if(Array.isArray(entry.posts)){
+                      entry.posts.forEach(function(u){ try{ var _u2 = typeof u==='string'?u:(u&&u.image?u.image:(u&&u.url?u.url:'')); if(_u2 && String(_u2).indexOf('data:')===0) _jobs.push({owner:String(entry.owner||slg).replace(/_/g,' '), slug:slg, mediaId:'pvmedia_'+slg+'_'+_hash(_u2), type:isText?'text':'photo', caption:'', text:'', tags:[], ts:0, cloudUrl:String(_u2), localPointer:String(_u2)}); }catch(e){} });
+                      return;
+                    }
+                    Object.keys(entry).forEach(function(k){
+                      try{
+                        if(k==='owner' || k==='slug' || k==='updatedAt') return;
+                        var v = entry[k]; if(!v || typeof v!=='object') return;
+                        var _c = String(v.cloudUrl||v.localPointer||'');
+                        if(_c.indexOf('data:')!==0) return;
+                        _jobs.push({owner:String(v.owner||entry.owner||slg).replace(/_/g,' '), slug:String(v.slug||slg), mediaId:String(v.mediaId||k), type:v.type||(isText?'text':'photo'), caption:v.caption||'', text:v.text||'', tags:v.tags||[], ts:v.ts||0, cloudUrl:_c, localPointer:v.localPointer||_c, bgId:v.bgId});
+                      }catch(e){}
+                    });
+                  }catch(e){}
+                });
+              }catch(e){}
+            };
+            _collect(_allPosts, false); _collect(_allText, true);
+            try{
+              Object.keys(_allMetas||{}).forEach(function(slg){
+                try{
+                  var mObj = _allMetas[slg]; if(!mObj || typeof mObj!=='object') return;
+                  Object.keys(mObj).forEach(function(mk){
+                    try{
+                      var mm = mObj[mk]; if(!mm || typeof mm!=='object') return;
+                      var _cc = String(mm.cloudUrl||mm.localPointer||''); if(_cc.indexOf('data:')!==0) return;
+                      var _mmid = String(mm.mediaId||mk);
+                      if(_jobs.some(function(j){ return j.mediaId===_mmid && j.slug===slg; })) return;
+                      _jobs.push({owner:String(mm.owner||'').trim()||String(slg).replace(/_/g,' '), slug:slg, mediaId:_mmid, type:mm.type||'photo', caption:mm.caption||'', text:mm.text||'', tags:mm.tags||[], ts:mm.ts||0, cloudUrl:_cc, localPointer:mm.localPointer||_cc, bgId:mm.bgId});
+                    }catch(e){}
+                  });
+                }catch(e){}
+              });
+            }catch(e){}
+            var _chain = Promise.resolve();
+            _jobs.forEach(function(j){ _chain = _chain.then(function(){ return pvFbSaveIncomingPost(j).catch(function(){}); }); });
+            _chain.then(function(){ try{ queueRender(); }catch(e){} }).catch(function(){});
+          }catch(e){}
+        }).catch(function(){});
+      }
+    }catch(e){}
     return Promise.resolve();
   }
   function syncOwner(owner){ return syncAllHomeFromFirebase(); }
