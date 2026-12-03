@@ -3737,29 +3737,6 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){ var _gmA={}; try{ _
       if(swBtn) swBtn.textContent='Log in';
     }
     clearErr();
-    /* AUTO-FILL OLD NAME ONLY FOR SIGNUP - Old people fit forget name, type another name, e go create new account, dem go sad.
-       If signup and input empty, fill with old name wey dem dey answer for app before (pro_vibes_user_name / last user / accounts list) BUT only if that old name never secure with Gmail yet.
-       If old name don secure already (dey for pv_account_to_gmail__v1), no auto-fill - input go stay empty, so if dem tap Sign up again after dem don sign in, dem fit create another account with same Gmail with new name. Nothing else touched. */
-    try{
-      if(mode==='signup'){
-        var _inp2=el('login-name');
-        if(_inp2 && !String(_inp2.value||'').trim()){
-          var _gm2={}; try{ _gm2=JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); }catch(e){ _gm2={}; }
-          var _cands=[];
-          try{ var _cur=String(localStorage.getItem('pro_vibes_user_name')||'').trim(); if(_cur) _cands.push(_cur); }catch(e){}
-          try{ var _last=String(localStorage.getItem('pv_biometric_last_user')||'').trim(); if(_last) _cands.push(_last); }catch(e){}
-          try{ var _list=JSON.parse(localStorage.getItem('pro_vibes_accounts_list')||'[]'); if(Array.isArray(_list)) _list.forEach(function(n){ if(n) _cands.push(String(n).trim()); }); }catch(e){}
-          for(var _i=0;_i<_cands.length;_i++){
-            var _nm=_cands[_i]; if(!_nm) continue;
-            var _low=_nm.toLowerCase();
-            if(_gm2[_low]) continue;
-            var _del=false; try{ var _slug=_low.replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(_slug && localStorage.getItem('pro_vibes_deleted_forever__'+_slug)) _del=true; }catch(e){}
-            if(_del) continue;
-            _inp2.value=_nm; break;
-          }
-        }
-      }
-    }catch(e){}
     try{ if(typeof window.pvLoginRenderAccounts==='function') window.pvLoginRenderAccounts(); }catch(e){}
     try{ var inp=el('login-name'); if(inp) inp.focus(); }catch(e){}
   }
