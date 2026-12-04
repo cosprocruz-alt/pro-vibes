@@ -19,104 +19,6 @@
 
 <html lang="en">
 <head>
-<script id="pv-deleted-forever-true-delete-v1">
-/* DELETED = GONE FOREVER - LIKE FACEBOOK / WHATSAPP / INSTAGRAM.
-   Deleted never comes back. Not by login, not by sign up, not by switch, not by background sync, not by presence, not by notification.
-   What was wrong before: pvClearDeletedForReuse() deleted the tombstone every time someone typed a deleted name in login / sign up.
-   That override brought the deleted account back with its old Gmail, old name and old data, and then it blocked second accounts.
-   Fix: tombstone NEVER gets cleared. Deleted slug is blocked forever. Only the Gmail slot is freed, for OTHER accounts with a different name.
-   Deleted = actually DELETE everywhere. No hide, no patch, no override. */
-(function(){
-  try{
-    function slugOf(n){ try{ return String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }catch(e){ return ''; } }
-    function deletedSlugs(){ try{ var out={}; try{ var g=JSON.parse(localStorage.getItem('pv_deleted_users_global')||'[]'); if(Array.isArray(g)) g.forEach(function(s){ if(s) out[String(s).toLowerCase()]=1; }); }catch(e){} try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!k) continue; if(k.indexOf('pro_vibes_deleted_forever__')===0){ var s=k.replace('pro_vibes_deleted_forever__',''); if(s) out[String(s).toLowerCase()]=1; } } }catch(e){} try{ var lst=JSON.parse(localStorage.getItem('pro_vibes_deleted_forever_list')||'[]'); if(Array.isArray(lst)) lst.forEach(function(nm){ var s2=slugOf(nm); if(s2) out[s2]=1; }); }catch(e){} return out; }catch(e){ return {}; } }
-    function isDeletedName(n){ try{ var s=slugOf(n); if(!s) return false; return !!deletedSlugs()[s]; }catch(e){ return false; } }
-    window.pvDeletedForeverIsDeletedName = isDeletedName;
-    window.pvDeletedForeverSlug = slugOf;
-    window.pvClearDeletedForReuse = function(){ return false; };
-    function purgeOne(nameOrSlug){
-      try{
-        var sl = slugOf(nameOrSlug); if(!sl) return;
-        var low = String(nameOrSlug||'').trim().toLowerCase();
-        var keys=[]; for(var i=0;i<localStorage.length;i++){ try{ keys.push(localStorage.key(i)); }catch(e){} }
-        keys.forEach(function(k){
-          if(!k) return;
-          if(k==='pro_vibes_deleted_forever_list'||k==='pv_deleted_users_global'||k.indexOf('pro_vibes_deleted_forever__')===0) return;
-          var lk=String(k).toLowerCase();
-          if(k==='pro_vibes_accounts_list'){
-            try{ var al=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(al)){ var ka=al.filter(function(nm){ return slugOf(nm)!==sl && String(nm||'').trim().toLowerCase()!==low; }); if(ka.length!==al.length) localStorage.setItem(k, JSON.stringify(ka)); } }catch(e){} return;
-          }
-          if(k==='pv_account_to_gmail__v1'){
-            try{ var ag=JSON.parse(localStorage.getItem(k)||'{}'); var ch=false; Object.keys(ag||{}).forEach(function(ak){ if(slugOf(ak)===sl){ delete ag[ak]; ch=true; } }); if(ch) localStorage.setItem(k, JSON.stringify(ag)); }catch(e){} return;
-          }
-          if(k==='pv_gmail_to_accounts__v1'){
-            try{ var gm=JSON.parse(localStorage.getItem(k)||'{}'); var ch2=false; Object.keys(gm||{}).forEach(function(gk){ if(Array.isArray(gm[gk])){ var gl=gm[gk].filter(function(nm){ return slugOf(nm)!==sl; }); if(gl.length!==gm[gk].length){ ch2=true; if(gl.length) gm[gk]=gl; else delete gm[gk]; } } }); if(ch2) localStorage.setItem(k, JSON.stringify(gm)); }catch(e){} return;
-          }
-          if(k==='pro_vibes_known_users'){
-            try{ var u=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(u)){ var ku=u.filter(function(nm){ return slugOf(nm)!==sl; }); if(ku.length!==u.length) localStorage.setItem(k, JSON.stringify(ku)); } }catch(e){} return;
-          }
-          if(k.indexOf('pv_story_notifications__u_')===0){
-            try{ var arr=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(arr)){ var kept=arr.filter(function(n){ return slugOf(n&&n.from)!==sl && slugOf(n&&n.owner)!==sl; }); if(kept.length!==arr.length) localStorage.setItem(k, JSON.stringify(kept)); } }catch(e){} return;
-          }
-          if(lk.indexOf('__'+sl)!==-1||lk.indexOf('_u_'+sl)!==-1||lk.indexOf('_for_'+sl)!==-1||lk.indexOf('__for_'+sl)!==-1||lk.indexOf('__u_'+sl)!==-1||lk.slice(-(sl.length+2))===('__'+sl)||lk===('pro_vibes_account_record_'+sl)||lk===('pro_vibes_account_record__'+sl)){
-            try{ localStorage.removeItem(k); }catch(e){} return;
-          }
-          if(k.indexOf('pro_vibes_followers__')===0||k.indexOf('pro_vibes_following__')===0||k.indexOf('pro_vibes_profile_views__')===0||k.indexOf('pv_friends')===0||k.indexOf('pro_vibes_friends')===0){
-            try{ var v=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(v)){ var fv=v.filter(function(it){ var nm2=String((it&&it.name)||it||''); return slugOf(nm2)!==sl; }); if(fv.length!==v.length) localStorage.setItem(k, JSON.stringify(fv)); } }catch(e){} return;
-          }
-        });
-        try{
-          var cur=String(localStorage.getItem('pro_vibes_user_name')||'').trim();
-          if(cur && slugOf(cur)===sl){
-            try{ localStorage.removeItem('pro_vibes_user_name'); }catch(e){}
-            try{ localStorage.setItem('pro_vibes_logged_out','1'); }catch(e){}
-            try{ window.ProVibesUser=null; }catch(e){}
-            try{ ['pv_google_email__v1','pv_google_name__v1','pv_google_sub__v1','pv_google_connected__v1','pv_google_credential__v1'].forEach(function(gk){ try{ localStorage.removeItem(gk); }catch(e){} }); }catch(e){}
-            try{ window.pvGoogleFreshForSignup=false; window.pvGoogleEmail=null; }catch(e){}
-          }
-        }catch(e){}
-      }catch(e){}
-    }
-    window.pvDeletedForeverPurgeOne = purgeOne;
-    function purgeAll(){
-      try{ var slugs = deletedSlugs(); Object.keys(slugs).forEach(function(sl){ try{ purgeOne(sl); }catch(e){} }); }catch(e){}
-    }
-    window.pvDeletedForeverPurgeAll = purgeAll;
-    try{ purgeAll(); }catch(e){}
-    if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ try{ purgeAll(); }catch(e){} }); } else { setTimeout(function(){ try{ purgeAll(); }catch(e){} }, 0); }
-    function fetchTombstones(){
-      try{
-        var base='https://prochat2026-default-rtdb.firebaseio.com';
-        try{ if(typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) base=FIREBASE_URL; }catch(e){}
-        ['/pro_vibes/deleted_users.json','/prochat/deleted_users.json'].forEach(function(path){
-          try{
-            fetch(base+path,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(data){
-              try{
-                if(!data||typeof data!=='object') return;
-                Object.keys(data).forEach(function(sl){
-                  try{
-                    var v=data[sl]||{}; var nm=String((v&&v.name)||'').trim()||sl; var s2=slugOf(nm)||String(sl).toLowerCase();
-                    if(!s2) return;
-                    try{ localStorage.setItem('pro_vibes_deleted_forever__'+s2, String(Date.now())); }catch(e){}
-                    try{ var g=JSON.parse(localStorage.getItem('pv_deleted_users_global')||'[]'); if(!Array.isArray(g)) g=[]; if(g.indexOf(s2)===-1){ g.push(s2); localStorage.setItem('pv_deleted_users_global', JSON.stringify(g.slice(-1000))); } }catch(e){}
-                    try{ purgeOne(nm); }catch(e){}
-                    try{ purgeOne(s2); }catch(e){}
-                  }catch(e){}
-                });
-                try{ purgeAll(); }catch(e){}
-              }catch(e){}
-            }).catch(function(){});
-          }catch(e){}
-        });
-      }catch(e){}
-    }
-    try{ fetchTombstones(); }catch(e){}
-    try{ var _n=0; var _iv=setInterval(function(){ try{ purgeAll(); }catch(e){} _n++; if(_n>12){ clearInterval(_iv); } }, 2500); }catch(e){}
-    try{ window.addEventListener('storage', function(){ try{ purgeAll(); }catch(e){} }); }catch(e){}
-  }catch(e){}
-})();
-</script>
-
 <!-- FIX 29 Nov: DELETE ALL script REMOVED - it wiped Home + Firebase posts, that is why Home was blank. Never delete posts on load. -->
 
 <script id="pv-coins-reset-all-to-zero-once">
@@ -221,7 +123,7 @@
 <meta charset="UTF-8">
 <style>html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none}</style>
 <meta name="theme-color" content="#000000">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>PRO VIBES</title>
 <!-- FIREBASE SDK - WebSocket realtime (replaces polling / EventSource) -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -245,7 +147,7 @@ button{cursor:pointer}
 .empty-page h2{margin:0 0 6px;font-size:22px}
 .empty-page p{color:#888;margin:0}
 #login-screen{min-height:100vh;min-height:100dvh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;padding:20px 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.login-box{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;flex:none;margin:auto 0;justify-content:center}.login-form-middle{position:static;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:420px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;margin:50px 0 0}.pv-login-footer{width:100%;max-width:420px;text-align:center;pointer-events:none;padding-top:32px;flex-shrink:0}.pv-login-footer span{color:#ffffff;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.login-box{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;flex:none;margin:auto 0;justify-content:center}.login-form-middle{position:static;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:420px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;margin:50px 0 0}.pv-login-footer{width:100%;max-width:420px;text-align:center;pointer-events:none;padding-top:32px;flex-shrink:0}.pv-login-footer span{color:#22c55e;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 @media (max-height:520px){#login-screen{padding-top:28px}.login-logo{margin-bottom:16px !important}.pv-login-footer{padding-top:16px}}
 .login-logo{font-size:44px;font-weight:800;letter-spacing:2px;line-height:1;margin:0 0 8px;transform:none}.pv-login-marquee{width:100%;max-width:420px;box-sizing:border-box;overflow:hidden;margin:-10px 0 14px;color:#FFE600;font-size:13px;font-weight:600;line-height:1.5;text-align:left;position:relative;z-index:5}#login-screen.pv-mode-login .pv-login-marquee{position:relative;top:-80px;margin-top:0;}#login-screen.pv-mode-login .login-logo,#login-screen.pv-mode-login .login-subtitle,#login-screen.pv-mode-login .pv-login-e2e{position:relative;top:-60px;}.pv-marquee-track{display:flex;width:max-content;white-space:nowrap;animation:pv-marquee-scroll 22s linear infinite;will-change:transform}.pv-marquee-text{display:inline-block;padding-right:48px;white-space:nowrap}@keyframes pv-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}.login-subtitle{margin:0 0 10px;color:#a0a0a0;font-size:16px;font-weight:500;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}.pv-login-e2e{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 26px;color:#25D366;font-size:13px;font-weight:700;letter-spacing:.2px;text-align:center;line-height:1.4;transform:none}.pv-login-e2e svg{width:26px;height:26px;flex-shrink:0;display:block}
 .login-name-input{width:100%;background:#121212;border:1px solid #2a2a2a;border-radius:16px;padding:14px 16px;color:#fff;font-size:15px;outline:none;box-sizing:border-box;margin-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,.35)}
@@ -254,7 +156,7 @@ button{cursor:pointer}
 .pv-auth-switch{margin:20px 0 0;text-align:center;font-size:14px;color:#a0a0a0;line-height:1.5}
 .pv-auth-switch button{background:none;border:none;color:#22c55e;font-size:14px;font-weight:800;cursor:pointer;padding:0 2px}
 .pv-auth-switch button:active{opacity:.7}
-.pv-auth-error{display:none;text-align:center;color:#9a9a9a;font-size:13px;font-weight:600;line-height:1.4;margin:12px 0 0}
+.pv-auth-error{display:none;text-align:center;color:#ff5252;font-size:13px;font-weight:600;line-height:1.4;margin:12px 0 0}
 .pv-auth-error.show{display:block}
 .pv-google-btn{display:flex;justify-content:center;align-items:center;min-height:44px;margin:86px auto 14px;box-sizing:border-box}
 .pv-google-connected{text-align:center;color:#22c55e;font-size:13px;font-weight:700;line-height:1.4;margin:0 0 14px}
@@ -264,9 +166,9 @@ button{cursor:pointer}
 .pv-terms-agree + .pv-or-divider{margin-top:36px}
 .pv-terms-agree + .pv-or-divider + .pv-google-btn{margin-bottom:0}
 
-.login-char-warning{text-align:right;color:#9a9a9a;font-size:12px;font-weight:600;min-height:16px;margin:-8px 4px 8px;opacity:0;transition:opacity .15s}
+.login-char-warning{text-align:right;color:#ff5252;font-size:12px;font-weight:600;min-height:16px;margin:-8px 4px 8px;opacity:0;transition:opacity .15s}
 .login-char-warning.show{opacity:1}
-.login-name-input.pv-over{border-color:#555}
+.login-name-input.pv-over{border-color:#ff5252}
 #login-btn{width:100%;background:#22c55e;color:#fff;border:none;padding:14px;border-radius:16px;font-size:16px;font-weight:800;box-shadow:0 10px 28px rgba(34,197,94,.35);letter-spacing:.2px}
 #login-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
 #home-screen{background:#000;display:flex;flex-direction:column;height:100dvh;height:100svh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:72px;box-sizing:border-box}
@@ -1954,14 +1856,14 @@ setTimeout(function(){
 #login-btn.pv-locked{opacity:.45;box-shadow:none !important;cursor:pointer}#login-btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 .pv-terms-agree.pv-shake{animation:pvTermsShake .38s ease}
 @keyframes pvTermsShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.pv-terms-agree.pv-need-agree .pv-terms-tick{border-color:#888}
+.pv-terms-agree.pv-need-agree .pv-terms-tick{border-color:#ff5252}
 .pv-terms-agree.pv-need-agree .pv-terms-text{color:#9a9a9a}
 
 #login-btn.pv-shake{animation:pvBtnShake .4s ease}
 #login-btn.pv-show-accept #login-btn-text{font-size:15px;line-height:1.25;letter-spacing:.1px}#login-btn.pv-locked.pv-show-accept{opacity:.45}
 @keyframes pvBtnShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .pv-terms-tick.pv-pulse{animation:pvTickPulse .5s ease}
-@keyframes pvTickPulse{0%{box-shadow:0 0 0 0 rgba(154,154,154,.55)}100%{box-shadow:0 0 0 10px rgba(154,154,154,0)}}
+@keyframes pvTickPulse{0%{box-shadow:0 0 0 0 rgba(255,82,82,.55)}100%{box-shadow:0 0 0 10px rgba(255,82,82,0)}}
 </style>
 <style id="pv-login-accounts-style">
 /* LOGIN ONLY - saved accounts under End to End Encrypted. In normal flow, no overlap, no cutoff. */
@@ -2008,7 +1910,7 @@ setTimeout(function(){
 <div id="pv-google-connected" class="pv-google-connected" hidden></div>
 <div class="pv-auth-switch" id="pv-auth-switch"><span id="pv-auth-switch-text">Don't have an account?</span> <button type="button" id="pv-auth-switch-btn">Sign up</button></div>
 </div>
-<div class="pv-login-footer" style="white-space:nowrap !important;"><span style="color:#ffffff !important;"><span style="font-size:19px !important;font-weight:300 !important;line-height:1 !important;vertical-align:-1px !important;margin-right:2px !important;">©</span> 2026 COSPRO. All rights reserved.</span></div>
+<div class="pv-login-footer" style="white-space:nowrap !important;"><span>BY COSPRO</span><span class="pv-creator-badge pv-login-footer-badge" title="Creator of PRO VIBES" aria-label="Creator of PRO VIBES" style="display:inline-flex !important;align-items:center !important;justify-content:center !important;width:19px !important;height:19px !important;min-width:19px !important;min-height:19px !important;max-width:19px !important;max-height:19px !important;margin-left:6px !important;vertical-align:middle !important;flex-shrink:0 !important;line-height:0 !important;letter-spacing:0 !important;"><img src="data:image/png;base64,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" alt="" aria-hidden="true" style="width:100% !important;height:100% !important;display:block !important;border-radius:0 !important;object-fit:contain !important;background:transparent !important;"></span></div>
 </section>
 <script id="pv-login-accounts-script"> /* LOGIN ONLY - Facebook style.
    - If saved accounts exist: show ALL saved accounts as a list. No See more. No Are you sure? popup. Tap any account to log in directly as that account. Hide Your name and Log in.
@@ -2192,7 +2094,7 @@ setTimeout(function(){
       var email = String(payload.email).toLowerCase().trim();
       var name = payload.name || "";
       var sub = payload.sub || "";
-      window.pvGoogleEmail = email; window.pvGoogleFreshForSignup = true;
+      window.pvGoogleEmail = email;
       window.pvGoogleName = name;
       window.pvGoogleSub = sub;
       try{
@@ -2284,20 +2186,6 @@ setTimeout(function(){
   function checkRules(name, gmail){
     var n = normName(name); var k = keyName(name); var g = String(gmail||"").toLowerCase().trim();
     if(!n || !g) return "Please tap Continue with Google first to secure your account.";
-    try{ if(typeof pvIsDeletedName==='function' && pvIsDeletedName(name)){ try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(name); }catch(e){} return "This account was deleted forever and cannot be recovered. Use a different name to create a new account."; } }catch(e){}
-    try{ if(typeof window!=='undefined' && typeof window.pvDeletedForeverIsDeletedName==='function' && window.pvDeletedForeverIsDeletedName(name)){ return "This account was deleted forever and cannot be recovered. Use a different name to create a new account."; } }catch(e){}
-    /* Deleted frees Gmail for OTHER accounts only. A deleted name itself stays blocked above. Second account with different name + same Gmail passes because deleted names are purged from Gmail maps below. */
-    // SADA / PITE FIX - Deleted frees its Gmail slot, DELETE not hide. Only this block added, nothing else touched.
-    // If Pite was deleted, it must NOT count for "1 Gmail = max 2" and must NOT be mentioned again when Sada tries to enter.
-    // Clean deleted names out of Gmail maps right here, so even if purge was missed (offline / old account without Gmail), Sada is never blocked by a deleted ghost.
-    try{
-      if(typeof pvIsDeletedName==='function'){
-        var _gmC = getGmailMap(); var _acC = getAccountToGmail(); var _chg = false;
-        try{ Object.keys(_acC||{}).forEach(function(_ak){ try{ if(pvIsDeletedName(_ak)){ delete _acC[_ak]; _chg = true; } }catch(e){} }); }catch(e){}
-        try{ Object.keys(_gmC||{}).forEach(function(_gk){ try{ var _lst = _gmC[_gk]||[]; if(Array.isArray(_lst)){ var _kept = _lst.filter(function(_nm){ try{ return !pvIsDeletedName(_nm); }catch(e){ return true; } }); if(_kept.length!==_lst.length){ _gmC[_gk] = _kept; _chg = true; } if(_kept.length===0) delete _gmC[_gk]; } }catch(e){} }); }catch(e){}
-        if(_chg){ try{ saveGmailMap(_gmC); }catch(e){} try{ saveAccountToGmail(_acC); }catch(e){} }
-      }
-    }catch(e){}
     try{
       var _isOld = false;
       try{ if(typeof pvAccountExists==='function') _isOld = !!pvAccountExists(n); }catch(e){}
@@ -3582,8 +3470,6 @@ function pvGetAccountsList(){try{var a=JSON.parse(localStorage.getItem('pro_vibe
 function pvSaveAccountsList(arr){try{localStorage.setItem('pro_vibes_accounts_list', JSON.stringify(arr));}catch(e){}}
 function pvAccountExists(name){
 try{
-try{ if(typeof pvIsDeletedName==='function' && pvIsDeletedName(name)) return false; }catch(e){}
-try{ if(typeof window!=='undefined' && typeof window.pvDeletedForeverIsDeletedName==='function' && window.pvDeletedForeverIsDeletedName(name)) return false; }catch(e){}
 var slug=pvSlug2(name);
 if(!slug)return false;
 var list=pvGetAccountsList();
@@ -3598,14 +3484,10 @@ if(v!==null&&v!==''&&v!=='[]')return true;
 return false;
 }catch(e){return false;}
 }
-function pvRegisterAccount(name){try{
-try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(name); }catch(e){} try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverPurgeOne==='function') window.pvDeletedForeverPurgeOne(name); }catch(e){} return; } }catch(e){}
-try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverIsDeletedName==='function'&&window.pvDeletedForeverIsDeletedName(name)){ return; } }catch(e){}
-var list=pvGetAccountsList();var found=false;for(var i=0;i<list.length;i++){if(String(list[i]||'').trim().toLowerCase()===String(name||'').trim().toLowerCase()){found=true;break;}}if(!found){list.push(String(name||'').trim());pvSaveAccountsList(list);}try{if(typeof ensureDeviceId==='function')ensureDeviceId();}catch(e){}var slug=pvSlug2(name);try{var recKey='pro_vibes_account_record__'+slug;if(!localStorage.getItem(recKey)){var dev='';try{dev=localStorage.getItem('pro_vibes_device_id')||'';}catch(e){}localStorage.setItem(recKey, JSON.stringify({name:String(name||'').trim(), deviceId:dev, createdAt:Date.now()}));}}catch(e){}}catch(e){}}
+function pvRegisterAccount(name){try{var _delSlug=pvSlug2(name);try{ if(_delSlug&&(localStorage.getItem('pro_vibes_deleted_forever__'+_delSlug)||pvIsDeletedSlug(_delSlug))){ try{ pvClearDeletedForReuse(name,_delSlug); }catch(e){} } }catch(e){}try{ if(pvIsDeletedName(name)){ try{ pvClearDeletedForReuse(name, pvDeletedSlug(name)); }catch(e){} } }catch(e){}var list=pvGetAccountsList();var found=false;for(var i=0;i<list.length;i++){if(String(list[i]||'').trim().toLowerCase()===String(name||'').trim().toLowerCase()){found=true;break;}}if(!found){list.push(String(name||'').trim());pvSaveAccountsList(list);}try{if(typeof ensureDeviceId==='function')ensureDeviceId();}catch(e){}var slug=pvSlug2(name);try{var recKey='pro_vibes_account_record__'+slug;if(!localStorage.getItem(recKey)){var dev='';try{dev=localStorage.getItem('pro_vibes_device_id')||'';}catch(e){}localStorage.setItem(recKey, JSON.stringify({name:String(name||'').trim(), deviceId:dev, createdAt:Date.now()}));}}catch(e){}}catch(e){}}
 function doLogin(name){
 name=String(name||'').trim();
-try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(name); }catch(e){} try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverPurgeOne==='function') window.pvDeletedForeverPurgeOne(name); }catch(e){} try{ var _eDel=document.getElementById('pv-auth-error'); if(_eDel){ _eDel.textContent='This account was deleted forever and cannot be recovered.'; _eDel.classList.add('show'); } }catch(e){} return; } }catch(e){}
-try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverIsDeletedName==='function'&&window.pvDeletedForeverIsDeletedName(name)){ return; } }catch(e){}
+try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ pvClearDeletedForReuse(name, pvDeletedSlug(name)); }catch(e){} } }catch(e){}
 try{ if(typeof pvAccountExists==='function'&&!pvAccountExists(name)){ var _fs=pvDeletedSlug(name); if(_fs){ var _k2=[]; for(var _ki=0;_ki<localStorage.length;_ki++){ try{ _k2.push(localStorage.key(_ki)); }catch(e){} } _k2.forEach(function(k){ if(!k) return; var lk=String(k).toLowerCase(); if(lk.indexOf('__'+_fs)!==-1||lk.indexOf('_u_'+_fs)!==-1||lk.indexOf('_for_'+_fs)!==-1||lk.indexOf('__for_'+_fs)!==-1||lk.slice(-(_fs.length+2))===('__'+_fs)){ try{ localStorage.removeItem(k); }catch(e){} } }); } } }catch(e){}
 if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(name)){ return; }
 var inp=$('login-name');
@@ -3627,8 +3509,7 @@ try{ if(typeof pvRefreshAllAvatars==='function') pvRefreshAllAvatars(); }catch(e
 }
 async function login(){
 try{ var _pvAgreedNow=false; try{ if(typeof window.pvTermsAgreedFn==='function'){ _pvAgreedNow=!!window.pvTermsAgreedFn(); } else { var _t0=document.getElementById('pv-terms-tick'); _pvAgreedNow=!!(_t0 && _t0.getAttribute('aria-checked')==='true'); } }catch(e){ _pvAgreedNow=false; } if(!_pvAgreedNow){ try{ if(window.pvTermsShowBlocked) window.pvTermsShowBlocked(); else { var _w=document.getElementById('pv-terms-agree'); if(_w){ _w.classList.remove('pv-shake'); void _w.offsetWidth; _w.classList.add('pv-shake'); _w.classList.add('pv-need-agree'); } var _b=document.getElementById('login-btn'); if(_b){ _b.classList.remove('pv-shake'); void _b.offsetWidth; _b.classList.add('pv-shake'); _b.classList.add('pv-show-accept'); } var _bt=document.getElementById('login-btn-text'); if(_bt) _bt.textContent='Accept our policies first to join'; } }catch(e){} try{ var _t=document.getElementById('pv-terms-tick'); if(_t) _t.focus(); }catch(e){} return; } }catch(e){}
-var inp=$('login-name'), name=inp.value.trim();if(inp)inp.value=name;if(!name){inp.focus();return;} try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(name); }catch(e){} try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverPurgeOne==='function') window.pvDeletedForeverPurgeOne(name); }catch(e){} try{ var _errDel=document.getElementById('pv-auth-error'); if(_errDel){ _errDel.textContent='This account was deleted forever and cannot be recovered. Use a different name to create a new account.'; _errDel.classList.add('show'); } }catch(e){} if(inp) inp.focus(); return; } }catch(e){}
-try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverIsDeletedName==='function'&&window.pvDeletedForeverIsDeletedName(name)){ try{ var _errDel2=document.getElementById('pv-auth-error'); if(_errDel2){ _errDel2.textContent='This account was deleted forever and cannot be recovered.'; _errDel2.classList.add('show'); } }catch(e){} if(inp) inp.focus(); return; } }catch(e){} if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(name)){ if(inp)inp.focus(); return; }
+var inp=$('login-name'), name=inp.value.trim();if(inp)inp.value=name;if(!name){inp.focus();return;} try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ pvClearDeletedForReuse(name, pvDeletedSlug(name)); }catch(e){} } }catch(e){} if(window.pvBlockCreatorNameIfNeeded && window.pvBlockCreatorNameIfNeeded(name)){ if(inp)inp.focus(); return; }
 
 var prevName='';try{prevName=localStorage.getItem('pro_vibes_user_name')||'';}catch(e){}
 var _mode='login'; try{ _mode=window.pvAuthMode||'login'; }catch(e){}
@@ -3641,31 +3522,12 @@ function _clearErr(){ try{ if(_errEl){ _errEl.textContent=''; _errEl.classList.r
  // Sign up: Google + Gmail rules must pass. This covers both new accounts and securing old accounts.
  if(_mode==='signup'){
    var _gEmail = "";
-   try{ _gEmail = String(window.pvGoogleEmail||"").toLowerCase().trim(); }catch(e){}
-   if(!_gEmail || !window.pvGoogleFreshForSignup){ _showErr("Please tap Continue with Google first to secure your account. Terms alone cannot create an account without Gmail."); return; }
+   try{ _gEmail = (window.pvGoogleEmail || localStorage.getItem('pv_google_email__v1') || "").toLowerCase().trim(); }catch(e){}
+   if(!_gEmail){ _showErr("Please tap Continue with Google first to secure your account."); return; }
    try{
      if(typeof window.pvCheckSignupGoogleRules === 'function'){
        var _ruleErr = window.pvCheckSignupGoogleRules(name, _gEmail);
-       if(_ruleErr){
-         // COSPRO/YAHWEH FIX - Only this block for "already secures 2" - nothing else touched.
-         // Screenshot still showed "Cospro and Yahweh" because this phone had not yet fetched deleted_users, so local tombstone said Yahweh is NOT deleted. Check Firebase deleted_users LIVE before blocking.
-         if(String(_ruleErr||'').indexOf('already secures 2 accounts')!==-1){
-           try{
-             var _m = String(_ruleErr).match(/accounts:\s*(.+?)\s*\.\s*Please/);
-             var _pair = _m ? _m[1].split(' and ') : [];
-             var _base = ''; try{ if(typeof getBase==='function'&&getBase()) _base=getBase(); }catch(e){} try{ if(!_base&&typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) _base=FIREBASE_URL; }catch(e){} if(!_base) _base='https://prochat2026-default-rtdb.firebaseio.com';
-             var _slugFn = function(s){ try{ return String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }catch(e){ return ''; } };
-             var _delSlugs = {};
-             try{ var _r1 = await fetch(_base+'/pro_vibes/deleted_users.json',{cache:'no-store'}); var _d1 = await _r1.json(); if(_d1&&typeof _d1==='object') Object.keys(_d1).forEach(function(k){ _delSlugs[String(k).toLowerCase()]=1; }); }catch(e){}
-             try{ var _r2 = await fetch(_base+'/prochat/deleted_users.json',{cache:'no-store'}); var _d2 = await _r2.json(); if(_d2&&typeof _d2==='object') Object.keys(_d2).forEach(function(k){ _delSlugs[String(k).toLowerCase()]=1; }); }catch(e){}
-             var _freed = false;
-             _pair.forEach(function(_nm){ var _sl = _slugFn(_nm); if(_sl && _delSlugs[_sl]){ try{ if(typeof pvMarkDeletedLocal==='function') pvMarkDeletedLocal(_nm, _sl); }catch(e){} try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(_nm, _sl); }catch(e){} _freed = true; } });
-             if(_freed){ var _retryErr = window.pvCheckSignupGoogleRules(name, _gEmail); if(!_retryErr){ _ruleErr = null; } else { _showErr(_retryErr); return; } }
-             else { _showErr(_ruleErr); return; }
-           }catch(e){ _showErr(_ruleErr); return; }
-           if(_ruleErr){ _showErr(_ruleErr); return; }
-         } else { _showErr(_ruleErr); return; }
-       }
+       if(_ruleErr){ _showErr(_ruleErr); return; }
      }
    }catch(e){}
    // All checks passed - Google + Gmail rules passed.
@@ -3673,7 +3535,6 @@ function _clearErr(){ try{ if(_errEl){ _errEl.textContent=''; _errEl.classList.r
    try{ if(typeof window.pvIsAppLockOn==='function' && window.pvIsAppLockOn()){ var _bioOk=false; try{ if(typeof window.pvRequireAccountFingerprint==='function') _bioOk=await window.pvRequireAccountFingerprint(); else if(typeof window.pvBioAuthenticate==='function'){ await window.pvBioAuthenticate(); _bioOk=true; } }catch(e){ _bioOk=false; } if(!_bioOk) return; } }catch(e){ return; }
    // Fingerprint passed (or Biometrics OFF) - link this account to this Gmail, then enter. Old data is kept - doLogin does not wipe it.
    try{ if(typeof window.pvLinkAccountToGmail === 'function') window.pvLinkAccountToGmail(name, _gEmail); }catch(e){}
-   try{ window.pvGoogleFreshForSignup=false; }catch(e){}
    _clearErr(); doLogin(name); return;
  }
  _clearErr(); doLogin(name); return;
@@ -3682,7 +3543,7 @@ $('login-btn').addEventListener('click', login);
 
 $('login-name').addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventDefault();try{e.target.blur();}catch(err){}}});
 (function(){var inp2=document.getElementById('ep-name');if(!inp2)return;inp2.addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventDefault();try{e.target.blur();}catch(err){}}});})();
-try{var s=localStorage.getItem('pro_vibes_user_name');if(s){ var _gmA={}; try{ _gmA=JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); }catch(e){} if(!_gmA[String(s||'').trim().toLowerCase()]){ try{ localStorage.removeItem('pro_vibes_user_name'); localStorage.setItem('pro_vibes_logged_out','1'); window.ProVibesUser=null; }catch(e){} } else { window.ProVibesUser={name:s, initial:avatarText(s)};pvRegisterAccount(s); } }}catch(e){}try{(function(){var dead=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;if(k.indexOf('pro_vibes_deleted_guest_at')===0)dead.push(k);}dead.push('pro_vibes_previous_names');dead.push('pro_vibes_account_name');dead.push('pro_vibes_private_names');dead.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});})();}catch(e){}
+try{var s=localStorage.getItem('pro_vibes_user_name');if(s){window.ProVibesUser={name:s, initial:avatarText(s)};pvRegisterAccount(s);}}catch(e){}try{(function(){var dead=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;if(k.indexOf('pro_vibes_deleted_guest_at')===0)dead.push(k);}dead.push('pro_vibes_previous_names');dead.push('pro_vibes_account_name');dead.push('pro_vibes_private_names');dead.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});})();}catch(e){}
 })();
 </script>
 <script id="pv-auth-mode">
@@ -3720,7 +3581,6 @@ try{var s=localStorage.getItem('pro_vibes_user_name');if(s){ var _gmA={}; try{ _
       if(swBtn) swBtn.textContent='Sign up';
     } else {
       setMq(SIGNUP_MQ);
-      try{ window.pvGoogleFreshForSignup=false; window.pvGoogleEmail=null; localStorage.removeItem('pv_google_email__v1'); }catch(e){}
       try{ var _ls2=document.getElementById('login-screen'); if(_ls2){ _ls2.classList.add('pv-mode-signup'); _ls2.classList.remove('pv-mode-login'); } var _mqEl2=document.querySelector('.pv-login-marquee'); if(_mqEl2){ _mqEl2.style.display=''; _mqEl2.style.marginTop='-10px'; } }catch(e){}
       // SIGN UP order: Your Name -> Join Community -> Terms -> Google -> Already have an account? Log in. No saved accounts, no See more, no Gmail in Sign up. Account creation only in Sign up.
       var _gmailWrapSignup=el('pv-signup-gmail-wrap'); if(_gmailWrapSignup) _gmailWrapSignup.setAttribute('hidden','');
@@ -3796,8 +3656,8 @@ function pvTouchPresence(){try{var me=localStorage.getItem('pro_vibes_user_name'
 var pvLastUsersReg = 0;
 function pvGetCachedUsers(){try{var a=JSON.parse(localStorage.getItem('pro_vibes_known_users')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
 function pvCacheUsers(names){try{var _delMap=pvGetDeletedSlugsLocal(); names=(names||[]).filter(function(n){ return !pvIsDeletedName(n); }); var cur=pvGetCachedUsers(); cur=cur.filter(function(n){ return !pvIsDeletedName(n); });var map={};cur.forEach(function(n){if(n)map[String(n).trim().toLowerCase()]=String(n).trim();});(names||[]).forEach(function(n){if(n)map[String(n).trim().toLowerCase()]=String(n).trim();});var out=Object.keys(map).map(function(k){return map[k];});try{localStorage.setItem('pro_vibes_known_users', JSON.stringify(out.slice(0,500)));}catch(e){}return out;}catch(e){return[];}}
-function pvRegisterSelfInUsers(name){try{var me=String(name||localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me||false)return;try{ if(pvIsDeletedName(me)){ return; /* Deleted must NEVER be re-registered by background presence - this was bringing Yahweh back */ } }catch(e){}if(typeof pvIsSystemName==='function'&&pvIsSystemName(me))return;var slug=pvSlug(me);if(!slug)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;var now=Date.now();var hadJoined=0;try{hadJoined=parseInt(localStorage.getItem('pro_vibes_joined_at__'+slug)||'0',10)||0;}catch(e){}var alreadyBroadcast=false;try{alreadyBroadcast=localStorage.getItem('pv_join_broadcasted__'+slug)==='1';}catch(e){}var joined=hadJoined||now;if(!hadJoined){try{localStorage.setItem('pro_vibes_joined_at__'+slug, String(joined));}catch(e){}}var putUser=function(){try{fetch(base+'/prochat/users/'+slug+'.json',{method:'PUT',body:JSON.stringify({name:me,slug:slug,lastSeen:now,joinedAt:joined})}).catch(function(){});}catch(e){}};if(hadJoined||alreadyBroadcast){putUser();return;}fetch(base+'/prochat/users/'+slug+'.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(existing){var existsInCloud=!!(existing&&existing.name);try{localStorage.setItem('pv_join_broadcasted__'+slug,'1');}catch(e){}if(!existsInCloud){try{fetch(base+'/prochat/joins/'+slug+'.json',{method:'PUT',body:JSON.stringify({name:me,slug:slug,ts:now,joinedAt:now})}).catch(function(){});}catch(e){}}putUser();}).catch(function(){putUser();});}catch(e){}}
-function pvFetchJoinedNotifs(){try{var me=String(localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;if(window._pvJoinsLastFetch&&Date.now()-window._pvJoinsLastFetch<10000)return;window._pvJoinsLastFetch=Date.now();fetch(base+'/prochat/joins.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){try{if(!data||typeof data!=='object')return;var meLow=me.toLowerCase();var seenInit=false;try{seenInit=localStorage.getItem('pv_joins_seen_init')==='1';}catch(e){}var seen=[];try{seen=JSON.parse(localStorage.getItem('pv_joins_seen')||'[]');if(!Array.isArray(seen))seen=[];}catch(e){seen=[];}var seenSet={};seen.forEach(function(k){seenSet[k]=1;});var changedSeen=false;Object.keys(data).forEach(function(slug){try{var j=data[slug]||{};var nm=String(j.name||slug||'').trim();if(!nm)return;if(nm.toLowerCase()===meLow)return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(nm))return;try{ if(pvIsDeletedName(nm)){ try{ fetch(base+'/prochat/joins/'+String(slug).toLowerCase()+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ pvPurgeDeletedUserLocal(nm, pvDeletedSlug(nm)); }catch(e){} try{ if(typeof pvDeleteUserFromFirebase==='function') pvDeleteUserFromFirebase(nm, pvDeletedSlug(nm)); }catch(e){} return; } }catch(e){}var ts=Number(j.ts||j.joinedAt||0)||0;if(!ts)return;if(Date.now()-ts>30*24*60*60*1000)return;var key=slug+'|'+ts;if(seenSet[key])return;seen.push(key);seenSet[key]=1;changedSeen=true;if(!seenInit&&Date.now()-ts>10*60*1000)return;if(typeof window.pvAddNotif==='function')window.pvAddNotif(me,{id:'join_'+slug+'_'+ts,owner:me,from:nm,type:'joined',text:'Joined PRO VIBES',caption:'',ts:ts,read:false});}catch(e){}});if(changedSeen){try{localStorage.setItem('pv_joins_seen',JSON.stringify(seen.slice(-500)));}catch(e){}}if(!seenInit){try{localStorage.setItem('pv_joins_seen_init','1');}catch(e){}}}catch(e){}}).catch(function(){});}catch(e){}}
+function pvRegisterSelfInUsers(name){try{var me=String(name||localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me||false)return;try{ if(pvIsDeletedName(me)){ try{ pvClearDeletedForReuse(me, pvDeletedSlug(me)); }catch(e){} } }catch(e){}if(typeof pvIsSystemName==='function'&&pvIsSystemName(me))return;var slug=pvSlug(me);if(!slug)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;var now=Date.now();var hadJoined=0;try{hadJoined=parseInt(localStorage.getItem('pro_vibes_joined_at__'+slug)||'0',10)||0;}catch(e){}var alreadyBroadcast=false;try{alreadyBroadcast=localStorage.getItem('pv_join_broadcasted__'+slug)==='1';}catch(e){}var joined=hadJoined||now;if(!hadJoined){try{localStorage.setItem('pro_vibes_joined_at__'+slug, String(joined));}catch(e){}}var putUser=function(){try{fetch(base+'/prochat/users/'+slug+'.json',{method:'PUT',body:JSON.stringify({name:me,slug:slug,lastSeen:now,joinedAt:joined})}).catch(function(){});}catch(e){}};if(hadJoined||alreadyBroadcast){putUser();return;}fetch(base+'/prochat/users/'+slug+'.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(existing){var existsInCloud=!!(existing&&existing.name);try{localStorage.setItem('pv_join_broadcasted__'+slug,'1');}catch(e){}if(!existsInCloud){try{fetch(base+'/prochat/joins/'+slug+'.json',{method:'PUT',body:JSON.stringify({name:me,slug:slug,ts:now,joinedAt:now})}).catch(function(){});}catch(e){}}putUser();}).catch(function(){putUser();});}catch(e){}}
+function pvFetchJoinedNotifs(){try{var me=String(localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();if(!me)return;var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;if(window._pvJoinsLastFetch&&Date.now()-window._pvJoinsLastFetch<10000)return;window._pvJoinsLastFetch=Date.now();fetch(base+'/prochat/joins.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){try{if(!data||typeof data!=='object')return;var meLow=me.toLowerCase();var seenInit=false;try{seenInit=localStorage.getItem('pv_joins_seen_init')==='1';}catch(e){}var seen=[];try{seen=JSON.parse(localStorage.getItem('pv_joins_seen')||'[]');if(!Array.isArray(seen))seen=[];}catch(e){seen=[];}var seenSet={};seen.forEach(function(k){seenSet[k]=1;});var changedSeen=false;Object.keys(data).forEach(function(slug){try{var j=data[slug]||{};var nm=String(j.name||slug||'').trim();if(!nm)return;if(nm.toLowerCase()===meLow)return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(nm))return;try{ if(pvIsDeletedName(nm)){ try{ fetch(base+'/prochat/joins/'+String(slug).toLowerCase()+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ pvPurgeDeletedUserLocal(nm, pvDeletedSlug(nm)); }catch(e){} return; } }catch(e){}var ts=Number(j.ts||j.joinedAt||0)||0;if(!ts)return;if(Date.now()-ts>30*24*60*60*1000)return;var key=slug+'|'+ts;if(seenSet[key])return;seen.push(key);seenSet[key]=1;changedSeen=true;if(!seenInit&&Date.now()-ts>10*60*1000)return;if(typeof window.pvAddNotif==='function')window.pvAddNotif(me,{id:'join_'+slug+'_'+ts,owner:me,from:nm,type:'joined',text:'Joined PRO VIBES',caption:'',ts:ts,read:false});}catch(e){}});if(changedSeen){try{localStorage.setItem('pv_joins_seen',JSON.stringify(seen.slice(-500)));}catch(e){}}if(!seenInit){try{localStorage.setItem('pv_joins_seen_init','1');}catch(e){}}}catch(e){}}).catch(function(){});}catch(e){}}
 window.PVFetchJoinedNotifs=pvFetchJoinedNotifs;window.pvFetchJoinedNotifs=pvFetchJoinedNotifs;try{if(!window._pvJoinsInterval){window._pvJoinsInterval=setInterval(function(){try{pvFetchJoinedNotifs();}catch(e){}try{pvFetchDeletedUsersAndPurge();}catch(e){}},15000); try{ pvFetchDeletedUsersAndPurge(); }catch(e){} try{ setTimeout(function(){ try{ pvFetchDeletedUsersAndPurge(); }catch(e){} }, 3000); }catch(e){}}}catch(e){}
 function pvFetchUsersDirectory(){try{var base=typeof getBase==='function'?getBase():'';if(!base||!navigator.onLine)return;var me=String(localStorage.getItem('pro_vibes_user_name')||(window.ProVibesUser&&window.ProVibesUser.name)||'').trim();var meLow=me.toLowerCase();fetch(base+'/prochat/users.json').then(function(r){return r.json();}).then(function(data){try{var names=[];var seenSlugs={};if(data&&typeof data==='object'){Object.keys(data).forEach(function(k){try{var v=data[k]||{};var nm=String((v&& (v.name||v.user))||'').trim();if(!nm||false)return;try{ if(typeof pvIsPushId==='function'&&pvIsPushId(nm)) return; }catch(e){} if(nm.charAt(0)==='-') return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(nm))return;if(nm.toLowerCase()===meLow)return;try{ if(pvIsDeletedName(nm)){ try{ fetch(base+'/prochat/users/'+String(k).toLowerCase()+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ pvPurgeDeletedUserLocal(nm, pvDeletedSlug(nm)); }catch(e){} return; } }catch(e){}seenSlugs[String(k).toLowerCase()]=1;names.push(nm);}catch(e){}});}if(names.length){pvCacheUsers(names);}try{if(typeof pvFetchJoinedNotifs==='function')pvFetchJoinedNotifs();}catch(e){}// Fallback: presence = old users who never registered in /users yet (before this update)
 try{fetch(base+'/prochat/presence.json').then(function(r2){return r2.json();}).then(function(pdata){try{if(!pdata||typeof pdata!=='object')return;var names2=[];Object.keys(pdata).forEach(function(slug){try{if(seenSlugs[String(slug).toLowerCase()])return;var disp=String(slug||'').replace(/_/g,' ').trim();if(!disp)return;disp=disp.replace(/\b\w/g,function(c){return c.toUpperCase();});if(!disp||false)return;if(typeof pvIsSystemName==='function'&&pvIsSystemName(disp))return;if(disp.toLowerCase()===meLow)return;names2.push(disp);}catch(e){}});if(names2.length){pvCacheUsers(names2);} }catch(e){}}).catch(function(){});}catch(e){}}catch(e){}}).catch(function(){});}catch(e){}}
@@ -5908,10 +5768,19 @@ function pvIsDeletedSlug(s){ try{ var sl=String(s||'').toLowerCase(); if(!sl) re
 function pvIsDeletedName(n){ return pvIsDeletedSlug(pvDeletedSlug(n)); }
 function pvMarkDeletedLocal(name, slug){ try{ var sl=slug||pvDeletedSlug(name); if(!sl) return; try{ localStorage.setItem('pro_vibes_deleted_forever__'+sl, String(Date.now())); }catch(e){} try{ var g=JSON.parse(localStorage.getItem('pv_deleted_users_global')||'[]'); if(!Array.isArray(g)) g=[]; if(g.indexOf(sl)===-1){ g.push(sl); localStorage.setItem('pv_deleted_users_global', JSON.stringify(g.slice(-1000))); } }catch(e){} try{ var lst=JSON.parse(localStorage.getItem('pro_vibes_deleted_forever_list')||'[]'); if(!Array.isArray(lst)) lst=[]; var nm=String(name||'').trim(); if(nm && lst.indexOf(nm)===-1){ lst.push(nm); localStorage.setItem('pro_vibes_deleted_forever_list', JSON.stringify(lst)); } }catch(e){} }catch(e){} }
 function pvClearDeletedForReuse(name, slug){
-  /* DELETED FOREVER - NEVER CLEAR. This function used to delete the tombstone and bring a deleted account back. That override is the bug. Now it does NOTHING to the tombstone. It only purges any leftover ghost data for that deleted slug, then returns false. Deleted stays deleted. Never call this to reuse a name. */
-  try{ if(typeof pvPurgeDeletedUserLocal==='function'){ try{ pvPurgeDeletedUserLocal(name, slug); }catch(e){} } }catch(e){}
-  try{ if(typeof window!=='undefined' && typeof window.pvDeletedForeverPurgeOne==='function'){ try{ window.pvDeletedForeverPurgeOne(name||slug); }catch(e){} } }catch(e){}
-  return false;
+  // Same name CAN be reused. When person creates new account with a deleted name, that old delete must NOT block am.
+  // Clear local delete markers + DELETE the tombstone from Firebase, so other phones stop purging this name
+  // and the new account starts afresh like a brand-new user from login.
+  try{
+    var sl=slug||pvDeletedSlug(name); if(!sl) return;
+    try{ localStorage.removeItem('pro_vibes_deleted_forever__'+sl); }catch(e){}
+    try{ var g=JSON.parse(localStorage.getItem('pv_deleted_users_global')||'[]'); if(Array.isArray(g)){ var ng=g.filter(function(s){ return String(s).toLowerCase()!==String(sl).toLowerCase(); }); localStorage.setItem('pv_deleted_users_global', JSON.stringify(ng)); } }catch(e){}
+    try{ var lst=JSON.parse(localStorage.getItem('pro_vibes_deleted_forever_list')||'[]'); if(Array.isArray(lst)){ var nl=lst.filter(function(nm){ return pvDeletedSlug(nm)!==sl; }); localStorage.setItem('pro_vibes_deleted_forever_list', JSON.stringify(nl)); } }catch(e){}
+    try{
+      var base=''; try{ if(typeof getBase==='function'&&getBase()) base=getBase(); }catch(e){} try{ if(!base&&typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) base=FIREBASE_URL; }catch(e){} if(!base) base='https://prochat2026-default-rtdb.firebaseio.com';
+      if(navigator.onLine){ try{ fetch(base+'/pro_vibes/deleted_users/'+sl+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} try{ fetch(base+'/prochat/deleted_users/'+sl+'.json',{method:'DELETE'}).catch(function(){}); }catch(e){} }
+    }catch(e){}
+  }catch(e){}
 }
 function pvDeleteUserFromFirebase(name, slug){
   try{
@@ -5989,22 +5858,8 @@ function pvPurgeDeletedUserLocal(name, slug){
       var keys=[]; for(var i=0;i<localStorage.length;i++){ try{ keys.push(localStorage.key(i)); }catch(e){} }
       keys.forEach(function(k){
         if(!k) return;
-        if(k==='pro_vibes_deleted_forever_list'||k==='pv_deleted_users_global'||k.indexOf('pro_vibes_deleted_forever__')===0) return;
+        if(k==='pro_vibes_accounts_list'||k==='pro_vibes_deleted_forever_list'||k==='pv_deleted_users_global'||k.indexOf('pro_vibes_deleted_forever__')===0) return;
         var lk=String(k).toLowerCase();
-        // Login accounts everywhere - delete the name from saved login accounts, not just this phone
-        if(k==='pro_vibes_accounts_list'){
-          try{ var _al=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(_al)){ var _ka=_al.filter(function(nm){ return String(nm||'').trim().toLowerCase()!==low; }); if(_ka.length!==_al.length) localStorage.setItem(k, JSON.stringify(_ka)); } }catch(e){}
-          return;
-        }
-        // Gmail maps - free the Gmail so OTHER accounts with a different name can use it. Deleted name itself stays blocked forever, old link is gone forever
-        if(k==='pv_account_to_gmail__v1'){
-          try{ var _ag=JSON.parse(localStorage.getItem(k)||'{}'); if(_ag && _ag[low]){ delete _ag[low]; localStorage.setItem(k, JSON.stringify(_ag)); } }catch(e){}
-          return;
-        }
-        if(k==='pv_gmail_to_accounts__v1'){
-          try{ var _gm=JSON.parse(localStorage.getItem(k)||'{}'); if(_gm && typeof _gm==='object'){ var _changed=false; Object.keys(_gm).forEach(function(gk){ if(Array.isArray(_gm[gk])){ var _gl=_gm[gk].filter(function(nm){ return String(nm||'').trim().toLowerCase()!==low; }); if(_gl.length!==_gm[gk].length){ _changed=true; if(_gl.length) _gm[gk]=_gl; else delete _gm[gk]; } } }); if(_changed) localStorage.setItem(k, JSON.stringify(_gm)); } }catch(e){}
-          return;
-        }
         // Any key that belongs to the deleted account itself
         if(lk.indexOf('__'+sl)!==-1||lk.indexOf('_u_'+sl)!==-1||lk.indexOf('_for_'+sl)!==-1||lk.indexOf('__for_'+sl)!==-1||lk.indexOf('__u_'+sl)!==-1||lk.slice(-(sl.length+2))===('__'+sl)||lk===('pro_vibes_account_record_'+sl)){ try{ localStorage.removeItem(k); }catch(e){} return; }
         // Notifications for OTHER people that came FROM the deleted account - delete them, don't keep them hidden
@@ -6022,14 +5877,13 @@ function pvPurgeDeletedUserLocal(name, slug){
           try{ var a2=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(a2)){ var ka=a2.filter(function(v){ var nm2=String((v&&v.name)||v||'').trim().toLowerCase(); return nm2!==low; }); if(ka.length!==a2.length) localStorage.setItem(k, JSON.stringify(ka)); } }catch(e){}
           return;
         }
-        // Joined - KEEP pv_joins_seen, do NOT delete it. Keeping slug|ts in seen stops Joined PRO VIBES from ever being re-created. Deleting seen would let it come back. DELETE the notification itself, not the seen marker.
+        // Joins seen - delete so it never re-creates a Joined notification
         if(k==='pv_joins_seen'){
+          try{ var js=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(js)){ var kj=js.filter(function(x){ return String(x||'').split('|')[0]!==sl; }); if(kj.length!==js.length) localStorage.setItem(k, JSON.stringify(kj)); } }catch(e){}
           return;
         }
       });
     }catch(e){}
-    // If deleted was the current user, clear its Google session - next Sign Up must tap Google again
-    try{ var _curDel=String(localStorage.getItem('pro_vibes_user_name')||'').trim().toLowerCase(); if(_curDel===low){ try{ window.pvGoogleFreshForSignup=false; window.pvGoogleEmail=null; }catch(e){} ['pv_google_email__v1','pv_google_name__v1','pv_google_sub__v1','pv_google_connected__v1','pv_google_credential__v1'].forEach(function(gk){ try{ localStorage.removeItem(gk); }catch(e){} }); } }catch(e){}
     // Also delete DMs / inbox previews that are ONLY with the deleted account: remove the room data
     try{
       var dmKeys=[]; for(var j=0;j<localStorage.length;j++){ try{ dmKeys.push(localStorage.key(j)); }catch(e){} }
@@ -6052,7 +5906,7 @@ function pvFetchDeletedUsersAndPurge(){
         // DO NOT wipe local delete list when Firebase returns empty/null - that was the bug that made deleted account come back.
         // Empty fetch can mean network fail or one endpoint empty, not that delete is cancelled.
         // Reuse is only proven when the name is LIVE again in /prochat/users AND NOT in deleted_users - checked separately below.
-        // So we keep local deleted list here. Reuse clearing NEVER happens. pvClearDeletedForReuse never clears. Deleted stays deleted.
+        // So we keep local deleted list here. Reuse clearing happens in pvClearDeletedForReuse + the live-users check below.
         if(!data||typeof data!=='object') return;
         Object.keys(data).forEach(function(sl){
           try{
@@ -6064,7 +5918,19 @@ function pvFetchDeletedUsersAndPurge(){
             pvDeleteUserFromFirebase(nm, s2);
           }catch(e){}
         });
-        // Deleted is FOREVER. Reuse by Sign Up / login / background fetch must NEVER clear tombstone. pvClearDeletedForReuse is now a no-op and never clears. Background fetch must NEVER clear tombstone - it was clearing Yahweh because it checked only one endpoint while Yahweh was still live, bringing deleted back.
+        // Reuse check: a name that is live in /prochat/users AND not in deleted_users was reused as a new account - clear its delete markers so new account no go dey purged.
+        try{
+          fetch(base+'/prochat/users.json',{cache:'no-store'}).then(function(r2){ return r2.json(); }).then(function(users){
+            try{
+              var _live={}; if(users&&typeof users==='object'){ Object.keys(users).forEach(function(k){ _live[String(k).toLowerCase()]=1; }); }
+              var _delFb={}; Object.keys(data).forEach(function(k){ _delFb[String(k).toLowerCase()]=1; });
+              var _g2=JSON.parse(localStorage.getItem('pv_deleted_users_global')||'[]'); if(Array.isArray(_g2)){
+                var _kept=_g2.filter(function(s){ var _sl=String(s).toLowerCase(); if(_live[_sl]&&!_delFb[_sl]){ try{ localStorage.removeItem('pro_vibes_deleted_forever__'+_sl); }catch(e){} return false; } return true; });
+                if(_kept.length!==_g2.length){ localStorage.setItem('pv_deleted_users_global', JSON.stringify(_kept)); }
+              }
+            }catch(e){}
+          }).catch(function(){});
+        }catch(e){}
         // After purging, re-render lists so deleted accounts are gone because their data is gone, not because we hid them
         try{ if(typeof renderNotifs==='function') renderNotifs(); }catch(e){}
         try{ if(typeof pvRenderContactsList==='function') pvRenderContactsList(); }catch(e){}
@@ -6146,9 +6012,6 @@ try{if(navigator.vibrate)navigator.vibrate(10);}catch(e){}
 }catch(e){}
 }
 function doSwitch(name){
-try{ if(typeof pvIsDeletedName==='function'&&pvIsDeletedName(name)){ try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(name); }catch(e){} try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverPurgeOne==='function') window.pvDeletedForeverPurgeOne(name); }catch(e){} return; } }catch(e){}
-try{ if(typeof window!=='undefined'&&typeof window.pvDeletedForeverIsDeletedName==='function'&&window.pvDeletedForeverIsDeletedName(name)){ return; } }catch(e){}
-try{ var _gmS={}; try{ _gmS=JSON.parse(localStorage.getItem('pv_account_to_gmail__v1')||'{}'); }catch(e){} if(!_gmS[String(name||'').trim().toLowerCase()]){ try{ if(window.pvShowSecureNote) window.pvShowSecureNote(name); }catch(e){} try{ if(typeof window.pvSetAuthMode==='function') window.pvSetAuthMode('signup'); }catch(e){} return; } }catch(e){}
 closeAll();
 try{
 var prev=getCurrent();
@@ -17661,138 +17524,6 @@ var acts = document.createElement('div');
 <style id="pv-auth-switch-down-only">
   #login-screen #pv-auth-switch{ margin-top:72px !important; }
 </style>
-
-<script id="pv-deleted-forever-final-guard-v1">
-/* FINAL GUARD - Deleted = gone forever. This runs LAST, so it wins over any earlier definition.
-   It re-asserts pvClearDeletedForReuse as a no-op, wraps register / login / switch to block deleted,
-   and purges any ghost that slipped back in via Firebase, notifications, presence or friends. */
-(function(){
-  try{
-    function slugOf(n){ try{ return String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }catch(e){ return ''; } }
-    function isDel(n){ try{ if(typeof window.pvDeletedForeverIsDeletedName==='function') return window.pvDeletedForeverIsDeletedName(n); if(typeof pvIsDeletedName==='function') return pvIsDeletedName(n); return false; }catch(e){ return false; } }
-    function purge(n){ try{ if(typeof window.pvDeletedForeverPurgeOne==='function') window.pvDeletedForeverPurgeOne(n); }catch(e){} try{ if(typeof pvPurgeDeletedUserLocal==='function') pvPurgeDeletedUserLocal(n); }catch(e){} }
-    window.pvClearDeletedForReuse = function(){ try{ purge(arguments[0]); }catch(e){} return false; };
-    try{
-      if(typeof pvRegisterAccount==='function'){
-        var _origReg = pvRegisterAccount;
-        pvRegisterAccount = function(name){ try{ if(isDel(name)){ purge(name); return; } }catch(e){} return _origReg(name); };
-        try{ window.pvRegisterAccount = pvRegisterAccount; }catch(e){}
-      }
-    }catch(e){}
-    try{
-      if(typeof doLogin==='function'){
-        var _origLogin = doLogin;
-        doLogin = function(name){ try{ if(isDel(name)){ purge(name); try{ var _e=document.getElementById('pv-auth-error'); if(_e){ _e.textContent='This account was deleted forever and cannot be recovered.'; _e.classList.add('show'); } }catch(e){} return; } }catch(e){} return _origLogin(name); };
-        try{ window.doLogin = doLogin; }catch(e){}
-      }
-    }catch(e){}
-    try{
-      if(typeof doSwitch==='function'){
-        var _origSwitch = doSwitch;
-        doSwitch = function(name){ try{ if(isDel(name)){ purge(name); return; } }catch(e){} return _origSwitch(name); };
-        try{ window.doSwitch = doSwitch; }catch(e){}
-      }
-    }catch(e){}
-    try{
-      if(typeof pvAccountExists==='function'){
-        var _origExists = pvAccountExists;
-        pvAccountExists = function(name){ try{ if(isDel(name)) return false; }catch(e){} return _origExists(name); };
-        try{ window.pvAccountExists = pvAccountExists; }catch(e){}
-      }
-    }catch(e){}
-    try{ if(typeof window.pvDeletedForeverPurgeAll==='function') window.pvDeletedForeverPurgeAll(); }catch(e){}
-    try{
-      var base='https://prochat2026-default-rtdb.firebaseio.com';
-      try{ if(typeof FIREBASE_URL!=='undefined'&&FIREBASE_URL) base=FIREBASE_URL; }catch(e){}
-      ['/pro_vibes/deleted_users.json','/prochat/deleted_users.json'].forEach(function(path){
-        try{ fetch(base+path,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(data){
-          try{
-            if(!data||typeof data!=='object') return;
-            Object.keys(data).forEach(function(sl){
-              try{
-                var v=data[sl]||{}; var nm=String((v&&v.name)||'').trim()||sl; var s2=slugOf(nm)||String(sl).toLowerCase(); if(!s2) return;
-                try{ localStorage.setItem('pro_vibes_deleted_forever__'+s2, String(Date.now())); }catch(e){}
-                try{ purge(nm); }catch(e){}
-              }catch(e){}
-            });
-            try{ if(typeof window.pvDeletedForeverPurgeAll==='function') window.pvDeletedForeverPurgeAll(); }catch(e){}
-          }catch(e){}
-        }).catch(function(){}); }catch(e){}
-      });
-    }catch(e){}
-    try{ var _c=0; var _iv2=setInterval(function(){ try{ if(typeof window.pvDeletedForeverPurgeAll==='function') window.pvDeletedForeverPurgeAll(); }catch(e){} _c++; if(_c>12) clearInterval(_iv2); }, 3000); }catch(e){}
-  }catch(e){}
-})();
-</script>
-
-
-<!-- PV NO ZOOM ANYWHERE - ONLY ZOOM REMOVED, NOTHING ELSE TOUCHED -->
-<style id="pv-no-zoom-anywhere">
-  html, body { touch-action: pan-x pan-y !important; }
-  img, video { touch-action: pan-x pan-y !important; }
-  #pv-ai-img-preview, #pv-ai-img-preview-frame, #pv-ai-img-preview-img, #pv-ai-img-preview-video,
-  #pv-avatar-viewer, #pv-avatar-viewer-img,
-  #pv-story-viewer, #pv-story-viewer-img, #pv-story-viewer-video {
-    touch-action: pan-x pan-y !important;
-  }
-  #pv-ai-img-preview-img { transform: none !important; }
-  img[style*="zoom-in"], .pv-ai-msg img { cursor: default !important; }
-</style>
-<script id="pv-no-zoom-anywhere-js">
-(function(){
-  try{
-    function isCropArea(t){
-      try{
-        if(!t || !t.closest) return false;
-        return !!(t.closest('#crop-frame, #crop-screen, #crop-zoom, input[type="range"]'));
-      }catch(e){ return false; }
-    }
-    function isImageArea(t){
-      try{
-        if(!t) return false;
-        if(t.tagName && (t.tagName==='IMG' || t.tagName==='VIDEO')) return true;
-        if(t.closest) return !!(t.closest('#pv-ai-img-preview, #pv-avatar-viewer, #pv-story-viewer, img, video'));
-        return false;
-      }catch(e){ return false; }
-    }
-    // Block Safari pinch gesture
-    document.addEventListener('gesturestart', function(e){ try{ if(!isCropArea(e.target)){ e.preventDefault(); } }catch(_){} }, {passive:false});
-    // Block 2-finger pinch anywhere EXCEPT crop (crop uses slider, not pinch)
-    document.addEventListener('touchstart', function(e){
-      try{
-        if(isCropArea(e.target)) return;
-        if(e.touches && e.touches.length > 1){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); }
-      }catch(_){}
-    }, {passive:false, capture:true});
-    document.addEventListener('touchmove', function(e){
-      try{
-        if(isCropArea(e.target)) return;
-        if(e.touches && e.touches.length > 1){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); }
-      }catch(_){}
-    }, {passive:false, capture:true});
-    // Block double-tap zoom on images / viewers
-    document.addEventListener('dblclick', function(e){
-      try{ if(isImageArea(e.target)){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); } }catch(_){}
-    }, {passive:false, capture:true});
-    // Block Ctrl + wheel zoom (desktop pinch)
-    document.addEventListener('wheel', function(e){
-      try{ if(e.ctrlKey){ if(e.cancelable) e.preventDefault(); } }catch(_){}
-    }, {passive:false, capture:true});
-    // If any old zoom code still sets a transform on the preview image, reset it back to no zoom
-    function resetPreview(){
-      try{
-        var big = document.getElementById('pv-ai-img-preview-img');
-        if(big && big.style && big.style.transform){ big.style.transform = ''; }
-      }catch(_){}
-    }
-    try{ setInterval(resetPreview, 500); }catch(_){}
-    try{
-      var obs = new MutationObserver(function(){ resetPreview(); });
-      if(document.body) obs.observe(document.body, {attributes:true, subtree:true, attributeFilter:['style']});
-    }catch(_){}
-  }catch(e){}
-})();
-</script>
 </body>
 
 </html>
